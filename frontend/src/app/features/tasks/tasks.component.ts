@@ -38,8 +38,8 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
   ],
   template: `
     <div class="space-y-6">
-      <!-- Top Summary & Actions -->
-      <section class="rounded-lg border border-border bg-surface p-5">
+      <!-- Top Summary & Actions (Clean Hairline Section) -->
+      <section class="border-b border-white/[0.07] pb-5">
         <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h2 class="text-base font-semibold tracking-tight text-ink">Daily Tasks</h2>
@@ -54,7 +54,7 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
           <button
             type="button"
             (click)="openCreateForm()"
-            class="inline-flex items-center gap-1.5 self-start rounded-md bg-accent px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-accent-hover sm:self-auto"
+            class="inline-flex items-center gap-1.5 self-start rounded-lg border border-cyan-400/35 bg-cyan-400/10 px-3.5 py-2 text-xs font-medium text-cyan-200 transition-colors hover:border-cyan-300/60 hover:bg-cyan-400/20 hover:text-white sm:self-auto"
           >
             <lucide-icon [img]="plusIcon" class="h-3.5 w-3.5" />
             <span>New Task</span>
@@ -63,24 +63,24 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
 
         <div class="mt-4 flex items-center gap-3">
           <app-progress-bar [value]="summary().completionPercentage" class="flex-1" />
-          <span class="w-12 text-right font-mono text-xs font-medium text-ink">
+          <span class="w-12 text-right font-mono text-xs font-medium text-accent">
             {{ summary().completionPercentage }}%
           </span>
         </div>
       </section>
 
       <!-- Filters -->
-      <section class="flex flex-wrap items-center justify-between gap-3">
-        <div class="inline-flex flex-wrap items-center gap-1 rounded-md border border-border bg-surface p-1">
+      <section class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] pb-4">
+        <div class="inline-flex flex-wrap items-center gap-1">
           @for (tab of viewTabs; track tab.key) {
             <button
               type="button"
               (click)="selectView(tab.key)"
-              class="rounded px-2.5 py-1 text-xs font-medium transition-colors"
+              class="rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors"
               [class]="
                 activeView() === tab.key
-                  ? 'bg-accent-soft text-accent'
-                  : 'text-ink-muted hover:text-ink'
+                  ? 'bg-cyan-400/10 text-cyan-300'
+                  : 'text-ink-muted hover:bg-white/[0.03] hover:text-ink'
               "
             >
               {{ tab.label }}
@@ -94,14 +94,14 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
             [ngModel]="selectedDate()"
             (ngModelChange)="onDateChange($event)"
             aria-label="Filter by date"
-            class="rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs text-ink focus:border-accent focus:outline-none"
+            class="rounded-md border border-white/[0.08] bg-[#060f18] px-2.5 py-1.5 text-xs text-ink focus:border-cyan-400/50 focus:outline-none"
           />
 
           <select
             [ngModel]="statusFilter()"
             (ngModelChange)="onStatusFilterChange($event)"
             aria-label="Filter by status"
-            class="rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs text-ink focus:border-accent focus:outline-none"
+            class="rounded-md border border-white/[0.08] bg-[#060f18] px-2.5 py-1.5 text-xs text-ink focus:border-cyan-400/50 focus:outline-none"
           >
             <option value="">All Statuses</option>
             <option value="PENDING">Pending</option>
@@ -112,29 +112,29 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
       </section>
 
       @if (errorMessage()) {
-        <div class="rounded-md border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-500">
+        <div class="rounded-md border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-400">
           {{ errorMessage() }}
         </div>
       }
 
       <!-- Create / Edit Form -->
       @if (formOpen()) {
-        <section class="rounded-lg border border-accent-border bg-surface p-5">
-          <div class="flex items-center justify-between border-b border-border pb-3">
+        <section class="border-b border-white/[0.07] pb-6">
+          <div class="flex items-center justify-between pb-3">
             <h3 class="text-sm font-semibold text-ink">
               {{ editingTaskId() ? 'Edit Task' : 'Create Task' }}
             </h3>
             <button
               type="button"
               (click)="closeForm()"
-              class="rounded p-1 text-ink-muted hover:bg-elevated hover:text-ink"
+              class="rounded p-1 text-ink-muted hover:bg-white/[0.05] hover:text-ink"
               aria-label="Close task form"
             >
               <lucide-icon [img]="closeIcon" class="h-4 w-4" />
             </button>
           </div>
 
-          <form [formGroup]="taskForm" (ngSubmit)="saveTask()" class="mt-4 space-y-4">
+          <form [formGroup]="taskForm" (ngSubmit)="saveTask()" class="mt-2 space-y-4">
             <div class="grid gap-4 sm:grid-cols-3">
               <div class="sm:col-span-2">
                 <label class="block text-xs font-medium text-ink-muted">Title</label>
@@ -142,7 +142,7 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
                   type="text"
                   formControlName="title"
                   placeholder="Task title"
-                  class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                  class="mt-1 w-full rounded-md border border-white/[0.08] bg-[#060f18] px-3 py-2 text-sm text-ink focus:border-cyan-400/50 focus:outline-none"
                 />
               </div>
               <div>
@@ -150,7 +150,7 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
                 <input
                   type="date"
                   formControlName="taskDate"
-                  class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                  class="mt-1 w-full rounded-md border border-white/[0.08] bg-[#060f18] px-3 py-2 text-sm text-ink focus:border-cyan-400/50 focus:outline-none"
                 />
               </div>
             </div>
@@ -160,7 +160,7 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
                 <label class="block text-xs font-medium text-ink-muted">Priority</label>
                 <select
                   formControlName="priority"
-                  class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                  class="mt-1 w-full rounded-md border border-white/[0.08] bg-[#060f18] px-3 py-2 text-sm text-ink focus:border-cyan-400/50 focus:outline-none"
                 >
                   <option value="LOW">LOW</option>
                   <option value="MEDIUM">MEDIUM</option>
@@ -172,7 +172,7 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
                   <label class="block text-xs font-medium text-ink-muted">Status</label>
                   <select
                     formControlName="status"
-                    class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                    class="mt-1 w-full rounded-md border border-white/[0.08] bg-[#060f18] px-3 py-2 text-sm text-ink focus:border-cyan-400/50 focus:outline-none"
                   >
                     <option value="PENDING">PENDING</option>
                     <option value="COMPLETED">COMPLETED</option>
@@ -200,11 +200,11 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
                   formControlName="description"
                   rows="4"
                   placeholder="Add Markdown notes..."
-                  class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 font-mono text-xs text-ink focus:border-accent focus:outline-none"
+                  class="mt-1 w-full rounded-md border border-white/[0.08] bg-[#060f18] px-3 py-2 font-mono text-xs text-ink focus:border-cyan-400/50 focus:outline-none"
                 ></textarea>
               } @else {
                 <div
-                  class="prose prose-sm dark:prose-invert mt-1 min-h-[96px] max-w-none rounded-md border border-border bg-elevated p-3 text-sm text-ink"
+                  class="prose prose-sm dark:prose-invert mt-1 min-h-[96px] max-w-none rounded-md border border-white/[0.08] bg-[#060f18] p-3 text-sm text-ink"
                   [innerHTML]="taskForm.controls.description.value | markdown"
                 ></div>
               }
@@ -214,14 +214,14 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
               <button
                 type="button"
                 (click)="closeForm()"
-                class="rounded-md border border-border bg-elevated px-3.5 py-1.5 text-xs font-medium text-ink-muted hover:text-ink"
+                class="rounded-md border border-white/[0.08] bg-white/[0.02] px-3.5 py-1.5 text-xs font-medium text-ink-muted hover:text-ink"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 [disabled]="saving() || taskForm.invalid"
-                class="rounded-md bg-accent px-4 py-1.5 text-xs font-medium text-white hover:bg-accent-hover disabled:opacity-60"
+                class="rounded-md border border-cyan-400/40 bg-cyan-400/15 px-4 py-1.5 text-xs font-medium text-cyan-200 hover:bg-cyan-400/25 disabled:opacity-60"
               >
                 {{ saving() ? 'Saving...' : editingTaskId() ? 'Save Changes' : 'Create Task' }}
               </button>
@@ -230,20 +230,20 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
         </section>
       }
 
-      <!-- Task List -->
+      <!-- Task List (Clean Hairline Rows) -->
       @if (loading()) {
-        <div class="rounded-lg border border-border bg-surface p-8 text-center text-xs text-ink-muted">
+        <div class="py-10 text-center text-xs text-ink-muted">
           Loading tasks...
         </div>
       } @else if (tasks().length === 0) {
-        <div class="rounded-lg border border-border bg-surface p-8 text-center">
+        <div class="py-12 text-center">
           <p class="text-sm font-medium text-ink">No tasks match this view</p>
           <p class="mt-1 text-xs text-ink-muted">Create a new task or adjust your date and status filters.</p>
         </div>
       } @else {
-        <div class="space-y-2.5">
+        <div class="divide-y divide-white/[0.06]">
           @for (task of tasks(); track task.id) {
-            <article class="rounded-lg border border-border bg-surface p-4 transition-colors hover:border-border-strong">
+            <article class="py-4 transition-colors hover:bg-white/[0.015]">
               <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                 <div class="flex items-start gap-3">
                   <button
@@ -253,8 +253,8 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
                     class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors"
                     [class]="
                       task.status === 'COMPLETED'
-                        ? 'border-accent bg-accent text-white'
-                        : 'border-border-strong bg-elevated text-transparent hover:border-accent'
+                        ? 'border-cyan-400/80 bg-cyan-500 text-slate-950'
+                        : 'border-white/20 bg-transparent text-transparent hover:border-cyan-400/60'
                     "
                   >
                     <lucide-icon [img]="checkIcon" class="h-3 w-3" />
@@ -281,7 +281,7 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
                       </span>
 
                       <span
-                        class="rounded border border-border bg-elevated px-1.5 py-0.5 text-[10px] font-medium text-ink-muted"
+                        class="text-[10px] font-medium uppercase tracking-wider text-ink-faint"
                       >
                         {{ task.status }}
                       </span>
@@ -294,7 +294,7 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
 
                     @if (task.description) {
                       <div
-                        class="mt-2.5 rounded-md border border-border bg-elevated/60 px-3 py-2 text-xs leading-relaxed text-ink-muted [&_code]:font-mono [&_ul]:list-disc [&_ul]:pl-4"
+                        class="mt-2 border-l-2 border-white/[0.08] pl-3 text-xs leading-relaxed text-ink-muted [&_code]:font-mono [&_ul]:list-disc [&_ul]:pl-4"
                         [innerHTML]="task.description | markdown"
                       ></div>
                     }
@@ -310,19 +310,19 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
                           type="date"
                           [ngModel]="rescheduleDate()"
                           (ngModelChange)="rescheduleDate.set($event)"
-                          class="rounded border border-border bg-elevated px-2 py-1 text-xs text-ink"
+                          class="rounded border border-white/[0.08] bg-[#060f18] px-2 py-1 text-xs text-ink"
                         />
                         <button
                           type="button"
                           (click)="confirmReschedule(task)"
-                          class="rounded bg-accent px-2 py-1 text-xs font-medium text-white hover:bg-accent-hover"
+                          class="rounded border border-cyan-400/40 bg-cyan-400/15 px-2 py-1 text-xs font-medium text-cyan-200 hover:bg-cyan-400/25"
                         >
                           Move
                         </button>
                         <button
                           type="button"
                           (click)="reschedulingId.set(null)"
-                          class="rounded border border-border px-1.5 py-1 text-xs text-ink-muted hover:text-ink"
+                          class="rounded px-1.5 py-1 text-xs text-ink-muted hover:text-ink"
                         >
                           Cancel
                         </button>
@@ -332,7 +332,7 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
                         type="button"
                         (click)="startReschedule(task)"
                         title="Reschedule task"
-                        class="inline-flex items-center gap-1 rounded border border-border bg-elevated px-2 py-1 text-xs text-ink-muted hover:text-ink"
+                        class="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-ink-muted hover:bg-white/[0.05] hover:text-ink"
                       >
                         <lucide-icon [img]="rescheduleIcon" class="h-3 w-3" />
                         <span>Reschedule</span>
@@ -343,7 +343,7 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
                       type="button"
                       (click)="setStatus(task, 'CANCELLED')"
                       title="Cancel task"
-                      class="rounded border border-border bg-elevated p-1.5 text-ink-muted hover:text-ink"
+                      class="rounded p-1.5 text-ink-muted hover:bg-white/[0.05] hover:text-ink"
                     >
                       <lucide-icon [img]="cancelIcon" class="h-3.5 w-3.5" />
                     </button>
@@ -353,7 +353,7 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
                     type="button"
                     (click)="openEditForm(task)"
                     title="Edit task"
-                    class="rounded border border-border bg-elevated p-1.5 text-ink-muted hover:text-ink"
+                    class="rounded p-1.5 text-ink-muted hover:bg-white/[0.05] hover:text-ink"
                   >
                     <lucide-icon [img]="editIcon" class="h-3.5 w-3.5" />
                   </button>
@@ -362,7 +362,7 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
                     type="button"
                     (click)="deleteTask(task)"
                     title="Delete task"
-                    class="rounded border border-border bg-elevated p-1.5 text-ink-muted hover:border-rose-500/40 hover:text-rose-500"
+                    class="rounded p-1.5 text-ink-muted hover:bg-rose-500/10 hover:text-rose-400"
                   >
                     <lucide-icon [img]="trashIcon" class="h-3.5 w-3.5" />
                   </button>

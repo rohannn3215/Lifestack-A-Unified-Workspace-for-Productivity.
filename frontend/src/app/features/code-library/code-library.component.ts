@@ -46,7 +46,7 @@ export const SUPPORTED_LANGUAGES = [
   template: `
     <div class="space-y-6">
       <!-- Top Controls -->
-      <section class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+      <section class="flex flex-col justify-between gap-3 border-b border-white/[0.07] pb-5 sm:flex-row sm:items-center">
         <div class="relative flex-1 sm:max-w-sm">
           <lucide-icon
             [img]="searchIcon"
@@ -57,7 +57,7 @@ export const SUPPORTED_LANGUAGES = [
             [ngModel]="searchQuery()"
             (ngModelChange)="onSearchChange($event)"
             placeholder="Search files by name..."
-            class="w-full rounded-md border border-border bg-surface py-2 pl-8 pr-3 text-xs text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none"
+            class="w-full rounded-md border border-white/[0.08] bg-[#060f18] py-2 pl-8 pr-3 text-xs text-ink placeholder:text-ink-faint focus:border-cyan-400/50 focus:outline-none"
           />
         </div>
 
@@ -65,7 +65,7 @@ export const SUPPORTED_LANGUAGES = [
           <button
             type="button"
             (click)="openFolderModal()"
-            class="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-border-strong"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.02] px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-cyan-400/40 hover:text-cyan-300"
           >
             <lucide-icon [img]="folderPlusIcon" class="h-3.5 w-3.5" />
             <span>New Folder</span>
@@ -74,7 +74,7 @@ export const SUPPORTED_LANGUAGES = [
           <button
             type="button"
             (click)="openFileModal()"
-            class="inline-flex items-center gap-1.5 rounded-md bg-accent px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-accent-hover"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/35 bg-cyan-400/10 px-3.5 py-2 text-xs font-medium text-cyan-200 transition-colors hover:border-cyan-300/60 hover:bg-cyan-400/20 hover:text-white"
           >
             <lucide-icon [img]="plusIcon" class="h-3.5 w-3.5" />
             <span>New Code File</span>
@@ -83,35 +83,35 @@ export const SUPPORTED_LANGUAGES = [
       </section>
 
       @if (errorMessage()) {
-        <div class="rounded-md border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-500">
+        <div class="rounded-md border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-400">
           {{ errorMessage() }}
         </div>
       }
 
       <!-- New Folder Form -->
       @if (folderFormOpen()) {
-        <section class="rounded-lg border border-accent-border bg-surface p-5">
-          <div class="flex items-center justify-between border-b border-border pb-3">
+        <section class="border-b border-white/[0.07] pb-6">
+          <div class="flex items-center justify-between pb-3">
             <h3 class="text-sm font-semibold text-ink">Create Folder</h3>
             <button
               type="button"
               (click)="folderFormOpen.set(false)"
-              class="rounded p-1 text-ink-muted hover:bg-elevated hover:text-ink"
+              class="rounded p-1 text-ink-muted hover:bg-white/[0.05] hover:text-ink"
             >
               <lucide-icon [img]="closeIcon" class="h-4 w-4" />
             </button>
           </div>
-          <form [formGroup]="folderForm" (ngSubmit)="createFolder()" class="mt-4 flex flex-col gap-3 sm:flex-row">
+          <form [formGroup]="folderForm" (ngSubmit)="createFolder()" class="mt-2 flex flex-col gap-3 sm:flex-row">
             <input
               type="text"
               formControlName="name"
               placeholder="Folder name"
-              class="flex-1 rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+              class="flex-1 rounded-md border border-white/[0.08] bg-[#060f18] px-3 py-2 text-sm text-ink focus:border-cyan-400/50 focus:outline-none"
             />
             <button
               type="submit"
               [disabled]="saving() || folderForm.invalid"
-              class="rounded-md bg-accent px-4 py-2 text-xs font-medium text-white hover:bg-accent-hover disabled:opacity-60"
+              class="rounded-lg border border-cyan-400/40 bg-cyan-400/15 px-4 py-2 text-xs font-medium text-cyan-200 hover:bg-cyan-400/25 disabled:opacity-60"
             >
               {{ saving() ? 'Creating...' : 'Create Folder' }}
             </button>
@@ -121,19 +121,19 @@ export const SUPPORTED_LANGUAGES = [
 
       <!-- New File Form -->
       @if (fileFormOpen()) {
-        <section class="rounded-lg border border-accent-border bg-surface p-5">
-          <div class="flex items-center justify-between border-b border-border pb-3">
+        <section class="border-b border-white/[0.07] pb-6">
+          <div class="flex items-center justify-between pb-3">
             <h3 class="text-sm font-semibold text-ink">Save New Code File</h3>
             <button
               type="button"
               (click)="fileFormOpen.set(false)"
-              class="rounded p-1 text-ink-muted hover:bg-elevated hover:text-ink"
+              class="rounded p-1 text-ink-muted hover:bg-white/[0.05] hover:text-ink"
             >
               <lucide-icon [img]="closeIcon" class="h-4 w-4" />
             </button>
           </div>
 
-          <form [formGroup]="fileForm" (ngSubmit)="createFile()" class="mt-4 space-y-4">
+          <form [formGroup]="fileForm" (ngSubmit)="createFile()" class="mt-2 space-y-4">
             <div class="grid gap-4 sm:grid-cols-3">
               <div>
                 <label class="block text-xs font-medium text-ink-muted">File Name</label>
@@ -141,7 +141,7 @@ export const SUPPORTED_LANGUAGES = [
                   type="text"
                   formControlName="name"
                   placeholder="File name"
-                  class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                  class="mt-1 w-full rounded-md border border-white/[0.08] bg-[#060f18] px-3 py-2 text-sm text-ink focus:border-cyan-400/50 focus:outline-none"
                 />
               </div>
 
@@ -149,7 +149,7 @@ export const SUPPORTED_LANGUAGES = [
                 <label class="block text-xs font-medium text-ink-muted">Language</label>
                 <select
                   formControlName="language"
-                  class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                  class="mt-1 w-full rounded-md border border-white/[0.08] bg-[#060f18] px-3 py-2 text-sm text-ink focus:border-cyan-400/50 focus:outline-none"
                 >
                   @for (lang of languages; track lang) {
                     <option [value]="lang">{{ lang }}</option>
@@ -163,7 +163,7 @@ export const SUPPORTED_LANGUAGES = [
                   type="url"
                   formControlName="githubUrl"
                   placeholder="https://"
-                  class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                  class="mt-1 w-full rounded-md border border-white/[0.08] bg-[#060f18] px-3 py-2 text-sm text-ink focus:border-cyan-400/50 focus:outline-none"
                 />
               </div>
             </div>
@@ -179,7 +179,7 @@ export const SUPPORTED_LANGUAGES = [
                 formControlName="content"
                 rows="10"
                 placeholder="Paste code..."
-                class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 font-mono text-xs text-ink focus:border-accent focus:outline-none"
+                class="mt-1 w-full rounded-md border border-white/[0.08] bg-[#060f18] px-3 py-2 font-mono text-xs text-ink focus:border-cyan-400/50 focus:outline-none"
               ></textarea>
             </div>
 
@@ -187,14 +187,14 @@ export const SUPPORTED_LANGUAGES = [
               <button
                 type="button"
                 (click)="fileFormOpen.set(false)"
-                class="rounded-md border border-border bg-elevated px-3.5 py-1.5 text-xs font-medium text-ink-muted hover:text-ink"
+                class="rounded-md border border-white/[0.08] bg-white/[0.02] px-3.5 py-1.5 text-xs font-medium text-ink-muted hover:text-ink"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 [disabled]="saving() || fileForm.invalid || contentByteSize() > 512000"
-                class="rounded-md bg-accent px-4 py-1.5 text-xs font-medium text-white hover:bg-accent-hover disabled:opacity-60"
+                class="rounded-md border border-cyan-400/40 bg-cyan-400/15 px-4 py-1.5 text-xs font-medium text-cyan-200 hover:bg-cyan-400/25 disabled:opacity-60"
               >
                 {{ saving() ? 'Saving...' : 'Save Code File' }}
               </button>
@@ -203,11 +203,11 @@ export const SUPPORTED_LANGUAGES = [
         </section>
       }
 
-      <div class="grid gap-6 lg:grid-cols-3">
+      <div class="grid gap-8 lg:grid-cols-3">
         <!-- Folder & File Explorer -->
-        <section class="rounded-lg border border-border bg-surface lg:col-span-2">
+        <section class="lg:col-span-2 lg:border-r lg:border-white/[0.07] lg:pr-8">
           <!-- Breadcrumbs -->
-          <div class="flex flex-wrap items-center gap-1 border-b border-border px-4 py-3 text-xs">
+          <div class="flex flex-wrap items-center gap-1 border-b border-white/[0.07] pb-3 text-xs">
             <button
               type="button"
               (click)="navigateToFolder(null)"
@@ -236,9 +236,9 @@ export const SUPPORTED_LANGUAGES = [
           </div>
 
           @if (loading()) {
-            <div class="p-8 text-center text-xs text-ink-muted">Loading code vault...</div>
+            <div class="py-10 text-center text-xs text-ink-muted">Loading code vault...</div>
           } @else if (items().length === 0) {
-            <div class="p-8 text-center">
+            <div class="py-10 text-center">
               <p class="text-sm font-medium text-ink">
                 {{ searchQuery().trim() ? 'No matching files' : 'This folder is empty' }}
               </p>
@@ -247,9 +247,9 @@ export const SUPPORTED_LANGUAGES = [
               </p>
             </div>
           } @else {
-            <div class="divide-y divide-border">
+            <div class="divide-y divide-white/[0.06]">
               @for (item of items(); track item.id) {
-                <div class="flex items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-elevated/50">
+                <div class="flex items-center justify-between gap-3 py-3 transition-colors hover:bg-white/[0.015]">
                   <div class="flex min-w-0 flex-1 items-center gap-3">
                     @if (item.type === 'FOLDER') {
                       <lucide-icon [img]="folderIcon" class="h-4 w-4 shrink-0 text-accent" />
@@ -263,19 +263,19 @@ export const SUPPORTED_LANGUAGES = [
                           type="text"
                           [ngModel]="renameValue()"
                           (ngModelChange)="renameValue.set($event)"
-                          class="w-full max-w-xs rounded border border-border bg-elevated px-2 py-1 text-xs text-ink"
+                          class="w-full max-w-xs rounded border border-white/[0.08] bg-[#060f18] px-2 py-1 text-xs text-ink"
                         />
                         <button
                           type="button"
                           (click)="confirmRename(item)"
-                          class="rounded bg-accent px-2 py-1 text-xs font-medium text-white"
+                          class="rounded border border-cyan-400/40 bg-cyan-400/15 px-2 py-1 text-xs font-medium text-cyan-200"
                         >
                           Save
                         </button>
                         <button
                           type="button"
                           (click)="renamingId.set(null)"
-                          class="rounded border border-border px-2 py-1 text-xs text-ink-muted"
+                          class="rounded px-2 py-1 text-xs text-ink-muted hover:text-ink"
                         >
                           Cancel
                         </button>
@@ -321,7 +321,7 @@ export const SUPPORTED_LANGUAGES = [
                         target="_blank"
                         rel="noopener noreferrer"
                         title="Open GitHub link"
-                        class="rounded border border-border bg-elevated p-1.5 text-ink-muted hover:text-ink"
+                        class="rounded p-1.5 text-ink-muted hover:bg-white/[0.05] hover:text-ink"
                       >
                         <lucide-icon [img]="externalIcon" class="h-3.5 w-3.5" />
                       </a>
@@ -331,7 +331,7 @@ export const SUPPORTED_LANGUAGES = [
                       type="button"
                       (click)="startRename(item)"
                       title="Rename"
-                      class="rounded border border-border bg-elevated p-1.5 text-ink-muted hover:text-ink"
+                      class="rounded p-1.5 text-ink-muted hover:bg-white/[0.05] hover:text-ink"
                     >
                       <lucide-icon [img]="editIcon" class="h-3.5 w-3.5" />
                     </button>
@@ -340,7 +340,7 @@ export const SUPPORTED_LANGUAGES = [
                       type="button"
                       (click)="deleteNode(item)"
                       title="Delete"
-                      class="rounded border border-border bg-elevated p-1.5 text-ink-muted hover:border-rose-500/40 hover:text-rose-500"
+                      class="rounded p-1.5 text-ink-muted hover:bg-rose-500/10 hover:text-rose-400"
                     >
                       <lucide-icon [img]="trashIcon" class="h-3.5 w-3.5" />
                     </button>
@@ -352,8 +352,8 @@ export const SUPPORTED_LANGUAGES = [
         </section>
 
         <!-- Recently Saved Files -->
-        <aside class="rounded-lg border border-border bg-surface p-5">
-          <div class="flex items-center gap-2 border-b border-border pb-3">
+        <aside>
+          <div class="flex items-center gap-2 border-b border-white/[0.07] pb-3">
             <lucide-icon [img]="clockIcon" class="h-4 w-4 text-accent" />
             <h3 class="text-sm font-semibold text-ink">Recently Saved</h3>
           </div>
@@ -361,15 +361,15 @@ export const SUPPORTED_LANGUAGES = [
           @if (recentFiles().length === 0) {
             <p class="mt-4 text-xs text-ink-muted">No saved code files yet.</p>
           } @else {
-            <div class="mt-3 space-y-2.5">
+            <div class="mt-2 divide-y divide-white/[0.06]">
               @for (file of recentFiles(); track file.id) {
                 <a
                   [routerLink]="['/code-library', file.id]"
-                  class="block rounded-md border border-border bg-elevated/50 p-3 transition-colors hover:border-accent-border"
+                  class="block py-3 transition-colors hover:text-accent"
                 >
                   <div class="flex items-center justify-between gap-2">
                     <span class="truncate text-xs font-medium text-ink">{{ file.name }}</span>
-                    <span class="shrink-0 rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px] text-ink-muted">
+                    <span class="shrink-0 font-mono text-[10px] text-ink-faint">
                       {{ file.language }}
                     </span>
                   </div>

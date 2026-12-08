@@ -27,18 +27,18 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
   ],
   template: `
     <div class="space-y-6">
-      <!-- Header & Filter -->
-      <section class="flex flex-wrap items-center justify-between gap-3">
-        <div class="inline-flex items-center gap-1 rounded-md border border-border bg-surface p-1">
+      <!-- Header & Filter (Clean Hairline Bar) -->
+      <section class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] pb-4">
+        <div class="inline-flex items-center gap-1">
           @for (tab of statusTabs; track tab.label) {
             <button
               type="button"
               (click)="selectStatus(tab.value)"
-              class="rounded px-2.5 py-1 text-xs font-medium transition-colors"
+              class="rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors"
               [class]="
                 activeStatus() === tab.value
-                  ? 'bg-accent-soft text-accent'
-                  : 'text-ink-muted hover:text-ink'
+                  ? 'bg-cyan-400/10 text-cyan-300'
+                  : 'text-ink-muted hover:bg-white/[0.03] hover:text-ink'
               "
             >
               {{ tab.label }}
@@ -49,7 +49,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
         <button
           type="button"
           (click)="openCreateForm()"
-          class="inline-flex items-center gap-1.5 rounded-md bg-accent px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-accent-hover"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/35 bg-cyan-400/10 px-3.5 py-2 text-xs font-medium text-cyan-200 transition-colors hover:border-cyan-300/60 hover:bg-cyan-400/20 hover:text-white"
         >
           <lucide-icon [img]="plusIcon" class="h-3.5 w-3.5" />
           <span>New Goal</span>
@@ -57,28 +57,28 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
       </section>
 
       @if (errorMessage()) {
-        <div class="rounded-md border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-500">
+        <div class="rounded-md border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-400">
           {{ errorMessage() }}
         </div>
       }
 
       <!-- Create / Edit Form -->
       @if (formOpen()) {
-        <section class="rounded-lg border border-accent-border bg-surface p-5">
-          <div class="flex items-center justify-between border-b border-border pb-3">
+        <section class="border-b border-white/[0.07] pb-6">
+          <div class="flex items-center justify-between pb-3">
             <h3 class="text-sm font-semibold text-ink">
               {{ editingId() ? 'Edit Goal' : 'Create Goal' }}
             </h3>
             <button
               type="button"
               (click)="closeForm()"
-              class="rounded p-1 text-ink-muted hover:bg-elevated hover:text-ink"
+              class="rounded p-1 text-ink-muted hover:bg-white/[0.05] hover:text-ink"
             >
               <lucide-icon [img]="closeIcon" class="h-4 w-4" />
             </button>
           </div>
 
-          <form [formGroup]="form" (ngSubmit)="saveGoal()" class="mt-4 space-y-4">
+          <form [formGroup]="form" (ngSubmit)="saveGoal()" class="mt-2 space-y-4">
             <div class="grid gap-4 sm:grid-cols-3">
               <div class="sm:col-span-2">
                 <label class="block text-xs font-medium text-ink-muted">Title</label>
@@ -86,7 +86,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                   type="text"
                   formControlName="title"
                   placeholder="Goal title"
-                  class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                  class="mt-1 w-full rounded-md border border-white/[0.08] bg-[#060f18] px-3 py-2 text-sm text-ink focus:border-cyan-400/50 focus:outline-none"
                 />
               </div>
               <div>
@@ -94,7 +94,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                 <input
                   type="date"
                   formControlName="targetDate"
-                  class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                  class="mt-1 w-full rounded-md border border-white/[0.08] bg-[#060f18] px-3 py-2 text-sm text-ink focus:border-cyan-400/50 focus:outline-none"
                 />
               </div>
             </div>
@@ -104,7 +104,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                 <label class="block text-xs font-medium text-ink-muted">Status</label>
                 <select
                   formControlName="status"
-                  class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                  class="mt-1 w-full rounded-md border border-white/[0.08] bg-[#060f18] px-3 py-2 text-sm text-ink focus:border-cyan-400/50 focus:outline-none"
                 >
                   <option value="ACTIVE">ACTIVE</option>
                   <option value="COMPLETED">COMPLETED</option>
@@ -119,7 +119,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                 formControlName="description"
                 rows="3"
                 placeholder="Describe your goal..."
-                class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                class="mt-1 w-full rounded-md border border-white/[0.08] bg-[#060f18] px-3 py-2 text-sm text-ink focus:border-cyan-400/50 focus:outline-none"
               ></textarea>
             </div>
 
@@ -127,14 +127,14 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
               <button
                 type="button"
                 (click)="closeForm()"
-                class="rounded-md border border-border bg-elevated px-3.5 py-1.5 text-xs font-medium text-ink-muted hover:text-ink"
+                class="rounded-md border border-white/[0.08] bg-white/[0.02] px-3.5 py-1.5 text-xs font-medium text-ink-muted hover:text-ink"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 [disabled]="saving() || form.invalid"
-                class="rounded-md bg-accent px-4 py-1.5 text-xs font-medium text-white hover:bg-accent-hover disabled:opacity-60"
+                class="rounded-md border border-cyan-400/40 bg-cyan-400/15 px-4 py-1.5 text-xs font-medium text-cyan-200 hover:bg-cyan-400/25 disabled:opacity-60"
               >
                 {{ saving() ? 'Saving...' : editingId() ? 'Save Changes' : 'Create Goal' }}
               </button>
@@ -143,38 +143,38 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
         </section>
       }
 
-      <!-- Goals Grid -->
+      <!-- Goals Grid (Clean Hairline Items) -->
       @if (loading()) {
-        <div class="rounded-lg border border-border bg-surface p-8 text-center text-xs text-ink-muted">
+        <div class="py-10 text-center text-xs text-ink-muted">
           Loading goals...
         </div>
       } @else if (goals().length === 0) {
-        <div class="rounded-lg border border-border bg-surface p-8 text-center">
+        <div class="py-12 text-center">
           <p class="text-sm font-medium text-ink">No goals found</p>
           <p class="mt-1 text-xs text-ink-muted">Create a long-term goal and break it down into weighted milestones.</p>
         </div>
       } @else {
-        <div class="grid gap-4 md:grid-cols-2">
+        <div class="grid gap-x-8 gap-y-6 md:grid-cols-2">
           @for (goal of goals(); track goal.id) {
-            <article class="flex flex-col justify-between rounded-lg border border-border bg-surface p-5 transition-colors hover:border-border-strong">
+            <article class="flex flex-col justify-between border-b border-white/[0.07] pb-5">
               <div>
                 <div class="flex items-start justify-between gap-2">
                   <div class="min-w-0">
                     <span
-                      class="inline-flex rounded border px-1.5 py-0.5 text-[10px] font-medium"
+                      class="inline-flex text-[10px] font-semibold uppercase tracking-wider"
                       [class]="
                         goal.status === 'COMPLETED'
-                          ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-500'
+                          ? 'text-emerald-400'
                           : goal.status === 'ACTIVE'
-                            ? 'border-accent-border bg-accent-soft text-accent'
-                            : 'border-border bg-elevated text-ink-muted'
+                            ? 'text-accent'
+                            : 'text-ink-faint'
                       "
                     >
                       {{ goal.status }}
                     </span>
                     <a
                       [routerLink]="['/goals', goal.id]"
-                      class="mt-2 flex items-center gap-1 text-base font-semibold text-ink hover:text-accent"
+                      class="mt-1.5 flex items-center gap-1 text-base font-semibold text-ink hover:text-accent"
                     >
                       <span class="truncate">{{ goal.title }}</span>
                       <lucide-icon [img]="arrowIcon" class="h-3.5 w-3.5 shrink-0" />
@@ -186,7 +186,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                       type="button"
                       (click)="openEditForm(goal)"
                       title="Edit goal"
-                      class="rounded border border-border bg-elevated p-1.5 text-ink-muted hover:text-ink"
+                      class="rounded p-1.5 text-ink-muted hover:bg-white/[0.05] hover:text-ink"
                     >
                       <lucide-icon [img]="editIcon" class="h-3.5 w-3.5" />
                     </button>
@@ -194,7 +194,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                       type="button"
                       (click)="deleteGoal(goal)"
                       title="Delete goal"
-                      class="rounded border border-border bg-elevated p-1.5 text-ink-muted hover:border-rose-500/40 hover:text-rose-500"
+                      class="rounded p-1.5 text-ink-muted hover:bg-rose-500/10 hover:text-rose-400"
                     >
                       <lucide-icon [img]="trashIcon" class="h-3.5 w-3.5" />
                     </button>
@@ -206,7 +206,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                 }
               </div>
 
-              <div class="mt-5 space-y-2.5 border-t border-border pt-4">
+              <div class="mt-4 space-y-2 pt-2">
                 <div class="flex items-center justify-between text-xs">
                   <span class="text-ink-muted">
                     @if (goal.totalMilestones > 0) {

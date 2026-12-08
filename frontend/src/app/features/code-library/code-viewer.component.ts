@@ -66,29 +66,29 @@ import { SUPPORTED_LANGUAGES } from './code-library.component';
       </div>
 
       @if (errorMessage()) {
-        <div class="rounded-md border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-500">
+        <div class="rounded-md border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-400">
           {{ errorMessage() }}
         </div>
       }
 
       @if (loading()) {
-        <div class="rounded-lg border border-border bg-surface p-8 text-center text-xs text-ink-muted">
+        <div class="py-10 text-center text-xs text-ink-muted">
           Loading code file...
         </div>
       } @else {
         @if (file(); as currentFile) {
         <!-- File Header Metadata -->
-        <section class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-3">
+        <section class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] pb-4">
           <div class="flex items-center gap-2.5">
             <lucide-icon [img]="fileIcon" class="h-4 w-4 text-accent" />
             <div>
               <div class="flex items-center gap-2">
                 <h2 class="font-mono text-sm font-semibold text-ink">{{ currentFile.name }}</h2>
-                <span class="rounded border border-accent-border bg-accent-soft px-1.5 py-0.5 font-mono text-[10px] font-medium text-accent">
+                <span class="font-mono text-[11px] font-medium text-accent">
                   {{ selectedLanguage() }}
                 </span>
-                <span class="rounded border border-border bg-elevated px-1.5 py-0.5 text-[10px] font-medium text-ink-muted">
-                  Read-only
+                <span class="text-[10px] font-medium uppercase tracking-wider text-ink-faint">
+                  · Read-only
                 </span>
               </div>
               <p class="mt-0.5 text-[11px] text-ink-faint">
@@ -102,7 +102,7 @@ import { SUPPORTED_LANGUAGES } from './code-library.component';
               [href]="currentFile.githubUrl"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 rounded-md border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-ink-muted hover:text-ink"
+              class="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.02] px-2.5 py-1 text-xs font-medium text-ink-muted hover:text-ink"
             >
               <span>View on GitHub</span>
               <lucide-icon [img]="externalIcon" class="h-3 w-3" />

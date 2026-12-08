@@ -83,7 +83,7 @@ interface CalendarCell {
           <div class="grid grid-cols-7 gap-y-2 gap-x-1">
             @for (cell of monthCells(); track cell.isoDate + '-' + $index) {
               @if (!cell.inMonth) {
-                <div class="h-10"></div>
+                <div class="h-11"></div>
               } @else {
                 <button
                   type="button"
@@ -91,10 +91,10 @@ interface CalendarCell {
                   (mouseleave)="selectedCell.set(null)"
                   (click)="selectedCell.set(cell)"
                   [title]="cellTooltip(cell)"
-                  class="group flex h-10 flex-col items-center justify-center gap-1 rounded-md transition-colors hover:bg-white/[0.04] focus:outline-none"
+                  class="group flex h-11 flex-col items-center justify-center gap-1.5 rounded-md transition-colors hover:bg-white/[0.04] focus:outline-none"
                 >
                   <span
-                    class="text-xs leading-none transition-colors"
+                    class="text-sm leading-none transition-colors"
                     [class]="
                       cell.isToday
                         ? 'font-semibold text-cyan-300 underline decoration-cyan-400/70 underline-offset-4'

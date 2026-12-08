@@ -33,9 +33,6 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
             class="absolute bottom-[-180px] left-[20%] h-[440px] w-[700px] rounded-full ls-aurora-2 blur-[120px]"
             style="background: radial-gradient(circle, rgba(34, 211, 238, 0.16), rgba(14, 116, 144, 0.06) 55%, transparent 80%);"
           ></div>
-          <div
-            class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent ls-scan-line"
-          ></div>
         </div>
 
         <!-- Left Navigation Sidebar -->

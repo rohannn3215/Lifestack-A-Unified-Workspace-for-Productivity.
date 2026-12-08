@@ -21,33 +21,30 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
       </a>
 
       @if (errorMessage()) {
-        <div class="rounded-md border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-500">
+        <div class="rounded-md border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-400">
           {{ errorMessage() }}
         </div>
       }
 
       @if (loading()) {
-        <div class="rounded-lg border border-border bg-surface p-8 text-center text-xs text-ink-muted">
+        <div class="py-10 text-center text-xs text-ink-muted">
           Loading technology...
         </div>
       } @else {
         @if (technology(); as tech) {
-        <section class="rounded-lg border border-border bg-surface p-6">
+        <section class="border-b border-white/[0.07] pb-6">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <div class="flex items-center gap-2">
-                <span class="rounded border border-border bg-elevated px-2 py-0.5 text-[11px] font-medium text-ink-muted">
-                  {{ tech.category }}
-                </span>
-                <span class="rounded border border-accent-border bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent">
-                  {{ tech.level }}
-                </span>
+              <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider">
+                <span class="text-ink-faint">{{ tech.category }}</span>
+                <span class="text-ink-faint">·</span>
+                <span class="text-accent">{{ tech.level }}</span>
               </div>
-              <h2 class="mt-2 text-xl font-semibold tracking-tight text-ink">{{ tech.name }}</h2>
+              <h2 class="mt-1.5 text-xl font-semibold tracking-tight text-ink">{{ tech.name }}</h2>
             </div>
 
             <div class="text-right text-xs text-ink-muted">
-              <span class="font-mono text-lg font-semibold text-ink">{{ tech.progressPercentage }}%</span>
+              <span class="font-mono text-lg font-semibold text-accent">{{ tech.progressPercentage }}%</span>
               <p>{{ tech.completedTopics }} completed · {{ tech.remainingTopics }} remaining</p>
             </div>
           </div>
@@ -56,18 +53,18 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
         </section>
 
         <!-- Add Topic -->
-        <section class="rounded-lg border border-border bg-surface p-5">
+        <section class="border-b border-white/[0.07] pb-6">
           <form [formGroup]="topicForm" (ngSubmit)="addTopic(tech.id)" class="flex flex-col gap-3 sm:flex-row">
             <input
               type="text"
               formControlName="title"
               placeholder="Add topic title..."
-              class="flex-1 rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+              class="flex-1 rounded-md border border-white/[0.08] bg-[#060f18] px-3 py-2 text-sm text-ink focus:border-cyan-400/50 focus:outline-none"
             />
             <button
               type="submit"
               [disabled]="saving() || topicForm.invalid"
-              class="inline-flex items-center justify-center gap-1.5 rounded-md bg-accent px-4 py-2 text-xs font-medium text-white hover:bg-accent-hover disabled:opacity-60"
+              class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-cyan-400/35 bg-cyan-400/10 px-4 py-2 text-xs font-medium text-cyan-200 hover:border-cyan-300/60 hover:bg-cyan-400/20 hover:text-white disabled:opacity-60"
             >
               <lucide-icon [img]="plusIcon" class="h-3.5 w-3.5" />
               <span>Add Topic</span>
@@ -76,19 +73,19 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
         </section>
 
         <!-- Topics List -->
-        <section class="rounded-lg border border-border bg-surface p-5">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
+        <section>
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] pb-3">
             <h3 class="text-sm font-semibold text-ink">Topics ({{ tech.totalTopics }})</h3>
-            <div class="inline-flex gap-1 rounded-md border border-border bg-elevated p-0.5">
+            <div class="inline-flex gap-1">
               @for (f of topicFilters; track f.label) {
                 <button
                   type="button"
                   (click)="statusFilter.set(f.value)"
-                  class="rounded px-2.5 py-1 text-xs font-medium transition-colors"
+                  class="rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
                   [class]="
                     statusFilter() === f.value
-                      ? 'bg-surface text-ink shadow-sm'
-                      : 'text-ink-muted hover:text-ink'
+                      ? 'bg-cyan-400/10 text-cyan-300'
+                      : 'text-ink-muted hover:bg-white/[0.03] hover:text-ink'
                   "
                 >
                   {{ f.label }}
@@ -100,9 +97,9 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
           @if (filteredTopics().length === 0) {
             <p class="mt-4 text-xs text-ink-muted">No topics in this view.</p>
           } @else {
-            <div class="mt-2 divide-y divide-border">
+            <div class="divide-y divide-white/[0.06]">
               @for (topic of filteredTopics(); track topic.id) {
-                <div class="flex items-center justify-between gap-3 py-3">
+                <div class="flex items-center justify-between gap-3 py-3.5">
                   <div class="flex items-center gap-3">
                     <button
                       type="button"
@@ -110,8 +107,8 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                       class="flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors"
                       [class]="
                         topic.status === 'COMPLETED'
-                          ? 'border-accent bg-accent text-white'
-                          : 'border-border-strong bg-elevated text-transparent hover:border-accent'
+                          ? 'border-cyan-400/80 bg-cyan-500 text-slate-950'
+                          : 'border-white/20 bg-transparent text-transparent hover:border-cyan-400/60'
                       "
                     >
                       <lucide-icon [img]="checkIcon" class="h-3 w-3" />
@@ -128,7 +125,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                     type="button"
                     (click)="deleteTopic(tech.id, topic.id)"
                     title="Delete topic"
-                    class="rounded border border-border bg-elevated p-1.5 text-ink-muted hover:border-rose-500/40 hover:text-rose-500"
+                    class="rounded p-1.5 text-ink-muted hover:bg-rose-500/10 hover:text-rose-400"
                   >
                     <lucide-icon [img]="trashIcon" class="h-3.5 w-3.5" />
                   </button>

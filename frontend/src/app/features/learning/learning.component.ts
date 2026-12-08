@@ -17,7 +17,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
   template: `
     <div class="space-y-6">
       <!-- Overall Learning Overview -->
-      <section class="rounded-lg border border-border bg-surface p-5">
+      <section class="border-b border-white/[0.07] pb-5">
         <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
             <h2 class="text-base font-semibold tracking-tight text-ink">Learning Overview</h2>
@@ -30,7 +30,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
           <button
             type="button"
             (click)="openCreateForm()"
-            class="inline-flex items-center gap-1.5 self-start rounded-md bg-accent px-3.5 py-2 text-xs font-medium text-white hover:bg-accent-hover sm:self-auto"
+            class="inline-flex items-center gap-1.5 self-start rounded-lg border border-cyan-400/35 bg-cyan-400/10 px-3.5 py-2 text-xs font-medium text-cyan-200 transition-colors hover:border-cyan-300/60 hover:bg-cyan-400/20 hover:text-white sm:self-auto"
           >
             <lucide-icon [img]="plusIcon" class="h-3.5 w-3.5" />
             <span>Add Technology</span>
@@ -39,42 +39,42 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
 
         <div class="mt-4 flex items-center gap-3">
           <app-progress-bar [value]="overview().overallProgressPercentage" class="flex-1" />
-          <span class="w-12 text-right font-mono text-xs font-medium text-ink">
+          <span class="w-12 text-right font-mono text-xs font-medium text-accent">
             {{ overview().overallProgressPercentage }}%
           </span>
         </div>
       </section>
 
       @if (errorMessage()) {
-        <div class="rounded-md border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-500">
+        <div class="rounded-md border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-400">
           {{ errorMessage() }}
         </div>
       }
 
       <!-- Add / Edit Form -->
       @if (formOpen()) {
-        <section class="rounded-lg border border-accent-border bg-surface p-5">
-          <div class="flex items-center justify-between border-b border-border pb-3">
+        <section class="border-b border-white/[0.07] pb-6">
+          <div class="flex items-center justify-between pb-3">
             <h3 class="text-sm font-semibold text-ink">
               {{ editingId() ? 'Edit Technology' : 'Add Technology' }}
             </h3>
             <button
               type="button"
               (click)="closeForm()"
-              class="rounded p-1 text-ink-muted hover:bg-elevated hover:text-ink"
+              class="rounded p-1 text-ink-muted hover:bg-white/[0.05] hover:text-ink"
             >
               <lucide-icon [img]="closeIcon" class="h-4 w-4" />
             </button>
           </div>
 
-          <form [formGroup]="form" (ngSubmit)="saveTechnology()" class="mt-4 grid gap-4 sm:grid-cols-3">
+          <form [formGroup]="form" (ngSubmit)="saveTechnology()" class="mt-2 grid gap-4 sm:grid-cols-3">
             <div>
               <label class="block text-xs font-medium text-ink-muted">Name</label>
               <input
                 type="text"
                 formControlName="name"
                 placeholder="Technology name"
-                class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                class="mt-1 w-full rounded-md border border-white/[0.08] bg-[#060f18] px-3 py-2 text-sm text-ink focus:border-cyan-400/50 focus:outline-none"
               />
             </div>
 
@@ -84,7 +84,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                 type="text"
                 formControlName="category"
                 placeholder="Category"
-                class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                class="mt-1 w-full rounded-md border border-white/[0.08] bg-[#060f18] px-3 py-2 text-sm text-ink focus:border-cyan-400/50 focus:outline-none"
               />
             </div>
 
@@ -92,7 +92,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
               <label class="block text-xs font-medium text-ink-muted">Level</label>
               <select
                 formControlName="level"
-                class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+                class="mt-1 w-full rounded-md border border-white/[0.08] bg-[#060f18] px-3 py-2 text-sm text-ink focus:border-cyan-400/50 focus:outline-none"
               >
                 <option value="BEGINNER">BEGINNER</option>
                 <option value="INTERMEDIATE">INTERMEDIATE</option>
@@ -104,14 +104,14 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
               <button
                 type="button"
                 (click)="closeForm()"
-                class="rounded-md border border-border bg-elevated px-3.5 py-1.5 text-xs font-medium text-ink-muted hover:text-ink"
+                class="rounded-md border border-white/[0.08] bg-white/[0.02] px-3.5 py-1.5 text-xs font-medium text-ink-muted hover:text-ink"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 [disabled]="saving() || form.invalid"
-                class="rounded-md bg-accent px-4 py-1.5 text-xs font-medium text-white hover:bg-accent-hover disabled:opacity-60"
+                class="rounded-md border border-cyan-400/40 bg-cyan-400/15 px-4 py-1.5 text-xs font-medium text-cyan-200 hover:bg-cyan-400/25 disabled:opacity-60"
               >
                 {{ saving() ? 'Saving...' : editingId() ? 'Save Changes' : 'Add Technology' }}
               </button>
@@ -122,15 +122,15 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
 
       <!-- Category Filter -->
       @if (categories().length > 1) {
-        <div class="flex flex-wrap gap-1.5">
+        <div class="flex flex-wrap gap-1.5 border-b border-white/[0.07] pb-4">
           <button
             type="button"
             (click)="selectedCategory.set('')"
-            class="rounded-md border px-2.5 py-1 text-xs font-medium transition-colors"
+            class="rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
             [class]="
               selectedCategory() === ''
-                ? 'border-accent bg-accent-soft text-accent'
-                : 'border-border bg-surface text-ink-muted hover:text-ink'
+                ? 'bg-cyan-400/10 text-cyan-300'
+                : 'text-ink-muted hover:bg-white/[0.03] hover:text-ink'
             "
           >
             All Categories
@@ -139,11 +139,11 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
             <button
               type="button"
               (click)="selectedCategory.set(cat)"
-              class="rounded-md border px-2.5 py-1 text-xs font-medium transition-colors"
+              class="rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
               [class]="
                 selectedCategory() === cat
-                  ? 'border-accent bg-accent-soft text-accent'
-                  : 'border-border bg-surface text-ink-muted hover:text-ink'
+                  ? 'bg-cyan-400/10 text-cyan-300'
+                  : 'text-ink-muted hover:bg-white/[0.03] hover:text-ink'
               "
             >
               {{ cat }}
@@ -152,34 +152,31 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
         </div>
       }
 
-      <!-- Technologies Grid -->
+      <!-- Technologies Grid (Clean Hairline Sections) -->
       @if (loading()) {
-        <div class="rounded-lg border border-border bg-surface p-8 text-center text-xs text-ink-muted">
+        <div class="py-10 text-center text-xs text-ink-muted">
           Loading technologies...
         </div>
       } @else if (filteredTechnologies().length === 0) {
-        <div class="rounded-lg border border-border bg-surface p-8 text-center">
+        <div class="py-12 text-center">
           <p class="text-sm font-medium text-ink">No technologies tracked yet</p>
           <p class="mt-1 text-xs text-ink-muted">Add a technology like Java, Spring Boot, or PostgreSQL to track topics.</p>
         </div>
       } @else {
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
           @for (tech of filteredTechnologies(); track tech.id) {
-            <article class="flex flex-col justify-between rounded-lg border border-border bg-surface p-5 transition-colors hover:border-border-strong">
+            <article class="flex flex-col justify-between border-b border-white/[0.07] pb-5">
               <div>
                 <div class="flex items-start justify-between gap-2">
                   <div>
-                    <div class="flex items-center gap-1.5">
-                      <span class="rounded border border-border bg-elevated px-1.5 py-0.5 text-[10px] font-medium text-ink-muted">
-                        {{ tech.category }}
-                      </span>
-                      <span class="rounded border border-accent-border bg-accent-soft px-1.5 py-0.5 text-[10px] font-medium text-accent">
-                        {{ tech.level }}
-                      </span>
+                    <div class="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider">
+                      <span class="text-ink-faint">{{ tech.category }}</span>
+                      <span class="text-ink-faint">·</span>
+                      <span class="text-accent">{{ tech.level }}</span>
                     </div>
                     <a
                       [routerLink]="['/learning', tech.id]"
-                      class="mt-2 flex items-center gap-1 text-base font-semibold text-ink hover:text-accent"
+                      class="mt-1.5 flex items-center gap-1 text-base font-semibold text-ink hover:text-accent"
                     >
                       <span>{{ tech.name }}</span>
                       <lucide-icon [img]="arrowIcon" class="h-3.5 w-3.5" />
@@ -191,7 +188,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                       type="button"
                       (click)="openEditForm(tech)"
                       title="Edit technology"
-                      class="rounded border border-border bg-elevated p-1.5 text-ink-muted hover:text-ink"
+                      class="rounded p-1.5 text-ink-muted hover:bg-white/[0.05] hover:text-ink"
                     >
                       <lucide-icon [img]="editIcon" class="h-3.5 w-3.5" />
                     </button>
@@ -199,7 +196,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                       type="button"
                       (click)="deleteTechnology(tech)"
                       title="Delete technology"
-                      class="rounded border border-border bg-elevated p-1.5 text-ink-muted hover:border-rose-500/40 hover:text-rose-500"
+                      class="rounded p-1.5 text-ink-muted hover:bg-rose-500/10 hover:text-rose-400"
                     >
                       <lucide-icon [img]="trashIcon" class="h-3.5 w-3.5" />
                     </button>
@@ -207,7 +204,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                 </div>
               </div>
 
-              <div class="mt-5 space-y-2 border-t border-border pt-4">
+              <div class="mt-4 space-y-2 pt-2">
                 <div class="flex items-center justify-between text-xs">
                   <span class="text-ink-muted">
                     {{ tech.completedTopics }} completed · {{ tech.remainingTopics }} remaining
