@@ -11,6 +11,7 @@ import java.util.List;
 
 public record DashboardOverviewResponse(
         String userEmail,
+        String displayName,
         LocalDate currentDate,
         TaskSummaryDto todaySummary,
         List<TaskResponse> todayTasks,

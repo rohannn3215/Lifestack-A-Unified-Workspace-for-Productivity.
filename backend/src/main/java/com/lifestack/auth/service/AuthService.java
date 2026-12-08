@@ -66,7 +66,7 @@ public class AuthService {
         csrfTokenRepository.saveToken(csrfToken, request, response);
 
         LifeStackUserDetails details = (LifeStackUserDetails) authentication.getPrincipal();
-        return new AuthUserResponse(details.getId(), details.getEmail(), csrfToken.getToken());
+        return new AuthUserResponse(details.getId(), details.getEmail(), details.getDisplayName(), csrfToken.getToken());
     }
 
     public void logout(HttpServletRequest request, HttpServletResponse response) {

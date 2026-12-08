@@ -12,8 +12,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Controlled one-time account bootstrapper for single-user deployment.
- * Only creates an account when the users table is completely empty and credentials are configured.
+ * Controlled account bootstrapper & single-user credential synchronizer.
+ * Ensures the single authorized account matches environment configuration without creating extra users.
  */
 @Component
 public class AdminBootstrapRunner implements ApplicationRunner {
@@ -37,20 +37,51 @@ public class AdminBootstrapRunner implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        if (userRepository.count() > 0) {
-            return;
-        }
         String email = authProperties.adminEmail();
         String password = authProperties.adminPassword();
         if (email == null || email.isBlank() || password == null || password.isBlank()) {
-            log.warn("No user exists and LIFESTACK_ADMIN_EMAIL / LIFESTACK_ADMIN_PASSWORD are not configured.");
+            if (userRepository.count() == 0) {
+                log.warn("No user exists and LIFESTACK_ADMIN_EMAIL / LIFESTACK_ADMIN_PASSWORD are not configured.");
+            }
             return;
         }
 
-        UserEntity owner = new UserEntity();
-        owner.setEmail(email.trim().toLowerCase());
-        owner.setPasswordHash(passwordEncoder.encode(password));
-        userRepository.save(owner);
-        log.info("Bootstrapped single authorized LifeStack account for {}", owner.getEmail());
+        String normalizedEmail = email.trim().toLowerCase();
+        String configuredName = authProperties.adminName();
+
+        long count = userRepository.count();
+        if (count == 0) {
+            UserEntity owner = new UserEntity();
+            owner.setEmail(normalizedEmail);
+            owner.setPasswordHash(passwordEncoder.encode(password));
+            if (configuredName != null && !configuredName.isBlank()) {
+                owner.setDisplayName(configuredName.trim());
+            }
+            userRepository.save(owner);
+            log.info("Bootstrapped single authorized LifeStack account for {}", owner.getEmail());
+            return;
+        }
+
+        if (count == 1) {
+            UserEntity soleUser = userRepository.findAll().getFirst();
+            boolean changed = false;
+            if (!soleUser.getEmail().equalsIgnoreCase(normalizedEmail)) {
+                soleUser.setEmail(normalizedEmail);
+                changed = true;
+            }
+            if (!passwordEncoder.matches(password, soleUser.getPasswordHash())) {
+                soleUser.setPasswordHash(passwordEncoder.encode(password));
+                changed = true;
+            }
+            if (configuredName != null && !configuredName.isBlank()
+                    && !configuredName.trim().equals(soleUser.getDisplayName())) {
+                soleUser.setDisplayName(configuredName.trim());
+                changed = true;
+            }
+            if (changed) {
+                userRepository.save(soleUser);
+                log.info("Synchronized single authorized LifeStack account for {}", soleUser.getEmail());
+            }
+        }
     }
 }

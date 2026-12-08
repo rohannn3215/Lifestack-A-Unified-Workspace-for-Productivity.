@@ -15,6 +15,9 @@ public class UserEntity extends BaseEntity {
     @Column(name = "password_hash", nullable = false, length = 255)
     private String passwordHash;
 
+    @Column(name = "display_name", length = 120)
+    private String displayName;
+
     public String getEmail() {
         return email;
     }
@@ -29,5 +32,13 @@ public class UserEntity extends BaseEntity {
 
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    public void setDisplayName(String displayName) {
+        this.displayName = displayName;
     }
 }

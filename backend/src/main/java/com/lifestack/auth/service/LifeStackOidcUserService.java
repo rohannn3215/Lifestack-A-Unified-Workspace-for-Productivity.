@@ -51,7 +51,22 @@ public class LifeStackOidcUserService extends OidcUserService {
         UserEntity user = userRepository.findByEmailIgnoreCase(normalizedEmail)
                 .orElseGet(() -> resolveAuthorizedAlias(normalizedEmail));
 
-        return new LifeStackOidcUser(oidcUser, user.getId(), user.getEmail());
+        String googleName = firstNonBlank(oidcUser.getGivenName(), oidcUser.getFullName());
+        boolean dirty = false;
+        if (!user.getEmail().equalsIgnoreCase(normalizedEmail)) {
+            user.setEmail(normalizedEmail);
+            dirty = true;
+        }
+        if (googleName != null && !googleName.equals(user.getDisplayName())) {
+            user.setDisplayName(googleName);
+            dirty = true;
+        }
+        if (dirty) {
+            user = userRepository.save(user);
+        }
+
+        String resolvedName = LifeStackUserDetails.resolveDisplayName(user.getDisplayName(), user.getEmail());
+        return new LifeStackOidcUser(oidcUser, user.getId(), user.getEmail(), resolvedName);
     }
 
     private UserEntity resolveAuthorizedAlias(String normalizedEmail) {
@@ -73,5 +88,15 @@ public class LifeStackOidcUserService extends OidcUserService {
         owner.setEmail(normalizedEmail);
         owner.setPasswordHash(passwordEncoder.encode(UUID.randomUUID().toString()));
         return userRepository.save(owner);
+    }
+
+    private String firstNonBlank(String primary, String fallback) {
+        if (primary != null && !primary.isBlank()) {
+            return primary.trim();
+        }
+        if (fallback != null && !fallback.isBlank()) {
+            return fallback.trim().split("\\s+")[0];
+        }
+        return null;
     }
 }

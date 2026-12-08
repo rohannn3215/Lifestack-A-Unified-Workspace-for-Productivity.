@@ -10,38 +10,59 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
   standalone: true,
   imports: [RouterOutlet, SidebarComponent, HeaderComponent],
   template: `
-    <div class="relative min-h-screen bg-canvas text-ink">
-      <!-- Subtle Animated Portal Background -->
-      <div class="pointer-events-none fixed inset-0 z-0 overflow-hidden opacity-0 dark:opacity-100 transition-opacity duration-500">
+    <div class="min-h-screen bg-canvas p-2 text-ink sm:p-3">
+      <!-- Framed Portal Canvas (Minimal Border Margins, Matching Landing Aesthetic) -->
+      <div
+        class="relative flex min-h-[calc(100vh-16px)] w-full overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_0_70px_rgba(8,145,178,0.1)] sm:min-h-[calc(100vh-24px)] sm:rounded-[28px]"
+      >
+        <!-- Animated Left & Right Edge Beams (Dark Mode) -->
         <div
-          class="absolute inset-0 ls-grid-animated [mask-image:radial-gradient(ellipse_85%_75%_at_60%_30%,black_20%,transparent_100%)]"
+          class="pointer-events-none absolute left-0 top-1/2 z-20 hidden h-56 w-[1.5px] bg-gradient-to-b from-transparent via-cyan-300/70 to-transparent ls-edge-beam dark:block"
         ></div>
         <div
-          class="absolute right-[-120px] top-[-140px] h-[520px] w-[720px] rounded-full ls-aurora-1 blur-[120px]"
-          style="background: radial-gradient(circle, rgba(14, 116, 144, 0.24), rgba(6, 78, 107, 0.08) 55%, transparent 80%);"
+          class="pointer-events-none absolute right-0 top-1/2 z-20 hidden h-56 w-[1.5px] bg-gradient-to-b from-transparent via-cyan-300/70 to-transparent ls-edge-beam dark:block"
         ></div>
-        <div
-          class="absolute bottom-[-160px] left-[15%] h-[420px] w-[680px] rounded-full ls-aurora-2 blur-[110px]"
-          style="background: radial-gradient(circle, rgba(34, 211, 238, 0.14), rgba(14, 116, 144, 0.06) 55%, transparent 80%);"
-        ></div>
-      </div>
 
-      <app-sidebar
-        [mobileOpen]="mobileNavOpen()"
-        (closeMobile)="mobileNavOpen.set(false)"
-      />
+        <!-- Animated Background Inside Portal Canvas -->
+        <div
+          class="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-0 transition-opacity duration-500 dark:opacity-100"
+        >
+          <div
+            class="absolute inset-0 ls-grid-animated [mask-image:radial-gradient(ellipse_85%_75%_at_60%_30%,black_25%,transparent_100%)]"
+          ></div>
+          <div
+            class="absolute right-[-140px] top-[-160px] h-[520px] w-[740px] rounded-full ls-aurora-1 blur-[120px]"
+            style="background: radial-gradient(circle, rgba(14, 116, 144, 0.25), rgba(6, 78, 107, 0.08) 55%, transparent 80%);"
+          ></div>
+          <div
+            class="absolute bottom-[-180px] left-[20%] h-[420px] w-[680px] rounded-full ls-aurora-2 blur-[110px]"
+            style="background: radial-gradient(circle, rgba(34, 211, 238, 0.14), rgba(14, 116, 144, 0.06) 55%, transparent 80%);"
+          ></div>
+          <div
+            class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent ls-scan-line"
+          ></div>
+        </div>
 
-      <div class="relative z-10 flex min-h-screen flex-col lg:pl-60">
-        <app-header
-          [pageTitle]="pageTitle()"
-          (toggleMobile)="mobileNavOpen.set(!mobileNavOpen())"
+        <!-- Left Navigation Sidebar -->
+        <app-sidebar
+          class="relative z-20 shrink-0"
+          [mobileOpen]="mobileNavOpen()"
+          (closeMobile)="mobileNavOpen.set(false)"
         />
 
-        <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
-          <div #routeHost class="mx-auto max-w-6xl ls-route-fade">
-            <router-outlet (activate)="triggerCrossfade()" />
-          </div>
-        </main>
+        <!-- Main Content Column -->
+        <div class="relative z-10 flex min-w-0 flex-1 flex-col">
+          <app-header
+            [pageTitle]="pageTitle()"
+            (toggleMobile)="mobileNavOpen.set(!mobileNavOpen())"
+          />
+
+          <main class="flex-1 px-4 py-6 sm:px-6 lg:px-8">
+            <div #routeHost class="mx-auto max-w-6xl ls-route-fade">
+              <router-outlet (activate)="triggerCrossfade()" />
+            </div>
+          </main>
+        </div>
       </div>
     </div>
   `

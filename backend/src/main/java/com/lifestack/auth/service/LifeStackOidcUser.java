@@ -15,11 +15,13 @@ public class LifeStackOidcUser implements OidcUser, LifeStackPrincipal {
     private final OidcUser delegate;
     private final UUID userId;
     private final String email;
+    private final String displayName;
 
-    public LifeStackOidcUser(OidcUser delegate, UUID userId, String email) {
+    public LifeStackOidcUser(OidcUser delegate, UUID userId, String email, String displayName) {
         this.delegate = delegate;
         this.userId = userId;
         this.email = email;
+        this.displayName = displayName;
     }
 
     @Override
@@ -30,6 +32,11 @@ public class LifeStackOidcUser implements OidcUser, LifeStackPrincipal {
     @Override
     public String getEmail() {
         return email;
+    }
+
+    @Override
+    public String getDisplayName() {
+        return displayName;
     }
 
     @Override

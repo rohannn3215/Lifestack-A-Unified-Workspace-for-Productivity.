@@ -6,13 +6,13 @@ import { Injectable, signal } from '@angular/core';
 export class PortalLoaderService {
   readonly visible = signal<boolean>(false);
   readonly closing = signal<boolean>(false);
-  readonly message = signal<string>('Preparing your workspace...');
+  readonly message = signal<string>('Initializing Workspace');
 
   private shownAt = 0;
   private hideTimer: ReturnType<typeof setTimeout> | null = null;
   private fadeTimer: ReturnType<typeof setTimeout> | null = null;
 
-  show(message = 'Preparing your workspace...'): void {
+  show(message = 'Initializing Workspace'): void {
     if (this.hideTimer) {
       clearTimeout(this.hideTimer);
       this.hideTimer = null;
@@ -27,7 +27,7 @@ export class PortalLoaderService {
     this.visible.set(true);
   }
 
-  hideAfterMinDelay(minMs = 1800): void {
+  hideAfterMinDelay(minMs = 2000): void {
     if (!this.visible()) {
       return;
     }
@@ -43,7 +43,7 @@ export class PortalLoaderService {
         this.visible.set(false);
         this.closing.set(false);
         this.fadeTimer = null;
-      }, 300);
+      }, 320);
       this.hideTimer = null;
     }, remaining);
   }

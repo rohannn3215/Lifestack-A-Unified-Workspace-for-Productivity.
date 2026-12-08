@@ -1,6 +1,8 @@
 package com.lifestack.dashboard.service;
 
+import com.lifestack.auth.entity.UserEntity;
 import com.lifestack.auth.service.CurrentUserService;
+import com.lifestack.auth.service.LifeStackUserDetails;
 import com.lifestack.codevault.dto.CodeBrowserResponse;
 import com.lifestack.codevault.service.CodeVaultService;
 import com.lifestack.dashboard.dto.DashboardOverviewResponse;
@@ -47,7 +49,9 @@ public class DashboardService {
     @Transactional(readOnly = true)
     public DashboardOverviewResponse getOverview(LocalDate clientDate) {
         LocalDate effectiveDate = clientDate != null ? clientDate : LocalDate.now();
-        String userEmail = currentUserService.getCurrentUser().getEmail();
+        UserEntity currentUser = currentUserService.getCurrentUser();
+        String userEmail = currentUser.getEmail();
+        String displayName = LifeStackUserDetails.resolveDisplayName(currentUser.getDisplayName(), userEmail);
         TaskListResponse today = taskService.getToday(effectiveDate);
         List<GoalResponse> activeGoals = goalService.getGoals(GoalStatus.ACTIVE);
         LearningOverviewResponse learning = learningService.getAllTechnologies();
@@ -56,6 +60,7 @@ public class DashboardService {
 
         return new DashboardOverviewResponse(
                 userEmail,
+                displayName,
                 effectiveDate,
                 today.summary(),
                 today.tasks(),

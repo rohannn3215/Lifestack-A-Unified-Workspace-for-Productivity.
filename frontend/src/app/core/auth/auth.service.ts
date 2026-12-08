@@ -82,7 +82,11 @@ export class AuthService {
       ),
       map((res) => res.data),
       tap((user) => {
-        this.authState.currentUser.set({ id: user.id, email: user.email });
+        this.authState.currentUser.set({
+          id: user.id,
+          email: user.email,
+          displayName: user.displayName
+        });
         this.authState.sessionChecked.set(true);
         if (user.csrfToken) {
           this.csrfStore.token.set(user.csrfToken);

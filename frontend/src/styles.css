@@ -151,13 +151,32 @@ html.dark {
   }
 }
 
-@keyframes ls-loader-sweep {
+@keyframes ls-loader-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ls-loader-spin-reverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes ls-scan-line {
   0% {
-    transform: translateX(-100%);
+    transform: translateY(-20%);
+    opacity: 0;
+  }
+
+  20%,
+  80% {
+    opacity: 0.35;
   }
 
   100% {
-    transform: translateX(260%);
+    transform: translateY(120vh);
+    opacity: 0;
   }
 }
 
@@ -185,8 +204,16 @@ html.dark {
   animation: ls-edge-glow 5.5s ease-in-out infinite;
 }
 
-.ls-loader-bar {
-  animation: ls-loader-sweep 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+.ls-spin-slow {
+  animation: ls-loader-spin 1.15s linear infinite;
+}
+
+.ls-spin-reverse {
+  animation: ls-loader-spin-reverse 1.7s linear infinite;
+}
+
+.ls-scan-line {
+  animation: ls-scan-line 9s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -196,7 +223,9 @@ html.dark {
   .ls-aurora-2,
   .ls-grid-animated,
   .ls-edge-beam,
-  .ls-loader-bar,
+  .ls-spin-slow,
+  .ls-spin-reverse,
+  .ls-scan-line,
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none !important;

@@ -6,4 +6,6 @@ public interface LifeStackPrincipal {
     UUID getId();
 
     String getEmail();
+
+    String getDisplayName();
 }

@@ -32,25 +32,27 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
   template: `
     <div class="space-y-6">
       @if (errorMessage()) {
-        <div class="rounded-md border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-500">
+        <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-400">
           {{ errorMessage() }}
         </div>
       }
 
       @if (loading()) {
-        <div class="rounded-lg border border-border bg-surface p-8 text-center text-xs text-ink-muted">
+        <div class="rounded-xl border border-border bg-elevated p-8 text-center text-xs text-ink-muted">
           Loading dashboard...
         </div>
       } @else {
         @if (overview(); as data) {
-        <!-- Greeting & Quick Actions -->
-        <section class="flex flex-col justify-between gap-4 rounded-lg border border-border bg-surface p-6 lg:flex-row lg:items-center">
+        <!-- Welcome Banner & Quick Actions (Solid Crisp Modern Surface) -->
+        <section
+          class="flex flex-col justify-between gap-4 rounded-xl border border-border bg-elevated p-6 lg:flex-row lg:items-center"
+        >
           <div>
-            <p class="text-xs font-medium uppercase tracking-wider text-accent">
+            <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
               {{ today | date: 'EEEE, MMMM d, y' }}
             </p>
-            <h2 class="mt-1 text-xl font-semibold tracking-tight text-ink">
-              {{ greeting }}, {{ displayName(data.userEmail) }}
+            <h2 class="mt-1.5 text-xl font-semibold tracking-tight text-ink sm:text-2xl">
+              Welcome back, {{ data.displayName }}
             </h2>
             <p class="mt-1 text-xs text-ink-muted">
               Organize. Learn. Build. Grow.
@@ -61,36 +63,46 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
             @for (action of quickActions; track action.route) {
               <a
                 [routerLink]="action.route"
-                class="group inline-flex items-center gap-1.5 rounded-md border border-border bg-elevated px-3 py-1.5 text-xs font-medium text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-border hover:text-accent hover:shadow-[0_0_20px_rgba(34,211,238,0.16)]"
+                class="group inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3.5 py-2 text-xs font-medium text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-border hover:text-accent hover:shadow-[0_0_20px_rgba(34,211,238,0.16)]"
               >
-                <lucide-icon [img]="plusIcon" class="h-3.5 w-3.5 text-accent transition-transform duration-200 group-hover:rotate-90" />
+                <lucide-icon
+                  [img]="plusIcon"
+                  class="h-3.5 w-3.5 text-accent transition-transform duration-200 group-hover:rotate-90"
+                />
                 <span>{{ action.label }}</span>
               </a>
             }
           </div>
         </section>
 
-        <!-- Today's Tasks Summary Strip -->
+        <!-- Today's Tasks KPI Strip -->
         <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div class="rounded-lg border border-border bg-surface p-4">
+          <div class="relative overflow-hidden rounded-xl border border-border bg-elevated p-4 transition-colors hover:border-border-strong">
+            <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-cyan-400/70 to-transparent"></div>
             <span class="text-xs text-ink-faint">Today's Total Tasks</span>
-            <p class="mt-1 font-mono text-2xl font-semibold text-ink">
+            <p class="mt-1.5 font-mono text-2xl font-semibold text-ink">
               {{ data.todaySummary.totalTasks }}
             </p>
           </div>
-          <div class="rounded-lg border border-border bg-surface p-4">
+
+          <div class="relative overflow-hidden rounded-xl border border-border bg-elevated p-4 transition-colors hover:border-border-strong">
+            <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-emerald-400/70 to-transparent"></div>
             <span class="text-xs text-ink-faint">Completed Today</span>
-            <p class="mt-1 font-mono text-2xl font-semibold text-ink">
+            <p class="mt-1.5 font-mono text-2xl font-semibold text-ink">
               {{ data.todaySummary.completedTasks }}
             </p>
           </div>
-          <div class="rounded-lg border border-border bg-surface p-4">
+
+          <div class="relative overflow-hidden rounded-xl border border-border bg-elevated p-4 transition-colors hover:border-border-strong">
+            <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-sky-400/70 to-transparent"></div>
             <span class="text-xs text-ink-faint">Pending Today</span>
-            <p class="mt-1 font-mono text-2xl font-semibold text-ink">
+            <p class="mt-1.5 font-mono text-2xl font-semibold text-ink">
               {{ data.todaySummary.pendingTasks }}
             </p>
           </div>
-          <div class="rounded-lg border border-border bg-surface p-4">
+
+          <div class="relative overflow-hidden rounded-xl border border-border bg-elevated p-4 transition-colors hover:border-border-strong">
+            <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-cyan-300 to-sky-500"></div>
             <div class="flex items-center justify-between">
               <span class="text-xs text-ink-faint">Daily Completion</span>
               <span class="font-mono text-xs font-semibold text-accent">
@@ -104,7 +116,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
         <!-- Main Grid: Weekly Chart & Active Goals -->
         <div class="grid gap-6 lg:grid-cols-3">
           <!-- Weekly Productivity Summary -->
-          <section class="rounded-lg border border-border bg-surface p-5 lg:col-span-2">
+          <section class="rounded-xl border border-border bg-elevated p-5 lg:col-span-2">
             <div class="flex items-center justify-between border-b border-border pb-3">
               <div>
                 <h3 class="text-sm font-semibold text-ink">Weekly Productivity Summary</h3>
@@ -115,10 +127,13 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
               </div>
               <a
                 routerLink="/reports/weekly"
-                class="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+                class="group inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
               >
                 <span>Full Report</span>
-                <lucide-icon [img]="arrowIcon" class="h-3.5 w-3.5" />
+                <lucide-icon
+                  [img]="arrowIcon"
+                  class="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                />
               </a>
             </div>
 
@@ -128,7 +143,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
           </section>
 
           <!-- Active Goals -->
-          <section class="rounded-lg border border-border bg-surface p-5">
+          <section class="rounded-xl border border-border bg-elevated p-5">
             <div class="flex items-center justify-between border-b border-border pb-3">
               <div class="flex items-center gap-2">
                 <lucide-icon [img]="targetIcon" class="h-4 w-4 text-accent" />
@@ -142,12 +157,15 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
             } @else {
               <div class="mt-4 space-y-4">
                 @for (goal of data.activeGoals.slice(0, 4); track goal.id) {
-                  <a [routerLink]="['/goals', goal.id]" class="block space-y-1.5 hover:opacity-90">
+                  <a
+                    [routerLink]="['/goals', goal.id]"
+                    class="block rounded-lg border border-transparent p-2 -mx-2 transition-colors hover:border-border hover:bg-surface"
+                  >
                     <div class="flex items-center justify-between gap-2 text-xs">
                       <span class="truncate font-medium text-ink">{{ goal.title }}</span>
                       <span class="font-mono text-ink-muted">{{ goal.progressPercentage }}%</span>
                     </div>
-                    <app-progress-bar [value]="goal.progressPercentage" />
+                    <app-progress-bar [value]="goal.progressPercentage" class="mt-1.5 block" />
                   </a>
                 }
               </div>
@@ -158,7 +176,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
         <!-- Bottom Grid: Learning Progress & Recently Saved Code -->
         <div class="grid gap-6 lg:grid-cols-2">
           <!-- Learning Progress -->
-          <section class="rounded-lg border border-border bg-surface p-5">
+          <section class="rounded-xl border border-border bg-elevated p-5">
             <div class="flex items-center justify-between border-b border-border pb-3">
               <div class="flex items-center gap-2">
                 <lucide-icon [img]="bookIcon" class="h-4 w-4 text-accent" />
@@ -174,14 +192,17 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
             } @else {
               <div class="mt-4 space-y-3.5">
                 @for (tech of data.learningOverview.technologies.slice(0, 5); track tech.id) {
-                  <a [routerLink]="['/learning', tech.id]" class="block space-y-1.5">
+                  <a
+                    [routerLink]="['/learning', tech.id]"
+                    class="block rounded-lg border border-transparent p-2 -mx-2 transition-colors hover:border-border hover:bg-surface"
+                  >
                     <div class="flex items-center justify-between text-xs">
                       <span class="font-medium text-ink">{{ tech.name }}</span>
                       <span class="font-mono text-ink-muted">
                         {{ tech.completedTopics }}/{{ tech.totalTopics }} ({{ tech.progressPercentage }}%)
                       </span>
                     </div>
-                    <app-progress-bar [value]="tech.progressPercentage" />
+                    <app-progress-bar [value]="tech.progressPercentage" class="mt-1.5 block" />
                   </a>
                 }
               </div>
@@ -189,7 +210,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
           </section>
 
           <!-- Recently Saved Code Files -->
-          <section class="rounded-lg border border-border bg-surface p-5">
+          <section class="rounded-xl border border-border bg-elevated p-5">
             <div class="flex items-center justify-between border-b border-border pb-3">
               <div class="flex items-center gap-2">
                 <lucide-icon [img]="codeIcon" class="h-4 w-4 text-accent" />
@@ -205,11 +226,11 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                 @for (file of data.recentCodeFiles.slice(0, 5); track file.id) {
                   <a
                     [routerLink]="['/code-library', file.id]"
-                    class="flex items-center justify-between gap-3 py-2.5 text-xs hover:text-accent"
+                    class="flex items-center justify-between gap-3 py-2.5 text-xs transition-colors hover:text-accent"
                   >
                     <span class="truncate font-mono font-medium text-ink">{{ file.name }}</span>
                     <div class="flex shrink-0 items-center gap-2 text-ink-faint">
-                      <span class="rounded border border-border bg-elevated px-1.5 py-0.5 font-mono text-[10px]">
+                      <span class="rounded border border-border bg-surface px-1.5 py-0.5 font-mono text-[10px]">
                         {{ file.language }}
                       </span>
                       <span>{{ file.updatedAt | date: 'MMM d' }}</span>
@@ -241,13 +262,6 @@ export class DashboardComponent implements OnInit {
   readonly overview = signal<DashboardOverview | null>(null);
   readonly loading = signal(false);
   readonly errorMessage = signal<string | null>(null);
-
-  readonly greeting = (() => {
-    const hour = this.today.getHours();
-    if (hour < 12) return 'Good morning';
-    if (hour < 18) return 'Good afternoon';
-    return 'Good evening';
-  })();
 
   readonly quickActions = [
     { label: 'New Task', route: '/tasks' },
@@ -291,7 +305,7 @@ export class DashboardComponent implements OnInit {
           type: 'bar',
           barMaxWidth: 26,
           data: data.map((d) => d.pendingTasks),
-          itemStyle: { color: dark ? '#2f3342' : '#d1d5db', borderRadius: [4, 4, 0, 0] }
+          itemStyle: { color: dark ? '#162838' : '#cbd5e1', borderRadius: [4, 4, 0, 0] }
         }
       ]
     };
@@ -303,7 +317,7 @@ export class DashboardComponent implements OnInit {
       next: (data) => {
         this.overview.set(data);
         this.loading.set(false);
-        this.portalLoader.hideAfterMinDelay(1800);
+        this.portalLoader.hideAfterMinDelay(2000);
       },
       error: () => {
         this.loading.set(false);
@@ -311,10 +325,5 @@ export class DashboardComponent implements OnInit {
         this.portalLoader.hideAfterMinDelay(0);
       }
     });
-  }
-
-  displayName(email: string): string {
-    const prefix = email.split('@')[0];
-    return prefix ? prefix.charAt(0).toUpperCase() + prefix.slice(1) : 'Developer';
   }
 }

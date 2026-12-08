@@ -28,85 +28,98 @@ interface NavItem {
   template: `
     @if (mobileOpen()) {
       <div
-        class="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
+        class="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
         (click)="closeMobile.emit()"
       ></div>
     }
 
     <aside
-      class="fixed inset-y-0 left-0 z-50 flex w-60 flex-col border-r border-border bg-surface transition-transform duration-200 lg:translate-x-0"
+      class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border bg-surface transition-transform duration-300 ease-out lg:static lg:h-full lg:translate-x-0"
       [class]="mobileOpen() ? 'translate-x-0' : '-translate-x-full'"
     >
-      <!-- Brand -->
-      <div class="flex h-14 items-center justify-between border-b border-border px-4">
-        <a routerLink="/dashboard" (click)="closeMobile.emit()" class="flex items-center gap-2.5">
-          <div
-            class="flex h-7 w-7 items-center justify-center overflow-hidden rounded-md border border-cyan-500/30 bg-[#040c14]"
-          >
-            <img
-              src="/images/lifestack-mark.png"
-              alt="LifeStack"
-              class="h-6 w-6 object-contain"
-            />
-          </div>
-          <div class="leading-tight">
-            <span class="block text-sm font-semibold tracking-tight text-ink">LifeStack</span>
-            <span class="block text-[10px] text-ink-faint">Organize · Learn · Build</span>
-          </div>
+      <!-- Original LifeStack Logo Header -->
+      <div class="flex h-14 items-center justify-between border-b border-border px-5">
+        <a
+          routerLink="/dashboard"
+          (click)="closeMobile.emit()"
+          class="group inline-flex items-center focus:outline-none"
+        >
+          <img
+            src="/images/lifestack-logo.png"
+            alt="LifeStack"
+            class="h-7 w-auto select-none object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+          />
         </a>
 
         <button
           type="button"
           (click)="closeMobile.emit()"
-          class="rounded p-1 text-ink-muted hover:bg-elevated hover:text-ink lg:hidden"
+          class="rounded-md p-1 text-ink-muted hover:bg-elevated hover:text-ink lg:hidden"
           aria-label="Close navigation"
         >
           <lucide-icon [img]="closeIcon" class="h-4 w-4" />
         </button>
       </div>
 
-      <!-- Primary Navigation -->
-      <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-4" aria-label="Workspace navigation">
-        <p class="px-2 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-ink-faint">
+      <!-- Animated Navigation Rail -->
+      <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-5" aria-label="Workspace navigation">
+        <p class="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-faint">
           Workspace
         </p>
 
         @for (item of primaryNav; track item.route) {
           <a
             [routerLink]="item.route"
-            routerLinkActive="bg-accent-soft text-accent border-accent-border"
+            routerLinkActive="ls-nav-active bg-gradient-to-r from-accent/15 via-accent/5 to-transparent border-accent-border text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
             [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
             (click)="closeMobile.emit()"
-            class="flex items-center gap-2.5 rounded-md border border-transparent px-2.5 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+            class="group relative flex items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-sm font-medium text-ink-muted transition-all duration-200 hover:translate-x-1 hover:bg-elevated/80 hover:text-ink"
           >
-            <lucide-icon [img]="item.icon" class="h-4 w-4 shrink-0" />
+            <span
+              class="ls-nav-indicator absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 scale-y-0 rounded-r-full bg-accent opacity-0 shadow-[0_0_12px_rgba(34,211,238,0.85)] transition-all duration-200"
+            ></span>
+            <lucide-icon
+              [img]="item.icon"
+              class="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-110 group-hover:text-accent"
+            />
             <span>{{ item.label }}</span>
           </a>
         }
       </nav>
 
-      <!-- Footer Navigation -->
-      <div class="space-y-1 border-t border-border px-3 py-3">
+      <!-- Footer Navigation & Account -->
+      <div class="space-y-2 border-t border-border px-3 py-3.5">
         <a
           routerLink="/settings"
-          routerLinkActive="bg-accent-soft text-accent border-accent-border"
+          routerLinkActive="ls-nav-active bg-gradient-to-r from-accent/15 via-accent/5 to-transparent border-accent-border text-ink"
           (click)="closeMobile.emit()"
-          class="flex items-center gap-2.5 rounded-md border border-transparent px-2.5 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
+          class="group relative flex items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-sm font-medium text-ink-muted transition-all duration-200 hover:translate-x-1 hover:bg-elevated/80 hover:text-ink"
         >
-          <lucide-icon [img]="settingsIcon" class="h-4 w-4 shrink-0" />
+          <span
+            class="ls-nav-indicator absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 scale-y-0 rounded-r-full bg-accent opacity-0 shadow-[0_0_12px_rgba(34,211,238,0.85)] transition-all duration-200"
+          ></span>
+          <lucide-icon
+            [img]="settingsIcon"
+            class="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:rotate-45 group-hover:text-accent"
+          />
           <span>Settings</span>
         </a>
 
         @if (authService.currentUser(); as user) {
-          <div class="mt-2 flex items-center justify-between gap-2 rounded-md border border-border bg-elevated px-2.5 py-2">
-            <span class="truncate text-xs text-ink-muted" [title]="user.email">
-              {{ user.email }}
-            </span>
+          <div
+            class="flex items-center justify-between gap-2 rounded-xl border border-border bg-elevated px-3 py-2.5"
+          >
+            <div class="flex min-w-0 items-center gap-2">
+              <span class="h-2 w-2 shrink-0 rounded-full bg-accent shadow-[0_0_8px_rgba(34,211,238,0.7)]"></span>
+              <span class="truncate text-xs font-medium text-ink" [title]="user.email">
+                {{ user.email }}
+              </span>
+            </div>
             <button
               type="button"
               (click)="onLogout()"
               title="Sign out"
-              class="inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-1 text-xs font-medium text-ink-muted transition-colors hover:bg-surface hover:text-ink"
+              class="inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent p-1.5 text-ink-muted transition-all duration-200 hover:border-rose-500/30 hover:bg-rose-500/10 hover:text-rose-400"
             >
               <lucide-icon [img]="logoutIcon" class="h-3.5 w-3.5" />
             </button>
@@ -114,7 +127,18 @@ interface NavItem {
         }
       </div>
     </aside>
-  `
+  `,
+  styles: [
+    `
+      .ls-nav-active .ls-nav-indicator {
+        opacity: 1;
+        transform: translateY(-50%) scaleY(1);
+      }
+      .ls-nav-active lucide-icon {
+        color: var(--accent);
+      }
+    `
+  ]
 })
 export class SidebarComponent {
   readonly authService = inject(AuthService);

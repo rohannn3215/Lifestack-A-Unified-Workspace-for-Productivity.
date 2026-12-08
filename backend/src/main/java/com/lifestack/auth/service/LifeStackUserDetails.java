@@ -12,20 +12,29 @@ public class LifeStackUserDetails implements UserDetails, LifeStackPrincipal {
 
     private final UUID id;
     private final String email;
+    private final String displayName;
     private final String passwordHash;
 
     public LifeStackUserDetails(UserEntity user) {
         this.id = user.getId();
         this.email = user.getEmail();
+        this.displayName = resolveDisplayName(user.getDisplayName(), user.getEmail());
         this.passwordHash = user.getPasswordHash();
     }
 
+    @Override
     public UUID getId() {
         return id;
     }
 
+    @Override
     public String getEmail() {
         return email;
+    }
+
+    @Override
+    public String getDisplayName() {
+        return displayName;
     }
 
     @Override
@@ -41,5 +50,19 @@ public class LifeStackUserDetails implements UserDetails, LifeStackPrincipal {
     @Override
     public String getUsername() {
         return email;
+    }
+
+    public static String resolveDisplayName(String storedDisplayName, String email) {
+        if (storedDisplayName != null && !storedDisplayName.isBlank()) {
+            return storedDisplayName.trim();
+        }
+        if (email == null || email.isBlank()) {
+            return "User";
+        }
+        String localPart = email.split("@")[0];
+        if (localPart.isBlank()) {
+            return "User";
+        }
+        return Character.toUpperCase(localPart.charAt(0)) + localPart.substring(1);
     }
 }

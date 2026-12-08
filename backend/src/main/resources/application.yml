@@ -38,6 +38,7 @@ app:
   auth:
     admin-email: ${LIFESTACK_ADMIN_EMAIL:}
     admin-password: ${LIFESTACK_ADMIN_PASSWORD:}
+    admin-name: ${LIFESTACK_ADMIN_NAME:}
     allowed-google-email: ${LIFESTACK_ALLOWED_GOOGLE_EMAIL:}
   oauth2:
     google:

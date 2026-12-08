@@ -1,6 +1,7 @@
 export interface AuthUser {
   id: string;
   email: string;
+  displayName?: string;
   csrfToken?: string | null;
 }
 
@@ -185,6 +186,7 @@ export interface WeeklyReport {
 
 export interface DashboardOverview {
   userEmail: string;
+  displayName: string;
   currentDate: string;
   todaySummary: TaskSummary;
   todayTasks: TaskItem[];
