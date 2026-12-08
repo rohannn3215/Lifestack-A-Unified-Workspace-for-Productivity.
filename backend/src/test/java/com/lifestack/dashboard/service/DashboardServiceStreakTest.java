@@ -46,15 +46,15 @@ class DashboardServiceStreakTest {
         UUID userId = UUID.randomUUID();
         LocalDate today = LocalDate.of(2026, 12, 9);
 
-        List<TaskRepository.DailyCompletedCount> counts = List.of(
-                row(LocalDate.of(2026, 11, 10), 2),
-                row(LocalDate.of(2026, 11, 11), 1),
-                row(LocalDate.of(2026, 11, 12), 4),
-                row(LocalDate.of(2026, 11, 13), 1),
-                row(LocalDate.of(2026, 12, 8), 3),
-                row(LocalDate.of(2026, 12, 9), 1)
+        List<TaskRepository.DailyTaskStats> counts = List.of(
+                row(LocalDate.of(2026, 11, 10), 2, 2), // all completed -> level 2 (green)
+                row(LocalDate.of(2026, 11, 11), 3, 1), // partial -> level 1 (yellow)
+                row(LocalDate.of(2026, 11, 12), 4, 4),
+                row(LocalDate.of(2026, 11, 13), 2, 1),
+                row(LocalDate.of(2026, 12, 8), 3, 3),
+                row(LocalDate.of(2026, 12, 9), 2, 1)
         );
-        when(taskRepository.findCompletedTaskCountsByDate(userId)).thenReturn(counts);
+        when(taskRepository.findDailyTaskStatsByDate(userId)).thenReturn(counts);
 
         StreakSummaryDto summary = dashboardService.buildStreakSummary(userId, today);
 
@@ -64,19 +64,26 @@ class DashboardServiceStreakTest {
         assertThat(summary.maxStreakEnd()).isEqualTo(LocalDate.of(2026, 11, 13));
         assertThat(summary.totalActiveDays()).isEqualTo(6);
         assertThat(summary.streakHistory()).hasSize(2);
-        assertThat(summary.calendarDays()).isNotEmpty();
+        assertThat(summary.calendarDays()).hasSize(6);
+        assertThat(summary.calendarDays().get(0).level()).isEqualTo(2);
+        assertThat(summary.calendarDays().get(1).level()).isEqualTo(1);
     }
 
-    private TaskRepository.DailyCompletedCount row(LocalDate date, long count) {
-        return new TaskRepository.DailyCompletedCount() {
+    private TaskRepository.DailyTaskStats row(LocalDate date, long total, long completed) {
+        return new TaskRepository.DailyTaskStats() {
             @Override
             public LocalDate getDate() {
                 return date;
             }
 
             @Override
+            public long getTotalCount() {
+                return total;
+            }
+
+            @Override
             public long getCompletedCount() {
-                return count;
+                return completed;
             }
         };
     }

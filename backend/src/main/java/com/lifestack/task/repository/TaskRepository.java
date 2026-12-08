@@ -23,16 +23,20 @@ public interface TaskRepository extends JpaRepository<TaskEntity, UUID>, JpaSpec
     );
 
     @Query("""
-            SELECT t.taskDate AS date, COUNT(t) AS completedCount
+            SELECT t.taskDate AS date,
+                   COUNT(t) AS totalCount,
+                   COUNT(CASE WHEN t.status = com.lifestack.task.entity.TaskStatus.COMPLETED THEN 1 END) AS completedCount
             FROM TaskEntity t
-            WHERE t.userId = :userId AND t.status = com.lifestack.task.entity.TaskStatus.COMPLETED
+            WHERE t.userId = :userId
             GROUP BY t.taskDate
             ORDER BY t.taskDate ASC
             """)
-    List<DailyCompletedCount> findCompletedTaskCountsByDate(@Param("userId") UUID userId);
+    List<DailyTaskStats> findDailyTaskStatsByDate(@Param("userId") UUID userId);
 
-    interface DailyCompletedCount {
+    interface DailyTaskStats {
         LocalDate getDate();
+
+        long getTotalCount();
 
         long getCompletedCount();
     }

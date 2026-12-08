@@ -126,13 +126,10 @@ import { StreakCalendarComponent } from '../../shared/components/streak-calendar
           </div>
         </section>
 
-        <!-- GitHub / LinkedIn Style Activity Streak Calendar -->
-        <app-streak-calendar [streak]="data.streakSummary" />
-
-        <!-- Main Grid: Weekly Chart & Active Goals -->
-        <div class="grid gap-6 lg:grid-cols-3">
+        <!-- Main Grid: Weekly Chart (Left) & Square Monthly Streak Calendar (Right) -->
+        <div class="grid gap-6 lg:grid-cols-12">
           <!-- Weekly Productivity Summary -->
-          <section class="rounded-xl border border-border bg-elevated p-5 lg:col-span-2">
+          <section class="flex flex-col justify-between rounded-xl border border-border bg-elevated p-5 lg:col-span-8">
             <div class="flex items-center justify-between border-b border-border pb-3">
               <div>
                 <h3 class="text-sm font-semibold text-ink">Weekly Productivity Summary</h3>
@@ -154,10 +151,22 @@ import { StreakCalendarComponent } from '../../shared/components/streak-calendar
             </div>
 
             <div class="mt-4">
-              <app-echart [option]="weeklyChartOption()" [height]="230" />
+              <app-echart [option]="weeklyChartOption()" [height]="280" />
             </div>
           </section>
 
+          <!-- Square Monthly Streak Calendar (Right Side) -->
+          <div class="lg:col-span-4">
+            <app-streak-calendar
+              [streak]="data.streakSummary"
+              [currentDate]="data.currentDate"
+              class="block h-full"
+            />
+          </div>
+        </div>
+
+        <!-- Bottom Grid: Active Goals, Learning Progress & Recently Saved Code -->
+        <div class="grid gap-6 lg:grid-cols-3">
           <!-- Active Goals -->
           <section class="rounded-xl border border-border bg-elevated p-5">
             <div class="flex items-center justify-between border-b border-border pb-3">
@@ -187,10 +196,7 @@ import { StreakCalendarComponent } from '../../shared/components/streak-calendar
               </div>
             }
           </section>
-        </div>
 
-        <!-- Bottom Grid: Learning Progress & Recently Saved Code -->
-        <div class="grid gap-6 lg:grid-cols-2">
           <!-- Learning Progress -->
           <section class="rounded-xl border border-border bg-elevated p-5">
             <div class="flex items-center justify-between border-b border-border pb-3">

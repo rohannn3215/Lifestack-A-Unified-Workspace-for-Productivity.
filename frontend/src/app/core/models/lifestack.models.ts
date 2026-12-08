@@ -186,6 +186,7 @@ export interface WeeklyReport {
 
 export interface StreakDay {
   date: string;
+  totalCount: number;
   completedCount: number;
   level: number;
 }

@@ -98,21 +98,25 @@ public class DashboardService {
     }
 
     StreakSummaryDto buildStreakSummary(UUID userId, LocalDate today) {
-        List<TaskRepository.DailyCompletedCount> rows = taskRepository.findCompletedTaskCountsByDate(userId);
-        Map<LocalDate, Long> countsByDate = new LinkedHashMap<>();
-        for (TaskRepository.DailyCompletedCount row : rows) {
-            if (row.getDate() != null && row.getCompletedCount() > 0) {
-                countsByDate.put(row.getDate(), row.getCompletedCount());
+        List<TaskRepository.DailyTaskStats> rows = taskRepository.findDailyTaskStatsByDate(userId);
+        Map<LocalDate, TaskRepository.DailyTaskStats> statsByDate = new LinkedHashMap<>();
+        Map<LocalDate, Long> completedCountsByDate = new LinkedHashMap<>();
+        for (TaskRepository.DailyTaskStats row : rows) {
+            if (row.getDate() != null) {
+                statsByDate.put(row.getDate(), row);
+                if (row.getCompletedCount() > 0) {
+                    completedCountsByDate.put(row.getDate(), row.getCompletedCount());
+                }
             }
         }
 
-        // Compute streak periods & max streak across all historical active days
+        // Compute streak periods & max streak across all historical active days (>= 1 completed task)
         List<StreakPeriodDto> allPeriods = new ArrayList<>();
         LocalDate runStart = null;
         LocalDate prevDate = null;
         int runLength = 0;
 
-        for (LocalDate date : countsByDate.keySet()) {
+        for (LocalDate date : completedCountsByDate.keySet()) {
             if (date.isAfter(today)) {
                 continue;
             }
@@ -140,10 +144,10 @@ public class DashboardService {
 
         // Current active streak: active today or continuing from yesterday
         int currentStreak = 0;
-        LocalDate cursor = countsByDate.containsKey(today)
+        LocalDate cursor = completedCountsByDate.containsKey(today)
                 ? today
-                : (countsByDate.containsKey(today.minusDays(1)) ? today.minusDays(1) : null);
-        while (cursor != null && countsByDate.containsKey(cursor)) {
+                : (completedCountsByDate.containsKey(today.minusDays(1)) ? today.minusDays(1) : null);
+        while (cursor != null && completedCountsByDate.containsKey(cursor)) {
             currentStreak++;
             cursor = cursor.minusDays(1);
         }
@@ -155,14 +159,13 @@ public class DashboardService {
             history = history.subList(0, 5);
         }
 
-        // Build full 53-week GitHub/LinkedIn style calendar grid aligned Sunday -> Saturday ending this week
-        LocalDate calendarEnd = today.with(TemporalAdjusters.nextOrSame(DayOfWeek.SATURDAY));
-        LocalDate calendarStart = calendarEnd.minusWeeks(52).with(TemporalAdjusters.previousOrSame(DayOfWeek.SUNDAY));
-
+        // Emit per-date task stats for every recorded date up to today (plus future dates with tasks)
         List<StreakDayDto> calendarDays = new ArrayList<>();
-        for (LocalDate d = calendarStart; !d.isAfter(calendarEnd); d = d.plusDays(1)) {
-            long count = d.isAfter(today) ? 0 : countsByDate.getOrDefault(d, 0L);
-            calendarDays.add(new StreakDayDto(d, count, intensityLevel(count)));
+        for (TaskRepository.DailyTaskStats row : statsByDate.values()) {
+            LocalDate date = row.getDate();
+            long total = row.getTotalCount();
+            long completed = date.isAfter(today) ? 0 : row.getCompletedCount();
+            calendarDays.add(new StreakDayDto(date, total, completed, dayStatusLevel(total, completed)));
         }
 
         return new StreakSummaryDto(
@@ -170,17 +173,18 @@ public class DashboardService {
                 maxPeriod != null ? maxPeriod.days() : 0,
                 maxPeriod != null ? maxPeriod.startDate() : null,
                 maxPeriod != null ? maxPeriod.endDate() : null,
-                (int) countsByDate.keySet().stream().filter(d -> !d.isAfter(today)).count(),
+                (int) completedCountsByDate.keySet().stream().filter(d -> !d.isAfter(today)).count(),
                 calendarDays,
                 history
         );
     }
 
-    private int intensityLevel(long count) {
-        if (count <= 0) return 0;
-        if (count == 1) return 1;
-        if (count <= 3) return 2;
-        if (count <= 5) return 3;
-        return 4;
+    /**
+     * 0 = no completed tasks yet, 1 = streak active (partial completion -> yellow), 2 = all tasks completed (-> green).
+     */
+    private int dayStatusLevel(long total, long completed) {
+        if (completed <= 0) return 0;
+        if (total > 0 && completed >= total) return 2;
+        return 1;
     }
 }
