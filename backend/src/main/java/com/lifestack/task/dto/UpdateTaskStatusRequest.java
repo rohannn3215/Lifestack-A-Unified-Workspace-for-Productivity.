@@ -1,0 +1,10 @@
+package com.lifestack.task.dto;
+
+import com.lifestack.task.entity.TaskStatus;
+import jakarta.validation.constraints.NotNull;
+
+public record UpdateTaskStatusRequest(
+        @NotNull(message = "Task status is required")
+        TaskStatus status
+) {
+}

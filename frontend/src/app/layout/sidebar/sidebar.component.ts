@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, inject, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
   BarChart3,
@@ -7,12 +7,13 @@ import {
   Code2,
   Layers,
   LayoutDashboard,
-  LogIn,
+  LogOut,
   LucideAngularModule,
   Settings,
   Target,
   X
 } from 'lucide-angular';
+import { AuthService } from '../../core/auth/auth.service';
 
 interface NavItem {
   label: string;
@@ -92,27 +93,36 @@ interface NavItem {
           <lucide-icon [img]="settingsIcon" class="h-4 w-4 shrink-0" />
           <span>Settings</span>
         </a>
-        <a
-          routerLink="/login"
-          routerLinkActive="bg-accent-soft text-accent border-accent-border"
-          (click)="closeMobile.emit()"
-          class="flex items-center gap-2.5 rounded-md border border-transparent px-2.5 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
-        >
-          <lucide-icon [img]="loginIcon" class="h-4 w-4 shrink-0" />
-          <span>Sign In</span>
-        </a>
+
+        @if (authService.currentUser(); as user) {
+          <div class="mt-2 flex items-center justify-between gap-2 rounded-md border border-border bg-elevated px-2.5 py-2">
+            <span class="truncate text-xs text-ink-muted" [title]="user.email">
+              {{ user.email }}
+            </span>
+            <button
+              type="button"
+              (click)="onLogout()"
+              title="Sign out"
+              class="inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-1 text-xs font-medium text-ink-muted transition-colors hover:bg-surface hover:text-ink"
+            >
+              <lucide-icon [img]="logoutIcon" class="h-3.5 w-3.5" />
+            </button>
+          </div>
+        }
       </div>
     </aside>
   `
 })
 export class SidebarComponent {
+  readonly authService = inject(AuthService);
+
   readonly mobileOpen = input<boolean>(false);
   readonly closeMobile = output<void>();
 
   readonly brandIcon = Layers;
   readonly closeIcon = X;
   readonly settingsIcon = Settings;
-  readonly loginIcon = LogIn;
+  readonly logoutIcon = LogOut;
 
   readonly primaryNav: ReadonlyArray<NavItem> = [
     { label: 'Dashboard', route: '/dashboard', icon: LayoutDashboard, exact: true },
@@ -122,4 +132,9 @@ export class SidebarComponent {
     { label: 'Code Library', route: '/code-library', icon: Code2 },
     { label: 'Weekly Report', route: '/reports/weekly', icon: BarChart3 }
   ];
+
+  onLogout(): void {
+    this.closeMobile.emit();
+    this.authService.logout();
+  }
 }

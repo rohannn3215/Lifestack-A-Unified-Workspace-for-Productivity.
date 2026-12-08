@@ -1,0 +1,34 @@
+package com.lifestack.task.dto;
+
+import com.lifestack.task.entity.TaskEntity;
+import com.lifestack.task.entity.TaskPriority;
+import com.lifestack.task.entity.TaskStatus;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.UUID;
+
+public record TaskResponse(
+        UUID id,
+        String title,
+        String description,
+        LocalDate taskDate,
+        TaskStatus status,
+        TaskPriority priority,
+        Instant completedAt,
+        Instant createdAt,
+        Instant updatedAt
+) {
+    public static TaskResponse from(TaskEntity entity) {
+        return new TaskResponse(
+                entity.getId(),
+                entity.getTitle(),
+                entity.getDescription(),
+                entity.getTaskDate(),
+                entity.getStatus(),
+                entity.getPriority(),
+                entity.getCompletedAt(),
+                entity.getCreatedAt(),
+                entity.getUpdatedAt()
+        );
+    }
+}

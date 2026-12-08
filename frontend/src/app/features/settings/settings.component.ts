@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
-import { LucideAngularModule, Monitor, Moon, RefreshCw, Sun } from 'lucide-angular';
+import { LogOut, LucideAngularModule, Monitor, Moon, RefreshCw, Sun, User } from 'lucide-angular';
 import { environment } from '../../../environments/environment';
+import { AuthService } from '../../core/auth/auth.service';
 import { HealthService } from '../../core/services/health.service';
 import { ThemeMode, ThemeService } from '../../core/services/theme.service';
 
@@ -10,6 +11,30 @@ import { ThemeMode, ThemeService } from '../../core/services/theme.service';
   imports: [LucideAngularModule],
   template: `
     <div class="space-y-6">
+      <!-- Account Section -->
+      @if (authService.currentUser(); as user) {
+        <section class="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-surface p-6">
+          <div class="flex items-center gap-3">
+            <div class="flex h-10 w-10 items-center justify-center rounded-md border border-accent-border bg-accent-soft text-accent">
+              <lucide-icon [img]="userIcon" class="h-5 w-5" />
+            </div>
+            <div>
+              <h2 class="text-base font-semibold tracking-tight text-ink">Authorized Account</h2>
+              <p class="font-mono text-xs text-ink-muted">{{ user.email }}</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            (click)="authService.logout()"
+            class="inline-flex items-center gap-1.5 rounded-md border border-border bg-elevated px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-rose-500/40 hover:text-rose-500"
+          >
+            <lucide-icon [img]="logoutIcon" class="h-3.5 w-3.5" />
+            <span>Sign Out</span>
+          </button>
+        </section>
+      }
+
       <!-- Theme Settings -->
       <section class="rounded-lg border border-border bg-surface p-6">
         <h2 class="text-base font-semibold tracking-tight text-ink">Appearance</h2>
@@ -95,11 +120,14 @@ import { ThemeMode, ThemeService } from '../../core/services/theme.service';
   `
 })
 export class SettingsComponent {
+  readonly authService = inject(AuthService);
   readonly themeService = inject(ThemeService);
   readonly healthService = inject(HealthService);
 
   readonly apiUrl = environment.apiUrl;
   readonly refreshIcon = RefreshCw;
+  readonly userIcon = User;
+  readonly logoutIcon = LogOut;
 
   readonly themeOptions: ReadonlyArray<{
     value: ThemeMode;

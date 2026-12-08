@@ -1,110 +1,244 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import * as echarts from 'echarts';
 import {
   ArrowUpRight,
-  BarChart3,
   BookOpen,
   CheckSquare,
   Code2,
   LucideAngularModule,
+  Plus,
   Target
 } from 'lucide-angular';
-import { HealthService } from '../../core/services/health.service';
+import { DashboardOverview } from '../../core/models/lifestack.models';
+import { DashboardApiService } from '../../core/services/dashboard-api.service';
+import { ThemeService } from '../../core/services/theme.service';
+import { toLocalIsoDate } from '../../core/utils/date.utils';
+import { EchartComponent } from '../../shared/components/echart.component';
+import { ProgressBarComponent } from '../../shared/components/progress-bar.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [DatePipe, RouterLink, LucideAngularModule],
+  imports: [
+    DatePipe,
+    RouterLink,
+    LucideAngularModule,
+    ProgressBarComponent,
+    EchartComponent
+  ],
   template: `
     <div class="space-y-6">
-      <!-- Greeting Header -->
-      <section
-        class="flex flex-col justify-between gap-4 rounded-lg border border-border bg-surface p-6 sm:flex-row sm:items-center"
-      >
-        <div>
-          <p class="text-xs font-medium uppercase tracking-wider text-accent">
-            {{ today | date: 'EEEE, MMMM d, y' }}
-          </p>
-          <h2 class="mt-1 text-xl font-semibold tracking-tight text-ink">
-            {{ greeting }}, Developer
-          </h2>
-          <p class="mt-1 text-sm text-ink-muted">
-            Phase 1 foundation is active. Dynamic task, goal, learning, and code vault metrics
-            connect as each module is built.
-          </p>
+      @if (errorMessage()) {
+        <div class="rounded-md border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-500">
+          {{ errorMessage() }}
         </div>
+      }
 
-        <div
-          class="flex items-center gap-2.5 self-start rounded-md border border-border bg-elevated px-3 py-2 text-xs sm:self-auto"
-        >
-          <span
-            class="h-2 w-2 rounded-full"
-            [class]="
-              healthService.status() === 'online'
-                ? 'bg-emerald-500'
-                : healthService.status() === 'offline'
-                  ? 'bg-amber-500'
-                  : 'bg-ink-faint animate-pulse'
-            "
-          ></span>
+      @if (loading()) {
+        <div class="rounded-lg border border-border bg-surface p-8 text-center text-xs text-ink-muted">
+          Loading dashboard...
+        </div>
+      } @else {
+        @if (overview(); as data) {
+        <!-- Greeting & Quick Actions -->
+        <section class="flex flex-col justify-between gap-4 rounded-lg border border-border bg-surface p-6 lg:flex-row lg:items-center">
           <div>
-            <span class="block font-medium text-ink">{{ healthService.serviceName() }}</span>
-            <span class="block text-ink-faint">
-              {{
-                healthService.status() === 'online'
-                  ? 'Connected'
-                  : healthService.status() === 'offline'
-                    ? 'Backend unreachable'
-                    : 'Checking connection...'
-              }}
-            </span>
+            <p class="text-xs font-medium uppercase tracking-wider text-accent">
+              {{ today | date: 'EEEE, MMMM d, y' }}
+            </p>
+            <h2 class="mt-1 text-xl font-semibold tracking-tight text-ink">
+              {{ greeting }}, {{ displayName(data.userEmail) }}
+            </h2>
+            <p class="mt-1 text-xs text-ink-muted">
+              Organize. Learn. Build. Grow.
+            </p>
           </div>
-        </div>
-      </section>
 
-      <!-- Workspace Modules -->
-      <section>
-        <div class="mb-3 flex items-center justify-between">
-          <h3 class="text-xs font-medium uppercase tracking-wider text-ink-faint">
-            Workspace Modules
-          </h3>
-          <span class="text-xs text-ink-faint">Phase 1 · Foundation</span>
-        </div>
+          <div class="flex flex-wrap items-center gap-2">
+            @for (action of quickActions; track action.route) {
+              <a
+                [routerLink]="action.route"
+                class="inline-flex items-center gap-1.5 rounded-md border border-border bg-elevated px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent-border hover:text-accent"
+              >
+                <lucide-icon [img]="plusIcon" class="h-3.5 w-3.5 text-accent" />
+                <span>{{ action.label }}</span>
+              </a>
+            }
+          </div>
+        </section>
 
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          @for (module of modules; track module.route) {
-            <a
-              [routerLink]="module.route"
-              class="group flex flex-col justify-between rounded-lg border border-border bg-surface p-5 transition-colors hover:border-accent-border"
-            >
+        <!-- Today's Tasks Summary Strip -->
+        <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="rounded-lg border border-border bg-surface p-4">
+            <span class="text-xs text-ink-faint">Today's Total Tasks</span>
+            <p class="mt-1 font-mono text-2xl font-semibold text-ink">
+              {{ data.todaySummary.totalTasks }}
+            </p>
+          </div>
+          <div class="rounded-lg border border-border bg-surface p-4">
+            <span class="text-xs text-ink-faint">Completed Today</span>
+            <p class="mt-1 font-mono text-2xl font-semibold text-ink">
+              {{ data.todaySummary.completedTasks }}
+            </p>
+          </div>
+          <div class="rounded-lg border border-border bg-surface p-4">
+            <span class="text-xs text-ink-faint">Pending Today</span>
+            <p class="mt-1 font-mono text-2xl font-semibold text-ink">
+              {{ data.todaySummary.pendingTasks }}
+            </p>
+          </div>
+          <div class="rounded-lg border border-border bg-surface p-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-ink-faint">Daily Completion</span>
+              <span class="font-mono text-xs font-semibold text-accent">
+                {{ data.todaySummary.completionPercentage }}%
+              </span>
+            </div>
+            <app-progress-bar [value]="data.todaySummary.completionPercentage" class="mt-3 block" />
+          </div>
+        </section>
+
+        <!-- Main Grid: Weekly Chart & Active Goals -->
+        <div class="grid gap-6 lg:grid-cols-3">
+          <!-- Weekly Productivity Summary -->
+          <section class="rounded-lg border border-border bg-surface p-5 lg:col-span-2">
+            <div class="flex items-center justify-between border-b border-border pb-3">
               <div>
-                <div class="flex items-center justify-between">
-                  <div
-                    class="flex h-8 w-8 items-center justify-center rounded-md border border-border bg-elevated text-ink-muted transition-colors group-hover:border-accent-border group-hover:bg-accent-soft group-hover:text-accent"
-                  >
-                    <lucide-icon [img]="module.icon" class="h-4 w-4" />
-                  </div>
-                  <lucide-icon
-                    [img]="arrowIcon"
-                    class="h-4 w-4 text-ink-faint transition-colors group-hover:text-accent"
-                  />
-                </div>
-                <h4 class="mt-4 text-sm font-semibold text-ink">{{ module.name }}</h4>
-                <p class="mt-1 text-xs leading-relaxed text-ink-muted">{{ module.summary }}</p>
+                <h3 class="text-sm font-semibold text-ink">Weekly Productivity Summary</h3>
+                <p class="text-xs text-ink-faint">
+                  {{ data.weeklySummary.completedTasks }} of {{ data.weeklySummary.totalPlannedTasks }} planned tasks
+                  ({{ data.weeklySummary.weeklyCompletionPercentage }}%)
+                </p>
               </div>
-              <span class="mt-4 text-[11px] font-medium text-ink-faint">{{ module.phase }}</span>
-            </a>
-          }
+              <a
+                routerLink="/reports/weekly"
+                class="inline-flex items-center gap-1 text-xs font-medium text-accent hover:underline"
+              >
+                <span>Full Report</span>
+                <lucide-icon [img]="arrowIcon" class="h-3.5 w-3.5" />
+              </a>
+            </div>
+
+            <div class="mt-4">
+              <app-echart [option]="weeklyChartOption()" [height]="230" />
+            </div>
+          </section>
+
+          <!-- Active Goals -->
+          <section class="rounded-lg border border-border bg-surface p-5">
+            <div class="flex items-center justify-between border-b border-border pb-3">
+              <div class="flex items-center gap-2">
+                <lucide-icon [img]="targetIcon" class="h-4 w-4 text-accent" />
+                <h3 class="text-sm font-semibold text-ink">Active Goals</h3>
+              </div>
+              <a routerLink="/goals" class="text-xs font-medium text-accent hover:underline">View all</a>
+            </div>
+
+            @if (data.activeGoals.length === 0) {
+              <p class="mt-4 text-xs text-ink-muted">No active goals yet.</p>
+            } @else {
+              <div class="mt-4 space-y-4">
+                @for (goal of data.activeGoals.slice(0, 4); track goal.id) {
+                  <a [routerLink]="['/goals', goal.id]" class="block space-y-1.5 hover:opacity-90">
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                      <span class="truncate font-medium text-ink">{{ goal.title }}</span>
+                      <span class="font-mono text-ink-muted">{{ goal.progressPercentage }}%</span>
+                    </div>
+                    <app-progress-bar [value]="goal.progressPercentage" />
+                  </a>
+                }
+              </div>
+            }
+          </section>
         </div>
-      </section>
+
+        <!-- Bottom Grid: Learning Progress & Recently Saved Code -->
+        <div class="grid gap-6 lg:grid-cols-2">
+          <!-- Learning Progress -->
+          <section class="rounded-lg border border-border bg-surface p-5">
+            <div class="flex items-center justify-between border-b border-border pb-3">
+              <div class="flex items-center gap-2">
+                <lucide-icon [img]="bookIcon" class="h-4 w-4 text-accent" />
+                <h3 class="text-sm font-semibold text-ink">
+                  Learning Progress ({{ data.learningOverview.overallProgressPercentage }}%)
+                </h3>
+              </div>
+              <a routerLink="/learning" class="text-xs font-medium text-accent hover:underline">Manage</a>
+            </div>
+
+            @if (data.learningOverview.technologies.length === 0) {
+              <p class="mt-4 text-xs text-ink-muted">No technologies tracked yet.</p>
+            } @else {
+              <div class="mt-4 space-y-3.5">
+                @for (tech of data.learningOverview.technologies.slice(0, 5); track tech.id) {
+                  <a [routerLink]="['/learning', tech.id]" class="block space-y-1.5">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="font-medium text-ink">{{ tech.name }}</span>
+                      <span class="font-mono text-ink-muted">
+                        {{ tech.completedTopics }}/{{ tech.totalTopics }} ({{ tech.progressPercentage }}%)
+                      </span>
+                    </div>
+                    <app-progress-bar [value]="tech.progressPercentage" />
+                  </a>
+                }
+              </div>
+            }
+          </section>
+
+          <!-- Recently Saved Code Files -->
+          <section class="rounded-lg border border-border bg-surface p-5">
+            <div class="flex items-center justify-between border-b border-border pb-3">
+              <div class="flex items-center gap-2">
+                <lucide-icon [img]="codeIcon" class="h-4 w-4 text-accent" />
+                <h3 class="text-sm font-semibold text-ink">Recent Code Files</h3>
+              </div>
+              <a routerLink="/code-library" class="text-xs font-medium text-accent hover:underline">Open Vault</a>
+            </div>
+
+            @if (data.recentCodeFiles.length === 0) {
+              <p class="mt-4 text-xs text-ink-muted">No code files saved yet.</p>
+            } @else {
+              <div class="mt-3 divide-y divide-border">
+                @for (file of data.recentCodeFiles.slice(0, 5); track file.id) {
+                  <a
+                    [routerLink]="['/code-library', file.id]"
+                    class="flex items-center justify-between gap-3 py-2.5 text-xs hover:text-accent"
+                  >
+                    <span class="truncate font-mono font-medium text-ink">{{ file.name }}</span>
+                    <div class="flex shrink-0 items-center gap-2 text-ink-faint">
+                      <span class="rounded border border-border bg-elevated px-1.5 py-0.5 font-mono text-[10px]">
+                        {{ file.language }}
+                      </span>
+                      <span>{{ file.updatedAt | date: 'MMM d' }}</span>
+                    </div>
+                  </a>
+                }
+              </div>
+            }
+          </section>
+        </div>
+        }
+      }
     </div>
   `
 })
-export class DashboardComponent {
-  readonly healthService = inject(HealthService);
-  readonly today = new Date();
+export class DashboardComponent implements OnInit {
+  private readonly dashboardApi = inject(DashboardApiService);
+  private readonly themeService = inject(ThemeService);
+
+  readonly plusIcon = Plus;
   readonly arrowIcon = ArrowUpRight;
+  readonly targetIcon = Target;
+  readonly bookIcon = BookOpen;
+  readonly codeIcon = Code2;
+  readonly taskIcon = CheckSquare;
+
+  readonly today = new Date();
+  readonly overview = signal<DashboardOverview | null>(null);
+  readonly loading = signal(false);
+  readonly errorMessage = signal<string | null>(null);
 
   readonly greeting = (() => {
     const hour = this.today.getHours();
@@ -113,41 +247,70 @@ export class DashboardComponent {
     return 'Good evening';
   })();
 
-  readonly modules = [
-    {
-      name: 'Daily Tasks',
-      route: '/tasks',
-      icon: CheckSquare,
-      summary: 'Date-wise task planning, priorities, Markdown notes, and manual rescheduling.',
-      phase: 'Phase 3'
-    },
-    {
-      name: 'Goals & Milestones',
-      route: '/goals',
-      icon: Target,
-      summary: 'Long-term objectives tracked by weighted milestone completion.',
-      phase: 'Phase 4'
-    },
-    {
-      name: 'Learning Tracker',
-      route: '/learning',
-      icon: BookOpen,
-      summary: 'Technologies and structured topic checklists with automatic progress.',
-      phase: 'Phase 5'
-    },
-    {
-      name: 'Code Library',
-      route: '/code-library',
-      icon: Code2,
-      summary: 'Nested folders and read-only Monaco Editor code vault stored in PostgreSQL.',
-      phase: 'Phase 6'
-    },
-    {
-      name: 'Weekly Report',
-      route: '/reports/weekly',
-      icon: BarChart3,
-      summary: 'Dynamically computed weekly productivity metrics and charts.',
-      phase: 'Phase 7'
-    }
+  readonly quickActions = [
+    { label: 'New Task', route: '/tasks' },
+    { label: 'New Goal', route: '/goals' },
+    { label: 'Add Technology', route: '/learning' },
+    { label: 'New Code File', route: '/code-library' }
   ];
+
+  readonly weeklyChartOption = computed<echarts.EChartsOption>(() => {
+    const data = this.overview()?.weeklySummary.dailyBreakdown ?? [];
+    const dark = this.themeService.isDark();
+    const textColor = dark ? '#a1a7b5' : '#4b5563';
+    const gridColor = dark ? '#232631' : '#e4e6eb';
+    const accent = dark ? '#8b7ae8' : '#6d5bd0';
+
+    return {
+      tooltip: { trigger: 'axis' },
+      grid: { left: 32, right: 16, top: 18, bottom: 28 },
+      xAxis: {
+        type: 'category',
+        data: data.map((d) => d.dayLabel),
+        axisLine: { lineStyle: { color: gridColor } },
+        axisLabel: { color: textColor, fontSize: 11 }
+      },
+      yAxis: {
+        type: 'value',
+        minInterval: 1,
+        splitLine: { lineStyle: { color: gridColor } },
+        axisLabel: { color: textColor, fontSize: 11 }
+      },
+      series: [
+        {
+          name: 'Completed',
+          type: 'bar',
+          barMaxWidth: 26,
+          data: data.map((d) => d.completedTasks),
+          itemStyle: { color: accent, borderRadius: [4, 4, 0, 0] }
+        },
+        {
+          name: 'Pending',
+          type: 'bar',
+          barMaxWidth: 26,
+          data: data.map((d) => d.pendingTasks),
+          itemStyle: { color: dark ? '#2f3342' : '#d1d5db', borderRadius: [4, 4, 0, 0] }
+        }
+      ]
+    };
+  });
+
+  ngOnInit(): void {
+    this.loading.set(true);
+    this.dashboardApi.getOverview(toLocalIsoDate(this.today)).subscribe({
+      next: (data) => {
+        this.overview.set(data);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.loading.set(false);
+        this.errorMessage.set('Failed to load dashboard overview.');
+      }
+    });
+  }
+
+  displayName(email: string): string {
+    const prefix = email.split('@')[0];
+    return prefix ? prefix.charAt(0).toUpperCase() + prefix.slice(1) : 'Developer';
+  }
 }

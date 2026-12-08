@@ -31,3 +31,6 @@ management:
 app:
   cors:
     allowed-origin: ${FRONTEND_ORIGIN:http://localhost:4200}
+  auth:
+    admin-email: ${LIFESTACK_ADMIN_EMAIL:}
+    admin-password: ${LIFESTACK_ADMIN_PASSWORD:}

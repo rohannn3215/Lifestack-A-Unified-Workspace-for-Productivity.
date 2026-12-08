@@ -1,0 +1,92 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { Observable, catchError, map, of, switchMap, tap } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { ApiResponse } from '../models/api-response.model';
+import { AuthUser, CsrfPayload } from '../models/lifestack.models';
+import { AuthStateService } from './auth-state.service';
+import { CsrfTokenStore } from './csrf-token.store';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class AuthService {
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  private readonly authState = inject(AuthStateService);
+  private readonly csrfStore = inject(CsrfTokenStore);
+
+  readonly currentUser = this.authState.currentUser;
+
+  ensureCsrfToken(): Observable<string> {
+    const existing = this.csrfStore.token();
+    if (existing) {
+      return of(existing);
+    }
+    return this.http.get<ApiResponse<CsrfPayload>>(`${environment.apiUrl}/auth/csrf`).pipe(
+      map((res) => res.data),
+      tap((payload) => {
+        this.csrfStore.token.set(payload.token);
+        if (payload.headerName) {
+          this.csrfStore.headerName.set(payload.headerName);
+        }
+      }),
+      map((payload) => payload.token)
+    );
+  }
+
+  ensureSessionLoaded(): Observable<AuthUser | null> {
+    if (this.authState.sessionChecked()) {
+      return of(this.authState.currentUser());
+    }
+    return this.http.get<ApiResponse<AuthUser>>(`${environment.apiUrl}/auth/me`).pipe(
+      map((res) => res.data),
+      switchMap((user) => this.ensureCsrfToken().pipe(map(() => user))),
+      tap((user) => {
+        this.authState.currentUser.set(user);
+        this.authState.sessionChecked.set(true);
+      }),
+      catchError(() => {
+        this.authState.currentUser.set(null);
+        this.authState.sessionChecked.set(true);
+        return of(null);
+      })
+    );
+  }
+
+  login(email: string, password: string): Observable<AuthUser> {
+    return this.ensureCsrfToken().pipe(
+      switchMap(() =>
+        this.http.post<ApiResponse<AuthUser>>(`${environment.apiUrl}/auth/login`, {
+          email,
+          password
+        })
+      ),
+      map((res) => res.data),
+      tap((user) => {
+        this.authState.currentUser.set({ id: user.id, email: user.email });
+        this.authState.sessionChecked.set(true);
+        if (user.csrfToken) {
+          this.csrfStore.token.set(user.csrfToken);
+        }
+      })
+    );
+  }
+
+  logout(): void {
+    this.ensureCsrfToken()
+      .pipe(
+        switchMap(() =>
+          this.http.post<ApiResponse<void>>(`${environment.apiUrl}/auth/logout`, {})
+        ),
+        catchError(() => of(null))
+      )
+      .subscribe(() => {
+        this.authState.currentUser.set(null);
+        this.authState.sessionChecked.set(true);
+        this.csrfStore.token.set(null);
+        void this.router.navigate(['/login']);
+      });
+  }
+}

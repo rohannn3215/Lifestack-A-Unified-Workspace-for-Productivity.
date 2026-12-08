@@ -96,6 +96,8 @@ Open `http://localhost:4200`.
 | `DATABASE_USERNAME` | PostgreSQL user | `postgres` |
 | `DATABASE_PASSWORD` | PostgreSQL password | `postgres` |
 | `FRONTEND_ORIGIN` | Allowed CORS origin | `http://localhost:4200` |
+| `LIFESTACK_ADMIN_EMAIL` | One-time bootstrap email for the single user | `owner@lifestack.local` (local profile) |
+| `LIFESTACK_ADMIN_PASSWORD` | One-time bootstrap password for the single user | `LifeStack123!` (local profile) |
 | `APP_SECURITY_SECRET` | Application security secret (production) | — |
 
 ---

@@ -17,3 +17,8 @@ logging:
   level:
     com.lifestack: DEBUG
     org.flywaydb: INFO
+
+app:
+  auth:
+    admin-email: ${LIFESTACK_ADMIN_EMAIL:owner@lifestack.local}
+    admin-password: ${LIFESTACK_ADMIN_PASSWORD:LifeStack123!}
