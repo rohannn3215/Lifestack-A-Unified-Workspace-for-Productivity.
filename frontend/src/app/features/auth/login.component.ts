@@ -4,7 +4,6 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ArrowLeft, Lock, LucideAngularModule } from 'lucide-angular';
 import { AuthService } from '../../core/auth/auth.service';
-import { PortalLoaderService } from '../../core/services/portal-loader.service';
 
 @Component({
   selector: 'app-login',
@@ -12,7 +11,7 @@ import { PortalLoaderService } from '../../core/services/portal-loader.service';
   imports: [ReactiveFormsModule, RouterLink, LucideAngularModule],
   template: `
     <div
-      class="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#03080d] px-4 py-8 text-slate-100 selection:bg-cyan-400/25 selection:text-white ls-page-enter"
+      class="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#03080d] px-4 py-8 text-slate-100 selection:bg-cyan-400/25 selection:text-white"
     >
       <!-- Matching Animated Cyan/Teal Background Glows -->
       <div class="pointer-events-none fixed inset-0 overflow-hidden">
@@ -31,15 +30,15 @@ import { PortalLoaderService } from '../../core/services/portal-loader.service';
           <img
             src="/images/lifestack-logo.png"
             alt="LifeStack"
-            class="h-8 w-auto object-contain"
+            class="h-8 w-auto object-contain transition-transform duration-300 hover:scale-[1.03]"
           />
         </a>
 
         <a
           routerLink="/"
-          class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-cyan-300/40 hover:text-white"
+          class="group inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-slate-300 transition-all duration-200 hover:-translate-x-0.5 hover:border-cyan-300/40 hover:text-white"
         >
-          <lucide-icon [img]="backIcon" class="h-3.5 w-3.5" />
+          <lucide-icon [img]="backIcon" class="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
           <span>Home</span>
         </a>
       </header>
@@ -74,16 +73,16 @@ import { PortalLoaderService } from '../../core/services/portal-loader.service';
           </div>
         }
 
-        <form [formGroup]="form" (ngSubmit)="submit()" class="mt-6 space-y-4">
+        <form [formGroup]="form" (ngSubmit)="submit()" autocomplete="off" class="mt-6 space-y-4">
           <div>
             <label for="email" class="block text-xs font-medium text-slate-300">Email</label>
             <input
               id="email"
+              name="lifestack_email"
               type="email"
               formControlName="email"
-              autocomplete="email"
-              placeholder="owner@lifestack.local"
-              class="mt-1.5 w-full rounded-lg border border-white/15 bg-[#081520] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 transition-colors focus:border-cyan-400/60 focus:outline-none"
+              autocomplete="off"
+              class="mt-1.5 w-full rounded-lg border border-white/15 bg-[#081520] px-3.5 py-2.5 text-sm text-white transition-colors focus:border-cyan-400/60 focus:outline-none"
             />
           </div>
 
@@ -91,20 +90,23 @@ import { PortalLoaderService } from '../../core/services/portal-loader.service';
             <label for="password" class="block text-xs font-medium text-slate-300">Password</label>
             <input
               id="password"
+              name="lifestack_password"
               type="password"
               formControlName="password"
-              autocomplete="current-password"
-              placeholder="••••••••••••"
-              class="mt-1.5 w-full rounded-lg border border-white/15 bg-[#081520] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 transition-colors focus:border-cyan-400/60 focus:outline-none"
+              autocomplete="new-password"
+              class="mt-1.5 w-full rounded-lg border border-white/15 bg-[#081520] px-3.5 py-2.5 text-sm text-white transition-colors focus:border-cyan-400/60 focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             [disabled]="submitting() || form.invalid"
-            class="inline-flex w-full items-center justify-center rounded-lg border border-cyan-200/35 bg-gradient-to-r from-cyan-500 to-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-[0_0_25px_rgba(34,211,238,0.22)] transition-all hover:from-cyan-400 hover:to-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
+            class="group relative inline-flex w-full items-center justify-center overflow-hidden rounded-lg border border-cyan-200/35 bg-gradient-to-r from-cyan-500 to-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-[0_0_25px_rgba(34,211,238,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:from-cyan-400 hover:to-sky-400 hover:shadow-[0_0_32px_rgba(34,211,238,0.38)] disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {{ submitting() ? 'Signing in...' : 'Sign In' }}
+            <span
+              class="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+            ></span>
+            <span class="relative">{{ submitting() ? 'Signing in...' : 'Sign In' }}</span>
           </button>
         </form>
 
@@ -117,8 +119,7 @@ import { PortalLoaderService } from '../../core/services/portal-loader.service';
 
           <a
             [href]="googleLoginUrl"
-            (click)="onGoogleClick()"
-            class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-white transition-all hover:border-cyan-300/45 hover:bg-cyan-400/10"
+            class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-white transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-300/45 hover:bg-cyan-400/10 hover:shadow-[0_0_24px_rgba(34,211,238,0.16)]"
           >
             <svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -150,7 +151,6 @@ import { PortalLoaderService } from '../../core/services/portal-loader.service';
 export class LoginComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
-  private readonly portalLoader = inject(PortalLoaderService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -177,10 +177,6 @@ export class LoginComponent implements OnInit {
     this.authService.getProviders().subscribe((res) => {
       this.googleEnabled.set(res.googleEnabled);
     });
-  }
-
-  onGoogleClick(): void {
-    this.portalLoader.show('Connecting to Google...');
   }
 
   submit(): void {

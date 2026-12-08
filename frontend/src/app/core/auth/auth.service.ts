@@ -57,12 +57,6 @@ export class AuthService {
       return of(this.authState.currentUser());
     }
 
-    const enteringPortal =
-      typeof window !== 'undefined' && window.location.pathname.startsWith('/dashboard');
-    if (enteringPortal) {
-      this.portalLoader.show('Entering LifeStack Portal...');
-    }
-
     return this.http.get<ApiResponse<AuthUser>>(`${environment.apiUrl}/auth/me`).pipe(
       map((res) => res.data),
       switchMap((user) => this.ensureCsrfToken().pipe(map(() => user))),
@@ -73,7 +67,6 @@ export class AuthService {
       catchError(() => {
         this.authState.currentUser.set(null);
         this.authState.sessionChecked.set(true);
-        this.portalLoader.hideAfterMinDelay(0);
         return of(null);
       })
     );

@@ -85,7 +85,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                 <input
                   type="text"
                   formControlName="title"
-                  placeholder="Ship LifeStack v1 to production"
+                  placeholder="Goal title"
                   class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
                 />
               </div>
@@ -118,7 +118,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
               <textarea
                 formControlName="description"
                 rows="3"
-                placeholder="Key outcomes and definition of done..."
+                placeholder="Describe your goal..."
                 class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
               ></textarea>
             </div>

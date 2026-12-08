@@ -108,7 +108,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
               <input
                 type="text"
                 formControlName="title"
-                placeholder="Complete database schema and Flyway setup"
+                placeholder="Milestone title"
                 class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
               />
             </div>

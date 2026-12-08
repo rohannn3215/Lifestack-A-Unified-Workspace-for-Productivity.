@@ -61,9 +61,9 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
             @for (action of quickActions; track action.route) {
               <a
                 [routerLink]="action.route"
-                class="inline-flex items-center gap-1.5 rounded-md border border-border bg-elevated px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent-border hover:text-accent"
+                class="group inline-flex items-center gap-1.5 rounded-md border border-border bg-elevated px-3 py-1.5 text-xs font-medium text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-border hover:text-accent hover:shadow-[0_0_20px_rgba(34,211,238,0.16)]"
               >
-                <lucide-icon [img]="plusIcon" class="h-3.5 w-3.5 text-accent" />
+                <lucide-icon [img]="plusIcon" class="h-3.5 w-3.5 text-accent transition-transform duration-200 group-hover:rotate-90" />
                 <span>{{ action.label }}</span>
               </a>
             }
@@ -259,9 +259,9 @@ export class DashboardComponent implements OnInit {
   readonly weeklyChartOption = computed<echarts.EChartsOption>(() => {
     const data = this.overview()?.weeklySummary.dailyBreakdown ?? [];
     const dark = this.themeService.isDark();
-    const textColor = dark ? '#a1a7b5' : '#4b5563';
-    const gridColor = dark ? '#232631' : '#e4e6eb';
-    const accent = dark ? '#8b7ae8' : '#6d5bd0';
+    const textColor = dark ? '#94a3b8' : '#475569';
+    const gridColor = dark ? 'rgba(255,255,255,0.08)' : '#e2ecf2';
+    const accent = dark ? '#22d3ee' : '#0891b2';
 
     return {
       tooltip: { trigger: 'axis' },
@@ -303,7 +303,7 @@ export class DashboardComponent implements OnInit {
       next: (data) => {
         this.overview.set(data);
         this.loading.set(false);
-        this.portalLoader.hideAfterMinDelay(750);
+        this.portalLoader.hideAfterMinDelay(1800);
       },
       error: () => {
         this.loading.set(false);

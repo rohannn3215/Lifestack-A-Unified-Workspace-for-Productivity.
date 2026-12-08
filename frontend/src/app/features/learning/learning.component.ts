@@ -73,7 +73,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
               <input
                 type="text"
                 formControlName="name"
-                placeholder="Java, Spring Boot, Angular..."
+                placeholder="Technology name"
                 class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
               />
             </div>
@@ -83,7 +83,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
               <input
                 type="text"
                 formControlName="category"
-                placeholder="Backend, Frontend, Database..."
+                placeholder="Category"
                 class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
               />
             </div>

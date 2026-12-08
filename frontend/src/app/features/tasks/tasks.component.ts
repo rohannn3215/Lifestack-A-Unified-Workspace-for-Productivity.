@@ -141,7 +141,7 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
                 <input
                   type="text"
                   formControlName="title"
-                  placeholder="Implement Spring Security CSRF handler"
+                  placeholder="Task title"
                   class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
                 />
               </div>
@@ -199,7 +199,7 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
                 <textarea
                   formControlName="description"
                   rows="4"
-                  placeholder="- Notes, links, or checklist in Markdown..."
+                  placeholder="Add Markdown notes..."
                   class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 font-mono text-xs text-ink focus:border-accent focus:outline-none"
                 ></textarea>
               } @else {

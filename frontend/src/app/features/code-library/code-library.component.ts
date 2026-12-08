@@ -105,7 +105,7 @@ export const SUPPORTED_LANGUAGES = [
             <input
               type="text"
               formControlName="name"
-              placeholder="Folder name (e.g. spring-security, algorithms)"
+              placeholder="Folder name"
               class="flex-1 rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
             />
             <button
@@ -140,7 +140,7 @@ export const SUPPORTED_LANGUAGES = [
                 <input
                   type="text"
                   formControlName="name"
-                  placeholder="SecurityConfig.java"
+                  placeholder="File name"
                   class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
                 />
               </div>
@@ -162,7 +162,7 @@ export const SUPPORTED_LANGUAGES = [
                 <input
                   type="url"
                   formControlName="githubUrl"
-                  placeholder="https://github.com/..."
+                  placeholder="https://"
                   class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
                 />
               </div>
@@ -178,7 +178,7 @@ export const SUPPORTED_LANGUAGES = [
               <textarea
                 formControlName="content"
                 rows="10"
-                placeholder="Paste your code snippet or file content here..."
+                placeholder="Paste code..."
                 class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 font-mono text-xs text-ink focus:border-accent focus:outline-none"
               ></textarea>
             </div>

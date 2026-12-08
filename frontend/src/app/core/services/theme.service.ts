@@ -59,6 +59,6 @@ export class ThemeService {
     } catch {
       // Ignore storage read errors
     }
-    return 'system';
+    return 'dark';
   }
 }

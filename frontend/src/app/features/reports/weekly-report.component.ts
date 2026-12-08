@@ -228,9 +228,9 @@ export class WeeklyReportComponent implements OnInit {
   readonly chartOption = computed<echarts.EChartsOption>(() => {
     const days = this.report()?.dailyBreakdown ?? [];
     const dark = this.themeService.isDark();
-    const textColor = dark ? '#a1a7b5' : '#4b5563';
-    const gridColor = dark ? '#232631' : '#e4e6eb';
-    const accent = dark ? '#8b7ae8' : '#6d5bd0';
+    const textColor = dark ? '#94a3b8' : '#475569';
+    const gridColor = dark ? 'rgba(255,255,255,0.08)' : '#e2ecf2';
+    const accent = dark ? '#22d3ee' : '#0891b2';
 
     return {
       tooltip: { trigger: 'axis' },

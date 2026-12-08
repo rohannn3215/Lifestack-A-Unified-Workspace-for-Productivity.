@@ -61,7 +61,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
             <input
               type="text"
               formControlName="title"
-              placeholder="Add topic (e.g., Streams API, Multithreading, Indexes)..."
+              placeholder="Add topic title..."
               class="flex-1 rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
             />
             <button
