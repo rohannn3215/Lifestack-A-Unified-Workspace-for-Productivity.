@@ -14,10 +14,14 @@ import com.lifestack.task.entity.TaskEntity;
 import com.lifestack.task.entity.TaskPriority;
 import com.lifestack.task.entity.TaskStatus;
 import com.lifestack.task.repository.TaskRepository;
+import jakarta.persistence.criteria.Predicate;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -55,7 +59,28 @@ public class TaskService {
             TaskPriority priority
     ) {
         UUID userId = currentUserService.getCurrentUserId();
-        List<TaskEntity> entities = taskRepository.findFiltered(userId, date, startDate, endDate, status, priority);
+        Specification<TaskEntity> spec = (root, query, cb) -> {
+            List<Predicate> predicates = new ArrayList<>();
+            predicates.add(cb.equal(root.get("userId"), userId));
+            if (date != null) {
+                predicates.add(cb.equal(root.get("taskDate"), date));
+            }
+            if (startDate != null) {
+                predicates.add(cb.greaterThanOrEqualTo(root.get("taskDate"), startDate));
+            }
+            if (endDate != null) {
+                predicates.add(cb.lessThanOrEqualTo(root.get("taskDate"), endDate));
+            }
+            if (status != null) {
+                predicates.add(cb.equal(root.get("status"), status));
+            }
+            if (priority != null) {
+                predicates.add(cb.equal(root.get("priority"), priority));
+            }
+            return cb.and(predicates.toArray(Predicate[]::new));
+        };
+        Sort sort = Sort.by(Sort.Order.desc("taskDate"), Sort.Order.desc("createdAt"));
+        List<TaskEntity> entities = taskRepository.findAll(spec, sort);
         List<TaskResponse> responses = entities.stream().map(TaskResponse::from).toList();
         return new TaskListResponse(responses, TaskSummaryDto.from(entities));
     }
