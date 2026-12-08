@@ -23,20 +23,15 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
           class="pointer-events-none absolute right-0 top-1/2 z-20 hidden h-56 w-[1.5px] bg-gradient-to-b from-transparent via-cyan-300/70 to-transparent ls-edge-beam dark:block"
         ></div>
 
-        <!-- Animated Background Inside Portal Canvas -->
-        <div
-          class="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-0 transition-opacity duration-500 dark:opacity-100"
-        >
+        <!-- Animated Lens Flare & Neon Glow Inside Portal Canvas (No Grid Checks) -->
+        <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden">
           <div
-            class="absolute inset-0 ls-grid-animated [mask-image:radial-gradient(ellipse_85%_75%_at_60%_30%,black_25%,transparent_100%)]"
+            class="absolute right-[-140px] top-[-160px] h-[540px] w-[760px] rounded-full ls-aurora-1 blur-[130px]"
+            style="background: radial-gradient(circle, rgba(14, 116, 144, 0.28), rgba(6, 78, 107, 0.08) 55%, transparent 80%);"
           ></div>
           <div
-            class="absolute right-[-140px] top-[-160px] h-[520px] w-[740px] rounded-full ls-aurora-1 blur-[120px]"
-            style="background: radial-gradient(circle, rgba(14, 116, 144, 0.25), rgba(6, 78, 107, 0.08) 55%, transparent 80%);"
-          ></div>
-          <div
-            class="absolute bottom-[-180px] left-[20%] h-[420px] w-[680px] rounded-full ls-aurora-2 blur-[110px]"
-            style="background: radial-gradient(circle, rgba(34, 211, 238, 0.14), rgba(14, 116, 144, 0.06) 55%, transparent 80%);"
+            class="absolute bottom-[-180px] left-[20%] h-[440px] w-[700px] rounded-full ls-aurora-2 blur-[120px]"
+            style="background: radial-gradient(circle, rgba(34, 211, 238, 0.16), rgba(14, 116, 144, 0.06) 55%, transparent 80%);"
           ></div>
           <div
             class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/40 to-transparent ls-scan-line"

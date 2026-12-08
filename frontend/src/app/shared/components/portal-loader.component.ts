@@ -12,12 +12,9 @@ import { PortalLoaderService } from '../../core/services/portal-loader.service';
         role="status"
         aria-live="polite"
       >
-        <!-- Subtle Animated Background Grid & Cyan Aura -->
+        <!-- Subtle Cyan Neon Lens Flare -->
         <div
-          class="pointer-events-none absolute inset-0 ls-grid-animated [mask-image:radial-gradient(ellipse_60%_60%_at_50%_50%,black_20%,transparent_100%)]"
-        ></div>
-        <div
-          class="pointer-events-none absolute h-96 w-96 rounded-full bg-cyan-500/15 blur-[120px] ls-aurora-1"
+          class="pointer-events-none absolute h-96 w-96 rounded-full bg-cyan-500/18 blur-[120px] ls-aurora-1"
         ></div>
 
         <div class="relative flex flex-col items-center">

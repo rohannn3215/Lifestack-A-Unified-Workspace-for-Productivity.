@@ -18,6 +18,7 @@ public record DashboardOverviewResponse(
         List<GoalResponse> activeGoals,
         LearningOverviewResponse learningOverview,
         List<CodeFileSummaryResponse> recentCodeFiles,
-        WeeklyReportResponse weeklySummary
+        WeeklyReportResponse weeklySummary,
+        StreakSummaryDto streakSummary
 ) {
 }

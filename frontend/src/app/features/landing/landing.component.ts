@@ -10,12 +10,8 @@ import { ArrowUpRight, ChevronRight, LucideAngularModule } from 'lucide-angular'
     <div
       class="relative overflow-x-hidden bg-[#03080d] text-slate-100 selection:bg-cyan-400/25 selection:text-white"
     >
-      <!-- Animated Background Layers -->
+      <!-- Animated Lens Flare & Aurora Layers (Plain Obsidian Backdrop) -->
       <div class="pointer-events-none fixed inset-0 overflow-hidden">
-        <div
-          class="absolute inset-0 ls-grid-animated [mask-image:radial-gradient(ellipse_80%_70%_at_50%_48%,black_30%,transparent_100%)]"
-        ></div>
-
         <div
           class="absolute left-1/2 top-1/3 h-[540px] w-[880px] -translate-x-1/2 -translate-y-1/2 rounded-full ls-aurora-1 blur-[110px]"
           style="background: radial-gradient(circle, rgba(14, 116, 144, 0.36), rgba(6, 78, 107, 0.14) 55%, transparent 80%);"

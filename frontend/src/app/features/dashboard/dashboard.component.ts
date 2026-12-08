@@ -1,12 +1,13 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, Location } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import * as echarts from 'echarts';
 import {
   ArrowUpRight,
   BookOpen,
   CheckSquare,
   Code2,
+  Flame,
   LucideAngularModule,
   Plus,
   Target
@@ -18,6 +19,7 @@ import { ThemeService } from '../../core/services/theme.service';
 import { toLocalIsoDate } from '../../core/utils/date.utils';
 import { EchartComponent } from '../../shared/components/echart.component';
 import { ProgressBarComponent } from '../../shared/components/progress-bar.component';
+import { StreakCalendarComponent } from '../../shared/components/streak-calendar.component';
 
 @Component({
   selector: 'app-dashboard',
@@ -27,7 +29,8 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
     RouterLink,
     LucideAngularModule,
     ProgressBarComponent,
-    EchartComponent
+    EchartComponent,
+    StreakCalendarComponent
   ],
   template: `
     <div class="space-y-6">
@@ -48,9 +51,19 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
           class="flex flex-col justify-between gap-4 rounded-xl border border-border bg-elevated p-6 lg:flex-row lg:items-center"
         >
           <div>
-            <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
-              {{ today | date: 'EEEE, MMMM d, y' }}
-            </p>
+            <div class="flex flex-wrap items-center gap-3">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+                {{ today | date: 'EEEE, MMMM d, y' }}
+              </p>
+              <span
+                class="inline-flex items-center gap-1.5 rounded-full border border-accent-border bg-accent-soft px-2.5 py-0.5 text-[11px] font-medium text-cyan-200"
+              >
+                <lucide-icon [img]="flameIcon" class="h-3 w-3 text-cyan-300" />
+                <span>{{ data.streakSummary.currentStreakDays }} day streak</span>
+                <span class="text-ink-faint">·</span>
+                <span class="text-ink-muted">Max {{ data.streakSummary.maxStreakDays }}d</span>
+              </span>
+            </div>
             <h2 class="mt-1.5 text-xl font-semibold tracking-tight text-ink sm:text-2xl">
               Welcome back, {{ data.displayName }}
             </h2>
@@ -112,6 +125,9 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
             <app-progress-bar [value]="data.todaySummary.completionPercentage" class="mt-3 block" />
           </div>
         </section>
+
+        <!-- GitHub / LinkedIn Style Activity Streak Calendar -->
+        <app-streak-calendar [streak]="data.streakSummary" />
 
         <!-- Main Grid: Weekly Chart & Active Goals -->
         <div class="grid gap-6 lg:grid-cols-3">
@@ -250,6 +266,8 @@ export class DashboardComponent implements OnInit {
   private readonly dashboardApi = inject(DashboardApiService);
   private readonly themeService = inject(ThemeService);
   private readonly portalLoader = inject(PortalLoaderService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly location = inject(Location);
 
   readonly plusIcon = Plus;
   readonly arrowIcon = ArrowUpRight;
@@ -257,6 +275,7 @@ export class DashboardComponent implements OnInit {
   readonly bookIcon = BookOpen;
   readonly codeIcon = Code2;
   readonly taskIcon = CheckSquare;
+  readonly flameIcon = Flame;
 
   readonly today = new Date();
   readonly overview = signal<DashboardOverview | null>(null);
@@ -312,6 +331,13 @@ export class DashboardComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    if (this.route.snapshot.queryParamMap.has('portal_init')) {
+      if (!this.portalLoader.visible()) {
+        this.portalLoader.show('Preparing your workspace...');
+      }
+      this.location.replaceState('/dashboard');
+    }
+
     this.loading.set(true);
     this.dashboardApi.getOverview(toLocalIsoDate(this.today)).subscribe({
       next: (data) => {

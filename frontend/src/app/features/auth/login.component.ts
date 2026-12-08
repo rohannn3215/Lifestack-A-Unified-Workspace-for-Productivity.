@@ -13,32 +13,29 @@ import { AuthService } from '../../core/auth/auth.service';
     <div
       class="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#03080d] px-4 py-8 text-slate-100 selection:bg-cyan-400/25 selection:text-white"
     >
-      <!-- Matching Animated Cyan/Teal Background Glows -->
+      <!-- Matching Animated Cyan/Teal Lens Flare Glows (Plain Obsidian Background) -->
       <div class="pointer-events-none fixed inset-0 overflow-hidden">
         <div
-          class="absolute inset-0 ls-grid-animated [mask-image:radial-gradient(ellipse_75%_65%_at_50%_45%,black_25%,transparent_100%)]"
-        ></div>
-        <div
-          class="absolute left-1/2 top-1/2 h-[480px] w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full ls-aurora-1 blur-[110px]"
-          style="background: radial-gradient(circle, rgba(14, 116, 144, 0.34), rgba(6, 78, 107, 0.14) 55%, transparent 80%);"
+          class="absolute left-1/2 top-1/2 h-[480px] w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full ls-aurora-1 blur-[120px]"
+          style="background: radial-gradient(circle, rgba(14, 116, 144, 0.36), rgba(6, 78, 107, 0.14) 55%, transparent 80%);"
         ></div>
       </div>
 
-      <!-- Top Header with Logo -->
-      <header class="relative z-10 mx-auto flex w-full max-w-md items-center justify-between">
+      <!-- Top Header Pushed to Edges -->
+      <header class="relative z-10 flex w-full items-center justify-between px-2 sm:px-6">
         <a routerLink="/" class="focus:outline-none">
           <img
             src="/images/lifestack-logo.png"
             alt="LifeStack"
-            class="h-8 w-auto object-contain transition-transform duration-300 hover:scale-[1.03]"
+            class="h-8 w-auto object-contain transition-transform duration-300 hover:scale-[1.03] sm:h-9"
           />
         </a>
 
         <a
           routerLink="/"
-          class="group inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-slate-300 transition-all duration-200 hover:-translate-x-0.5 hover:border-cyan-300/40 hover:text-white"
+          class="group inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-1.5 text-xs font-medium text-slate-200 transition-all duration-200 hover:-translate-x-0.5 hover:border-cyan-300/50 hover:bg-cyan-400/10 hover:text-white"
         >
-          <lucide-icon [img]="backIcon" class="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+          <lucide-icon [img]="backIcon" class="h-3.5 w-3.5 text-cyan-300 transition-transform group-hover:-translate-x-0.5" />
           <span>Home</span>
         </a>
       </header>

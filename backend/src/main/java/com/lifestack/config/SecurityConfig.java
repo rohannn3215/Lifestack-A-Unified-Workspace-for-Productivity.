@@ -34,63 +34,59 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
- * Session-cookie authentication with CSRF protection, optional Google OAuth2, and strict single-origin CORS.
+ * Session-cookie authentication with CSRF protection, optional Google OAuth2,
+ * and strict single-origin CORS.
  */
 @Configuration
 @EnableWebSecurity
-@EnableConfigurationProperties({CorsProperties.class, AuthProperties.class, OAuth2Properties.class})
+@EnableConfigurationProperties({ CorsProperties.class, AuthProperties.class, OAuth2Properties.class })
 public class SecurityConfig {
 
-    private final CorsProperties corsProperties;
-    private final ObjectMapper objectMapper;
+        private final CorsProperties corsProperties;
+        private final ObjectMapper objectMapper;
 
-    public SecurityConfig(CorsProperties corsProperties, ObjectMapper objectMapper) {
-        this.corsProperties = corsProperties;
-        this.objectMapper = objectMapper;
-    }
+        public SecurityConfig(CorsProperties corsProperties, ObjectMapper objectMapper) {
+                this.corsProperties = corsProperties;
+                this.objectMapper = objectMapper;
+        }
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity http,
-            SecurityContextRepository securityContextRepository,
-            CsrfTokenRepository csrfTokenRepository,
-            ObjectProvider<ClientRegistrationRepository> clientRegistrationRepository,
-            ObjectProvider<LifeStackOidcUserService> oidcUserService
-    ) throws Exception {
-        CsrfTokenRequestAttributeHandler requestHandler = new CsrfTokenRequestAttributeHandler();
-        requestHandler.setCsrfRequestAttributeName(null);
+        @Bean
+        public SecurityFilterChain securityFilterChain(
+                        HttpSecurity http,
+                        SecurityContextRepository securityContextRepository,
+                        CsrfTokenRepository csrfTokenRepository,
+                        ObjectProvider<ClientRegistrationRepository> clientRegistrationRepository,
+                        ObjectProvider<LifeStackOidcUserService> oidcUserService) throws Exception {
+                CsrfTokenRequestAttributeHandler requestHandler = new CsrfTokenRequestAttributeHandler();
+                requestHandler.setCsrfRequestAttributeName(null);
 
-        String frontendOrigin = corsProperties.allowedOrigin() != null
-                ? corsProperties.allowedOrigin()
-                : "http://localhost:4200";
+                String frontendOrigin = corsProperties.allowedOrigin() != null
+                                ? corsProperties.allowedOrigin()
+                                : "http://localhost:4200";
 
-        http
-                .cors(Customizer.withDefaults())
-                .csrf(csrf -> csrf
-                        .csrfTokenRepository(csrfTokenRepository)
-                        .csrfTokenRequestHandler(requestHandler)
-                )
-                .securityContext(ctx -> ctx.securityContextRepository(securityContextRepository))
-                .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
-                )
-                .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/api/v1/health",
-                                "/api/v1/auth/csrf",
-                                "/api/v1/auth/providers",
-                                "/api/v1/auth/login",
-                                "/oauth2/**",
-                                "/login/oauth2/**",
-                                "/actuator/health",
-                                "/actuator/info"
-                        ).permitAll()
-                        .anyRequest().authenticated()
-                )
-                .exceptionHandling(ex -> ex
-                        .authenticationEntryPoint(jsonAuthenticationEntryPoint())
-                        .accessDeniedHandler(jsonAccessDeniedHandler())
-                );
+                http
+                                .cors(Customizer.withDefaults())
+                                .csrf(csrf -> csrf
+                                                .csrfTokenRepository(csrfTokenRepository)
+                                                .csrfTokenRequestHandler(requestHandler))
+                                .securityContext(ctx -> ctx.securityContextRepository(securityContextRepository))
+                                .sessionManagement(session -> session
+                                                .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
+                                .authorizeHttpRequests(auth -> auth
+                                                .requestMatchers(
+                                                                "/api/v1/health",
+                                                                "/api/v1/auth/csrf",
+                                                                "/api/v1/auth/providers",
+                                                                "/api/v1/auth/login",
+                                                                "/oauth2/**",
+                                                                "/login/oauth2/**",
+                                                                "/actuator/health",
+                                                                "/actuator/info")
+                                                .permitAll()
+                                                .anyRequest().authenticated())
+                                .exceptionHandling(ex -> ex
+                                                .authenticationEntryPoint(jsonAuthenticationEntryPoint())
+                                                .accessDeniedHandler(jsonAccessDeniedHandler()));
 
         if (clientRegistrationRepository.getIfAvailable() != null && oidcUserService.getIfAvailable() != null) {
             LifeStackOidcUserService userService = oidcUserService.getObject();
@@ -102,7 +98,7 @@ public class SecurityConfig {
                                 request,
                                 response
                         );
-                        response.sendRedirect(frontendOrigin + "/dashboard");
+                        response.sendRedirect(frontendOrigin + "/dashboard?portal_init=1");
                     })
                     .failureHandler((request, response, exception) ->
                             response.sendRedirect(frontendOrigin + "/login?error=unauthorized")
@@ -110,75 +106,72 @@ public class SecurityConfig {
             );
         }
 
-        return http.build();
-    }
+                return http.build();
+        }
 
-    @Bean
-    public SecurityContextRepository securityContextRepository() {
-        return new HttpSessionSecurityContextRepository();
-    }
+        @Bean
+        public SecurityContextRepository securityContextRepository() {
+                return new HttpSessionSecurityContextRepository();
+        }
 
-    @Bean
-    public CsrfTokenRepository csrfTokenRepository() {
-        HttpSessionCsrfTokenRepository repository = new HttpSessionCsrfTokenRepository();
-        repository.setHeaderName("X-CSRF-TOKEN");
-        return repository;
-    }
+        @Bean
+        public CsrfTokenRepository csrfTokenRepository() {
+                HttpSessionCsrfTokenRepository repository = new HttpSessionCsrfTokenRepository();
+                repository.setHeaderName("X-CSRF-TOKEN");
+                return repository;
+        }
 
-    @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
-        return configuration.getAuthenticationManager();
-    }
+        @Bean
+        public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
+                return configuration.getAuthenticationManager();
+        }
 
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration config = new CorsConfiguration();
-        String origin = corsProperties.allowedOrigin() != null
-                ? corsProperties.allowedOrigin()
-                : "http://localhost:4200";
-        config.setAllowedOrigins(List.of(origin));
-        config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        config.setAllowedHeaders(List.of("Content-Type", "Authorization", "X-CSRF-TOKEN", "X-XSRF-TOKEN"));
-        config.setAllowCredentials(true);
-        config.setMaxAge(3600L);
+        @Bean
+        public CorsConfigurationSource corsConfigurationSource() {
+                CorsConfiguration config = new CorsConfiguration();
+                String origin = corsProperties.allowedOrigin() != null
+                                ? corsProperties.allowedOrigin()
+                                : "http://localhost:4200";
+                config.setAllowedOrigins(List.of(origin));
+                config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+                config.setAllowedHeaders(List.of("Content-Type", "Authorization", "X-CSRF-TOKEN", "X-XSRF-TOKEN"));
+                config.setAllowCredentials(true);
+                config.setMaxAge(3600L);
 
-        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", config);
-        return source;
-    }
+                UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+                source.registerCorsConfiguration("/**", config);
+                return source;
+        }
 
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder(12);
-    }
+        @Bean
+        public PasswordEncoder passwordEncoder() {
+                return new BCryptPasswordEncoder(12);
+        }
 
-    private AuthenticationEntryPoint jsonAuthenticationEntryPoint() {
-        return (request, response, authException) -> writeJsonError(
-                response,
-                HttpStatus.UNAUTHORIZED,
-                "Authentication required",
-                request.getRequestURI()
-        );
-    }
+        private AuthenticationEntryPoint jsonAuthenticationEntryPoint() {
+                return (request, response, authException) -> writeJsonError(
+                                response,
+                                HttpStatus.UNAUTHORIZED,
+                                "Authentication required",
+                                request.getRequestURI());
+        }
 
-    private AccessDeniedHandler jsonAccessDeniedHandler() {
-        return (request, response, accessDeniedException) -> writeJsonError(
-                response,
-                HttpStatus.FORBIDDEN,
-                "Access denied",
-                request.getRequestURI()
-        );
-    }
+        private AccessDeniedHandler jsonAccessDeniedHandler() {
+                return (request, response, accessDeniedException) -> writeJsonError(
+                                response,
+                                HttpStatus.FORBIDDEN,
+                                "Access denied",
+                                request.getRequestURI());
+        }
 
-    private void writeJsonError(
-            HttpServletResponse response,
-            HttpStatus status,
-            String message,
-            String path
-    ) throws IOException {
-        response.setStatus(status.value());
-        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        ApiError error = ApiError.of(status.value(), status.getReasonPhrase(), message, path);
-        objectMapper.writeValue(response.getOutputStream(), error);
-    }
+        private void writeJsonError(
+                        HttpServletResponse response,
+                        HttpStatus status,
+                        String message,
+                        String path) throws IOException {
+                response.setStatus(status.value());
+                response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                ApiError error = ApiError.of(status.value(), status.getReasonPhrase(), message, path);
+                objectMapper.writeValue(response.getOutputStream(), error);
+        }
 }

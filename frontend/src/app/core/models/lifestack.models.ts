@@ -184,6 +184,28 @@ export interface WeeklyReport {
   weeklyAchievements: string[];
 }
 
+export interface StreakDay {
+  date: string;
+  completedCount: number;
+  level: number;
+}
+
+export interface StreakPeriod {
+  days: number;
+  startDate: string;
+  endDate: string;
+}
+
+export interface StreakSummary {
+  currentStreakDays: number;
+  maxStreakDays: number;
+  maxStreakStart: string | null;
+  maxStreakEnd: string | null;
+  totalActiveDays: number;
+  calendarDays: StreakDay[];
+  streakHistory: StreakPeriod[];
+}
+
 export interface DashboardOverview {
   userEmail: string;
   displayName: string;
@@ -194,4 +216,5 @@ export interface DashboardOverview {
   learningOverview: LearningOverview;
   recentCodeFiles: CodeNode[];
   weeklySummary: WeeklyReport;
+  streakSummary: StreakSummary;
 }

@@ -7,6 +7,8 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface TaskRepository extends JpaRepository<TaskEntity, UUID>, JpaSpecificationExecutor<TaskEntity> {
 
@@ -19,4 +21,19 @@ public interface TaskRepository extends JpaRepository<TaskEntity, UUID>, JpaSpec
             LocalDate startDate,
             LocalDate endDate
     );
+
+    @Query("""
+            SELECT t.taskDate AS date, COUNT(t) AS completedCount
+            FROM TaskEntity t
+            WHERE t.userId = :userId AND t.status = com.lifestack.task.entity.TaskStatus.COMPLETED
+            GROUP BY t.taskDate
+            ORDER BY t.taskDate ASC
+            """)
+    List<DailyCompletedCount> findCompletedTaskCountsByDate(@Param("userId") UUID userId);
+
+    interface DailyCompletedCount {
+        LocalDate getDate();
+
+        long getCompletedCount();
+    }
 }

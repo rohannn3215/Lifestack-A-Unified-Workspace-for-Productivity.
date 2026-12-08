@@ -57,6 +57,12 @@ export class AuthService {
       return of(this.authState.currentUser());
     }
 
+    const fromGooglePortalInit =
+      typeof window !== 'undefined' && window.location.search.includes('portal_init=1');
+    if (fromGooglePortalInit) {
+      this.portalLoader.show('Preparing your workspace...');
+    }
+
     return this.http.get<ApiResponse<AuthUser>>(`${environment.apiUrl}/auth/me`).pipe(
       map((res) => res.data),
       switchMap((user) => this.ensureCsrfToken().pipe(map(() => user))),
@@ -67,6 +73,9 @@ export class AuthService {
       catchError(() => {
         this.authState.currentUser.set(null);
         this.authState.sessionChecked.set(true);
+        if (fromGooglePortalInit) {
+          this.portalLoader.hideAfterMinDelay(0);
+        }
         return of(null);
       })
     );
