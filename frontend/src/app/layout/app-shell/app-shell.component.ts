@@ -50,11 +50,11 @@ export class AppShellComponent {
   }
 
   private updateTitle(): void {
-    let current = this.route.firstChild;
+    let current: ActivatedRoute | null = this.route;
     while (current?.firstChild) {
       current = current.firstChild;
     }
-    const title = current?.snapshot.data?.['title'] as string | undefined;
+    const title = current?.snapshot?.data?.['title'] as string | undefined;
     this.pageTitle.set(title ?? 'LifeStack');
   }
 }
