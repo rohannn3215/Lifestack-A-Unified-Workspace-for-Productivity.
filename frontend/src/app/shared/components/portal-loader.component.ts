@@ -25,10 +25,10 @@ import { PortalLoaderService } from '../../core/services/portal-loader.service';
             class="h-12 w-auto select-none object-contain sm:h-14"
           />
 
-          <!-- Modern Dual-Orbital Circular Loader -->
-          <div class="relative mt-9 flex h-16 w-16 items-center justify-center">
+          <!-- Modern Single-Ring Circular Loader -->
+          <div class="relative mt-9 flex h-14 w-14 items-center justify-center">
             <svg
-              class="h-16 w-16 ls-spin-slow drop-shadow-[0_0_12px_rgba(34,211,238,0.45)]"
+              class="h-14 w-14 ls-spin-slow drop-shadow-[0_0_12px_rgba(34,211,238,0.45)]"
               viewBox="0 0 64 64"
               fill="none"
               aria-hidden="true"
@@ -57,26 +57,6 @@ import { PortalLoaderService } from '../../core/services/portal-loader.service';
                 stroke-dasharray="115 70"
               />
             </svg>
-
-            <svg
-              class="absolute h-10 w-10 ls-spin-reverse"
-              viewBox="0 0 40 40"
-              fill="none"
-              aria-hidden="true"
-            >
-              <circle
-                cx="20"
-                cy="20"
-                r="16"
-                stroke="#38bdf8"
-                stroke-opacity="0.55"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-dasharray="32 68"
-              />
-            </svg>
-
-            <span class="absolute h-2 w-2 rounded-full bg-cyan-300 shadow-[0_0_10px_#67e8f9] animate-pulse"></span>
           </div>
 
           <p class="mt-6 text-xs font-medium uppercase tracking-[0.22em] text-cyan-200/90">

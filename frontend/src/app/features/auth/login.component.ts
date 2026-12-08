@@ -33,7 +33,7 @@ import { AuthService } from '../../core/auth/auth.service';
 
         <a
           routerLink="/"
-          class="group inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-1.5 text-xs font-medium text-slate-200 transition-all duration-200 hover:-translate-x-0.5 hover:border-cyan-300/50 hover:bg-cyan-400/10 hover:text-white"
+          class="group inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 transition-colors hover:text-white"
         >
           <lucide-icon [img]="backIcon" class="h-3.5 w-3.5 text-cyan-300 transition-transform group-hover:-translate-x-0.5" />
           <span>Home</span>
@@ -79,7 +79,8 @@ import { AuthService } from '../../core/auth/auth.service';
               type="email"
               formControlName="email"
               autocomplete="off"
-              class="mt-1.5 w-full rounded-lg border border-white/15 bg-[#081520] px-3.5 py-2.5 text-sm text-white transition-colors focus:border-cyan-400/60 focus:outline-none"
+              placeholder="Enter your email"
+              class="mt-1.5 w-full rounded-lg border border-white/15 bg-[#081520] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 transition-colors focus:border-cyan-400/60 focus:outline-none"
             />
           </div>
 
@@ -91,7 +92,8 @@ import { AuthService } from '../../core/auth/auth.service';
               type="password"
               formControlName="password"
               autocomplete="new-password"
-              class="mt-1.5 w-full rounded-lg border border-white/15 bg-[#081520] px-3.5 py-2.5 text-sm text-white transition-colors focus:border-cyan-400/60 focus:outline-none"
+              placeholder="Enter your password"
+              class="mt-1.5 w-full rounded-lg border border-white/15 bg-[#081520] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 transition-colors focus:border-cyan-400/60 focus:outline-none"
             />
           </div>
 
