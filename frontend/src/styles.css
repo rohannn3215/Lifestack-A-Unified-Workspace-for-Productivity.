@@ -5,18 +5,18 @@
 :root,
 html.dark {
   --bg-canvas: #03080d;
-  --bg-surface: #050e16;
-  --bg-elevated: #081520;
-  --bg-subtle: #0c1d2b;
-  --border-subtle: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(103, 232, 249, 0.26);
+  --bg-surface: #03080d;
+  --bg-elevated: #040c14;
+  --bg-subtle: #07131e;
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-strong: rgba(103, 232, 249, 0.22);
   --text-primary: #f1f5f9;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
   --accent: #06b6d4;
   --accent-hover: #22d3ee;
-  --accent-soft: rgba(34, 211, 238, 0.12);
-  --accent-border: rgba(34, 211, 238, 0.3);
+  --accent-soft: rgba(34, 211, 238, 0.1);
+  --accent-border: rgba(34, 211, 238, 0.25);
   color-scheme: dark;
 }
 

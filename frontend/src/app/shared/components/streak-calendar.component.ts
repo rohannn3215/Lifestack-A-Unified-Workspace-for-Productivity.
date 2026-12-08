@@ -17,7 +17,7 @@ interface CalendarCell {
   isToday: boolean;
   totalCount: number;
   completedCount: number;
-  level: number; // 0 = none, 1 = yellow (streak active), 2 = green (all tasks completed)
+  level: number; // 0 = red (no task completed), 1 = yellow (partial), 2 = green (all completed)
 }
 
 @Component({
@@ -25,31 +25,31 @@ interface CalendarCell {
   standalone: true,
   imports: [DatePipe, LucideAngularModule],
   template: `
-    <section class="flex h-full flex-col justify-between rounded-xl border border-border bg-elevated p-5">
+    <section class="flex h-full flex-col justify-between">
       <div>
-        <!-- Header & Month Navigation -->
-        <div class="flex items-center justify-between gap-2 border-b border-border pb-3">
-          <div class="flex min-w-0 items-center gap-1.5">
-            <lucide-icon [img]="calendarIcon" class="h-4 w-4 shrink-0 text-accent" />
-            <h3 class="truncate text-sm font-semibold text-ink">Streak</h3>
+        <!-- Clean Header & Month Switcher (No Box Container) -->
+        <div class="flex items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
+          <div class="flex items-center gap-2">
+            <lucide-icon [img]="calendarIcon" class="h-4 w-4 text-accent" />
+            <h3 class="text-sm font-semibold text-ink">Streak</h3>
           </div>
 
-          <div class="flex shrink-0 items-center gap-0.5 rounded-lg border border-border bg-surface px-1 py-0.5">
+          <div class="flex items-center gap-1">
             <button
               type="button"
               (click)="shiftMonth(-1)"
-              class="rounded p-1 text-ink-muted transition-colors hover:bg-white/[0.06] hover:text-white"
+              class="rounded-md p-1 text-ink-muted transition-colors hover:bg-white/[0.06] hover:text-white"
               aria-label="Previous month"
             >
               <lucide-icon [img]="prevIcon" class="h-3.5 w-3.5" />
             </button>
-            <span class="min-w-[88px] text-center text-[11px] font-medium whitespace-nowrap text-ink">
+            <span class="min-w-[96px] text-center text-xs font-medium whitespace-nowrap text-ink">
               {{ monthLabel() }}
             </span>
             <button
               type="button"
               (click)="shiftMonth(1)"
-              class="rounded p-1 text-ink-muted transition-colors hover:bg-white/[0.06] hover:text-white"
+              class="rounded-md p-1 text-ink-muted transition-colors hover:bg-white/[0.06] hover:text-white"
               aria-label="Next month"
             >
               <lucide-icon [img]="nextIcon" class="h-3.5 w-3.5" />
@@ -57,41 +57,33 @@ interface CalendarCell {
           </div>
         </div>
 
-        <!-- Streak Stats Strip -->
-        <div class="mt-3 grid grid-cols-2 gap-2">
-          <div class="flex items-center justify-between gap-2 rounded-lg border border-amber-400/25 bg-amber-400/[0.07] px-2.5 py-1.5">
-            <span class="inline-flex items-center gap-1 text-[11px] whitespace-nowrap text-amber-200/90">
-              <lucide-icon [img]="flameIcon" class="h-3.5 w-3.5 shrink-0 text-amber-300" />
-              <span>Current</span>
-            </span>
-            <span class="font-mono text-xs font-semibold whitespace-nowrap text-white">
-              {{ streak().currentStreakDays }}d
-            </span>
-          </div>
+        <!-- Inline Typographic Streak Summary (No Colored Boxes) -->
+        <div class="mt-3 flex items-center justify-between text-xs text-ink-muted">
+          <span class="inline-flex items-center gap-1.5">
+            <lucide-icon [img]="flameIcon" class="h-3.5 w-3.5 text-accent" />
+            <span>Current:</span>
+            <span class="font-mono font-semibold text-white">{{ streak().currentStreakDays }}d</span>
+          </span>
 
-          <div class="flex items-center justify-between gap-2 rounded-lg border border-emerald-400/25 bg-emerald-400/[0.07] px-2.5 py-1.5">
-            <span class="inline-flex items-center gap-1 text-[11px] whitespace-nowrap text-emerald-200/90">
-              <lucide-icon [img]="trophyIcon" class="h-3.5 w-3.5 shrink-0 text-emerald-300" />
-              <span>Max</span>
-            </span>
-            <span class="font-mono text-xs font-semibold whitespace-nowrap text-white">
-              {{ streak().maxStreakDays }}d
-            </span>
-          </div>
+          <span class="inline-flex items-center gap-1.5">
+            <lucide-icon [img]="trophyIcon" class="h-3.5 w-3.5 text-accent" />
+            <span>Max:</span>
+            <span class="font-mono font-semibold text-white">{{ streak().maxStreakDays }}d</span>
+          </span>
         </div>
 
-        <!-- Square Monthly Calendar Grid -->
-        <div class="mt-3.5">
-          <div class="mb-1.5 grid grid-cols-7 gap-1.5 text-center text-[10px] font-medium uppercase tracking-wider text-ink-faint">
+        <!-- Boxless Monthly Date Grid with Coloured Dot Under Every Date -->
+        <div class="mt-4">
+          <div class="mb-2 grid grid-cols-7 gap-1 text-center text-[10px] font-medium uppercase tracking-wider text-ink-faint">
             @for (w of weekdays; track w) {
               <span>{{ w }}</span>
             }
           </div>
 
-          <div class="grid grid-cols-7 gap-1.5">
+          <div class="grid grid-cols-7 gap-y-2 gap-x-1">
             @for (cell of monthCells(); track cell.isoDate + '-' + $index) {
               @if (!cell.inMonth) {
-                <div class="aspect-square"></div>
+                <div class="h-10"></div>
               } @else {
                 <button
                   type="button"
@@ -99,10 +91,19 @@ interface CalendarCell {
                   (mouseleave)="selectedCell.set(null)"
                   (click)="selectedCell.set(cell)"
                   [title]="cellTooltip(cell)"
-                  class="flex aspect-square items-center justify-center rounded-lg border text-xs font-medium transition-all duration-150 hover:scale-105 focus:outline-none"
-                  [class]="cellClass(cell)"
+                  class="group flex h-10 flex-col items-center justify-center gap-1 rounded-md transition-colors hover:bg-white/[0.04] focus:outline-none"
                 >
-                  {{ cell.dayNumber }}
+                  <span
+                    class="text-xs leading-none transition-colors"
+                    [class]="
+                      cell.isToday
+                        ? 'font-semibold text-cyan-300 underline decoration-cyan-400/70 underline-offset-4'
+                        : 'font-medium text-slate-200 group-hover:text-white'
+                    "
+                  >
+                    {{ cell.dayNumber }}
+                  </span>
+                  <span class="h-1.5 w-1.5 rounded-full" [class]="dotClass(cell.level)"></span>
                 </button>
               }
             }
@@ -110,10 +111,10 @@ interface CalendarCell {
         </div>
       </div>
 
-      <!-- Legend, Hovered Day Status & Streak History -->
-      <div class="mt-3.5 space-y-2.5 border-t border-border pt-3">
+      <!-- Status / Dot Legend & Compact Streak History -->
+      <div class="mt-4 space-y-2 border-t border-white/[0.07] pt-3">
         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-          <span class="truncate text-ink-muted">
+          <span class="truncate text-ink-faint">
             @if (selectedCell(); as cell) {
               {{ cellTooltip(cell) }}
             } @else {
@@ -123,28 +124,27 @@ interface CalendarCell {
 
           <div class="flex items-center gap-3 text-ink-faint">
             <span class="inline-flex items-center gap-1">
-              <span class="h-2.5 w-2.5 rounded-sm border border-amber-400/75 bg-amber-400/35"></span>
-              <span>Streak</span>
+              <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
+              <span>None</span>
             </span>
             <span class="inline-flex items-center gap-1">
-              <span class="h-2.5 w-2.5 rounded-sm border border-emerald-400/75 bg-emerald-500/35"></span>
-              <span>All done</span>
+              <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+              <span>Partial</span>
+            </span>
+            <span class="inline-flex items-center gap-1">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              <span>Done</span>
             </span>
           </div>
         </div>
 
         @if (streak().streakHistory.length > 0) {
-          <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
-            <span class="text-[10px] font-semibold uppercase tracking-wider text-ink-faint">History:</span>
+          <div class="flex flex-wrap items-center gap-2 text-[11px] text-ink-faint">
+            <span class="text-[10px] font-semibold uppercase tracking-wider">History:</span>
             @for (period of streak().streakHistory.slice(0, 3); track period.startDate) {
-              <span class="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2 py-0.5 text-[11px] text-ink-faint">
-                <span class="font-mono font-semibold text-amber-300">{{ period.days }}d</span>
-                <span>
-                  {{ period.startDate | date: 'MMM d' }}
-                  @if (period.startDate !== period.endDate) {
-                    –{{ period.endDate | date: 'MMM d' }}
-                  }
-                </span>
+              <span>
+                <span class="font-mono font-medium text-cyan-300">{{ period.days }}d</span>
+                ({{ period.startDate | date: 'MMM d' }}@if (period.startDate !== period.endDate) {–{{ period.endDate | date: 'MMM d' }}})
               </span>
             }
           </div>
@@ -198,7 +198,7 @@ export class StreakCalendarComponent {
     const monthStart = this.viewMonthDate();
     const year = monthStart.getFullYear();
     const month = monthStart.getMonth();
-    const firstWeekday = monthStart.getDay(); // 0 = Sun
+    const firstWeekday = monthStart.getDay();
     const daysInMonth = new Date(year, month + 1, 0).getDate();
     const today = this.todayIso();
     const statsMap = this.statsByDate();
@@ -238,26 +238,25 @@ export class StreakCalendarComponent {
     this.selectedCell.set(null);
   }
 
-  cellClass(cell: CalendarCell): string {
-    const todayRing = cell.isToday ? ' ring-1 ring-cyan-400/90 ring-offset-1 ring-offset-[#050e16]' : '';
-    if (cell.level === 2) {
-      return `border-emerald-400/75 bg-emerald-500/25 text-emerald-100 shadow-[0_0_12px_rgba(52,211,153,0.2)]${todayRing}`;
+  dotClass(level: number): string {
+    if (level === 2) {
+      return 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.65)]';
     }
-    if (cell.level === 1) {
-      return `border-amber-400/75 bg-amber-400/25 text-amber-100 shadow-[0_0_12px_rgba(251,191,36,0.18)]${todayRing}`;
+    if (level === 1) {
+      return 'bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.65)]';
     }
-    return `border-white/[0.06] bg-[#081520] text-slate-300 hover:border-cyan-400/35 hover:text-white${todayRing}`;
+    return 'bg-rose-500/85';
   }
 
   cellTooltip(cell: CalendarCell): string {
     if (cell.totalCount === 0) {
-      return `${cell.isoDate}: No tasks`;
+      return `${cell.isoDate}: No tasks completed`;
     }
     if (cell.level === 2) {
       return `${cell.isoDate}: ${cell.completedCount}/${cell.totalCount} completed (All done)`;
     }
     if (cell.level === 1) {
-      return `${cell.isoDate}: ${cell.completedCount}/${cell.totalCount} completed (Streak active)`;
+      return `${cell.isoDate}: ${cell.completedCount}/${cell.totalCount} completed (Partial)`;
     }
     return `${cell.isoDate}: 0/${cell.totalCount} completed`;
   }
