@@ -1,10 +1,12 @@
 package com.lifestack.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.lifestack.auth.service.LifeStackOidcUserService;
 import com.lifestack.common.ApiError;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.List;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -18,6 +20,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
@@ -31,11 +34,11 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
- * Session-cookie authentication with CSRF protection and strict single-origin CORS.
+ * Session-cookie authentication with CSRF protection, optional Google OAuth2, and strict single-origin CORS.
  */
 @Configuration
 @EnableWebSecurity
-@EnableConfigurationProperties({CorsProperties.class, AuthProperties.class})
+@EnableConfigurationProperties({CorsProperties.class, AuthProperties.class, OAuth2Properties.class})
 public class SecurityConfig {
 
     private final CorsProperties corsProperties;
@@ -50,10 +53,16 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http,
             SecurityContextRepository securityContextRepository,
-            CsrfTokenRepository csrfTokenRepository
+            CsrfTokenRepository csrfTokenRepository,
+            ObjectProvider<ClientRegistrationRepository> clientRegistrationRepository,
+            ObjectProvider<LifeStackOidcUserService> oidcUserService
     ) throws Exception {
         CsrfTokenRequestAttributeHandler requestHandler = new CsrfTokenRequestAttributeHandler();
         requestHandler.setCsrfRequestAttributeName(null);
+
+        String frontendOrigin = corsProperties.allowedOrigin() != null
+                ? corsProperties.allowedOrigin()
+                : "http://localhost:4200";
 
         http
                 .cors(Customizer.withDefaults())
@@ -69,7 +78,10 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/v1/health",
                                 "/api/v1/auth/csrf",
+                                "/api/v1/auth/providers",
                                 "/api/v1/auth/login",
+                                "/oauth2/**",
+                                "/login/oauth2/**",
                                 "/actuator/health",
                                 "/actuator/info"
                         ).permitAll()
@@ -79,6 +91,25 @@ public class SecurityConfig {
                         .authenticationEntryPoint(jsonAuthenticationEntryPoint())
                         .accessDeniedHandler(jsonAccessDeniedHandler())
                 );
+
+        if (clientRegistrationRepository.getIfAvailable() != null && oidcUserService.getIfAvailable() != null) {
+            LifeStackOidcUserService userService = oidcUserService.getObject();
+            http.oauth2Login(oauth2 -> oauth2
+                    .userInfoEndpoint(userInfo -> userInfo.oidcUserService(userService))
+                    .successHandler((request, response, authentication) -> {
+                        securityContextRepository.saveContext(
+                                org.springframework.security.core.context.SecurityContextHolder.getContext(),
+                                request,
+                                response
+                        );
+                        response.sendRedirect(frontendOrigin + "/dashboard");
+                    })
+                    .failureHandler((request, response, exception) ->
+                            response.sendRedirect(frontendOrigin + "/login?error=unauthorized")
+                    )
+            );
+        }
+
         return http.build();
     }
 

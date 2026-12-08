@@ -1,6 +1,10 @@
 spring:
   application:
     name: lifestack-backend
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:../.env[.properties]
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:local}
   jpa:
@@ -34,3 +38,8 @@ app:
   auth:
     admin-email: ${LIFESTACK_ADMIN_EMAIL:}
     admin-password: ${LIFESTACK_ADMIN_PASSWORD:}
+    allowed-google-email: ${LIFESTACK_ALLOWED_GOOGLE_EMAIL:}
+  oauth2:
+    google:
+      client-id: ${GOOGLE_CLIENT_ID:}
+      client-secret: ${GOOGLE_CLIENT_SECRET:}

@@ -20,10 +20,10 @@ public class CurrentUserService {
 
     public UUID getCurrentUserId() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !(auth.getPrincipal() instanceof LifeStackUserDetails details)) {
+        if (auth == null || !(auth.getPrincipal() instanceof LifeStackPrincipal principal)) {
             throw new AccessDeniedException("Authentication required");
         }
-        return details.getId();
+        return principal.getId();
     }
 
     public UserEntity getCurrentUser() {

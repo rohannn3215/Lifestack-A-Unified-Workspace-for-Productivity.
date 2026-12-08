@@ -19,6 +19,20 @@ export class AuthService {
 
   readonly currentUser = this.authState.currentUser;
 
+  getProviders(): Observable<{ googleEnabled: boolean }> {
+    return this.http
+      .get<ApiResponse<{ googleEnabled: boolean }>>(`${environment.apiUrl}/auth/providers`)
+      .pipe(
+        map((res) => res.data),
+        catchError(() => of({ googleEnabled: false }))
+      );
+  }
+
+  getGoogleLoginUrl(): string {
+    const backendBase = environment.apiUrl.replace(/\/api\/v1\/?$/, '');
+    return `${backendBase}/oauth2/authorization/google`;
+  }
+
   ensureCsrfToken(): Observable<string> {
     const existing = this.csrfStore.token();
     if (existing) {

@@ -98,7 +98,12 @@ Open `http://localhost:4200`.
 | `FRONTEND_ORIGIN` | Allowed CORS origin | `http://localhost:4200` |
 | `LIFESTACK_ADMIN_EMAIL` | One-time bootstrap email for the single user | `owner@lifestack.local` (local profile) |
 | `LIFESTACK_ADMIN_PASSWORD` | One-time bootstrap password for the single user | `LifeStack123!` (local profile) |
+| `LIFESTACK_ALLOWED_GOOGLE_EMAIL` | Authorized Google email for OAuth2 sign-in | — |
+| `GOOGLE_CLIENT_ID` | Optional Google OAuth2 Client ID | — |
+| `GOOGLE_CLIENT_SECRET` | Optional Google OAuth2 Client Secret | — |
 | `APP_SECURITY_SECRET` | Application security secret (production) | — |
+
+> **Google OAuth2 Redirect URI:** Add `http://localhost:8080/login/oauth2/code/google` (local) and `https://<your-backend-host>/login/oauth2/code/google` (production) in Google Cloud Console.
 
 ---
 

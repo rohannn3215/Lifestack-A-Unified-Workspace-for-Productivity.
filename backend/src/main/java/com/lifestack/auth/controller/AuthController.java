@@ -4,12 +4,15 @@ import com.lifestack.auth.dto.AuthUserResponse;
 import com.lifestack.auth.dto.CsrfResponse;
 import com.lifestack.auth.dto.LoginRequest;
 import com.lifestack.auth.service.AuthService;
-import com.lifestack.auth.service.LifeStackUserDetails;
+import com.lifestack.auth.service.LifeStackPrincipal;
 import com.lifestack.common.ApiResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import java.util.Map;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,9 +24,21 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
+    private final ObjectProvider<ClientRegistrationRepository> clientRegistrationRepository;
 
-    public AuthController(AuthService authService) {
+    public AuthController(
+            AuthService authService,
+            ObjectProvider<ClientRegistrationRepository> clientRegistrationRepository
+    ) {
         this.authService = authService;
+        this.clientRegistrationRepository = clientRegistrationRepository;
+    }
+
+    @GetMapping("/providers")
+    public ApiResponse<Map<String, Boolean>> providers() {
+        ClientRegistrationRepository repo = clientRegistrationRepository.getIfAvailable();
+        boolean googleEnabled = repo != null && repo.findByRegistrationId("google") != null;
+        return ApiResponse.ok(Map.of("googleEnabled", googleEnabled));
     }
 
     @GetMapping("/csrf")
@@ -47,7 +62,7 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    public ApiResponse<AuthUserResponse> me(@AuthenticationPrincipal LifeStackUserDetails principal) {
+    public ApiResponse<AuthUserResponse> me(@AuthenticationPrincipal LifeStackPrincipal principal) {
         return ApiResponse.ok(AuthUserResponse.of(principal.getId(), principal.getEmail()));
     }
 }

@@ -8,7 +8,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-public class LifeStackUserDetails implements UserDetails {
+public class LifeStackUserDetails implements UserDetails, LifeStackPrincipal {
 
     private final UUID id;
     private final String email;
