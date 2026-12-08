@@ -13,6 +13,7 @@ import {
 } from 'lucide-angular';
 import { DashboardOverview } from '../../core/models/lifestack.models';
 import { DashboardApiService } from '../../core/services/dashboard-api.service';
+import { PortalLoaderService } from '../../core/services/portal-loader.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { toLocalIsoDate } from '../../core/utils/date.utils';
 import { EchartComponent } from '../../shared/components/echart.component';
@@ -227,6 +228,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
 export class DashboardComponent implements OnInit {
   private readonly dashboardApi = inject(DashboardApiService);
   private readonly themeService = inject(ThemeService);
+  private readonly portalLoader = inject(PortalLoaderService);
 
   readonly plusIcon = Plus;
   readonly arrowIcon = ArrowUpRight;
@@ -301,10 +303,12 @@ export class DashboardComponent implements OnInit {
       next: (data) => {
         this.overview.set(data);
         this.loading.set(false);
+        this.portalLoader.hideAfterMinDelay(750);
       },
       error: () => {
         this.loading.set(false);
         this.errorMessage.set('Failed to load dashboard overview.');
+        this.portalLoader.hideAfterMinDelay(0);
       }
     });
   }

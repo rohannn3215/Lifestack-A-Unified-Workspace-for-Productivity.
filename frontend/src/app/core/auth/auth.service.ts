@@ -5,6 +5,7 @@ import { Observable, catchError, map, of, switchMap, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '../models/api-response.model';
 import { AuthUser, CsrfPayload } from '../models/lifestack.models';
+import { PortalLoaderService } from '../services/portal-loader.service';
 import { AuthStateService } from './auth-state.service';
 import { CsrfTokenStore } from './csrf-token.store';
 
@@ -16,6 +17,7 @@ export class AuthService {
   private readonly router = inject(Router);
   private readonly authState = inject(AuthStateService);
   private readonly csrfStore = inject(CsrfTokenStore);
+  private readonly portalLoader = inject(PortalLoaderService);
 
   readonly currentUser = this.authState.currentUser;
 
@@ -54,6 +56,13 @@ export class AuthService {
     if (this.authState.sessionChecked()) {
       return of(this.authState.currentUser());
     }
+
+    const enteringPortal =
+      typeof window !== 'undefined' && window.location.pathname.startsWith('/dashboard');
+    if (enteringPortal) {
+      this.portalLoader.show('Entering LifeStack Portal...');
+    }
+
     return this.http.get<ApiResponse<AuthUser>>(`${environment.apiUrl}/auth/me`).pipe(
       map((res) => res.data),
       switchMap((user) => this.ensureCsrfToken().pipe(map(() => user))),
@@ -64,6 +73,7 @@ export class AuthService {
       catchError(() => {
         this.authState.currentUser.set(null);
         this.authState.sessionChecked.set(true);
+        this.portalLoader.hideAfterMinDelay(0);
         return of(null);
       })
     );
@@ -84,6 +94,7 @@ export class AuthService {
         if (user.csrfToken) {
           this.csrfStore.token.set(user.csrfToken);
         }
+        this.portalLoader.show('Preparing your workspace...');
       })
     );
   }

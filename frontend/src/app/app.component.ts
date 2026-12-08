@@ -1,12 +1,16 @@
 import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ThemeService } from './core/services/theme.service';
+import { PortalLoaderComponent } from './shared/components/portal-loader.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet],
-  template: `<router-outlet />`
+  imports: [RouterOutlet, PortalLoaderComponent],
+  template: `
+    <app-portal-loader />
+    <router-outlet />
+  `
 })
 export class AppComponent {
   // Inject ThemeService at root so theme initialization runs immediately on boot

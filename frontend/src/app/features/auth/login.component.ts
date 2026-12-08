@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ArrowLeft, Lock, LucideAngularModule } from 'lucide-angular';
 import { AuthService } from '../../core/auth/auth.service';
+import { PortalLoaderService } from '../../core/services/portal-loader.service';
 
 @Component({
   selector: 'app-login',
@@ -11,31 +12,32 @@ import { AuthService } from '../../core/auth/auth.service';
   imports: [ReactiveFormsModule, RouterLink, LucideAngularModule],
   template: `
     <div
-      class="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#03080d] px-4 py-8 text-slate-100 selection:bg-cyan-400/25 selection:text-white"
+      class="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#03080d] px-4 py-8 text-slate-100 selection:bg-cyan-400/25 selection:text-white ls-page-enter"
     >
-      <!-- Matching Ambient Cyan/Teal Background Glows -->
-      <div
-        class="pointer-events-none fixed inset-0"
-        style="
-          background:
-            radial-gradient(ellipse 68% 52% at 50% 42%, rgba(14, 92, 122, 0.34), rgba(5, 22, 34, 0.62) 55%, transparent 100%),
-            radial-gradient(ellipse 55% 28% at 50% 98%, rgba(34, 211, 238, 0.16), transparent 70%);
-        "
-      ></div>
+      <!-- Matching Animated Cyan/Teal Background Glows -->
+      <div class="pointer-events-none fixed inset-0 overflow-hidden">
+        <div
+          class="absolute inset-0 ls-grid-animated [mask-image:radial-gradient(ellipse_75%_65%_at_50%_45%,black_25%,transparent_100%)]"
+        ></div>
+        <div
+          class="absolute left-1/2 top-1/2 h-[480px] w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full ls-aurora-1 blur-[110px]"
+          style="background: radial-gradient(circle, rgba(14, 116, 144, 0.34), rgba(6, 78, 107, 0.14) 55%, transparent 80%);"
+        ></div>
+      </div>
 
       <!-- Top Header with Logo -->
       <header class="relative z-10 mx-auto flex w-full max-w-md items-center justify-between">
         <a routerLink="/" class="focus:outline-none">
           <img
-            src="/images/lifestack-logo.jpg"
+            src="/images/lifestack-logo.png"
             alt="LifeStack"
-            class="h-8 w-auto object-contain mix-blend-lighten"
+            class="h-8 w-auto object-contain"
           />
         </a>
 
         <a
           routerLink="/"
-          class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 transition-colors hover:text-white"
+          class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:border-cyan-300/40 hover:text-white"
         >
           <lucide-icon [img]="backIcon" class="h-3.5 w-3.5" />
           <span>Home</span>
@@ -47,10 +49,10 @@ import { AuthService } from '../../core/auth/auth.service';
         class="relative z-10 mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-[#050e16]/85 p-6 shadow-[0_0_60px_rgba(8,145,178,0.16)] backdrop-blur-md sm:p-8"
       >
         <div
-          class="pointer-events-none absolute left-0 top-1/2 h-28 w-px -translate-y-1/2 bg-gradient-to-b from-transparent via-cyan-300/70 to-transparent"
+          class="pointer-events-none absolute left-0 top-1/2 h-28 w-[1.5px] bg-gradient-to-b from-transparent via-cyan-300/80 to-transparent ls-edge-beam"
         ></div>
         <div
-          class="pointer-events-none absolute right-0 top-1/2 h-28 w-px -translate-y-1/2 bg-gradient-to-b from-transparent via-cyan-300/70 to-transparent"
+          class="pointer-events-none absolute right-0 top-1/2 h-28 w-[1.5px] bg-gradient-to-b from-transparent via-cyan-300/80 to-transparent ls-edge-beam"
         ></div>
 
         <div class="flex items-center gap-2 text-cyan-300">
@@ -81,7 +83,7 @@ import { AuthService } from '../../core/auth/auth.service';
               formControlName="email"
               autocomplete="email"
               placeholder="owner@lifestack.local"
-              class="mt-1.5 w-full rounded-lg border border-white/15 bg-[#081520] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none"
+              class="mt-1.5 w-full rounded-lg border border-white/15 bg-[#081520] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 transition-colors focus:border-cyan-400/60 focus:outline-none"
             />
           </div>
 
@@ -93,7 +95,7 @@ import { AuthService } from '../../core/auth/auth.service';
               formControlName="password"
               autocomplete="current-password"
               placeholder="••••••••••••"
-              class="mt-1.5 w-full rounded-lg border border-white/15 bg-[#081520] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none"
+              class="mt-1.5 w-full rounded-lg border border-white/15 bg-[#081520] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 transition-colors focus:border-cyan-400/60 focus:outline-none"
             />
           </div>
 
@@ -115,7 +117,8 @@ import { AuthService } from '../../core/auth/auth.service';
 
           <a
             [href]="googleLoginUrl"
-            class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:border-cyan-300/45 hover:bg-cyan-400/10"
+            (click)="onGoogleClick()"
+            class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-white transition-all hover:border-cyan-300/45 hover:bg-cyan-400/10"
           >
             <svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -147,6 +150,7 @@ import { AuthService } from '../../core/auth/auth.service';
 export class LoginComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
+  private readonly portalLoader = inject(PortalLoaderService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -173,6 +177,10 @@ export class LoginComponent implements OnInit {
     this.authService.getProviders().subscribe((res) => {
       this.googleEnabled.set(res.googleEnabled);
     });
+  }
+
+  onGoogleClick(): void {
+    this.portalLoader.show('Connecting to Google...');
   }
 
   submit(): void {
