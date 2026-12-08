@@ -1,0 +1,89 @@
+import { Routes } from '@angular/router';
+import { authGuard } from './core/guards/auth.guard';
+import { AppShellComponent } from './layout/app-shell/app-shell.component';
+
+export const routes: Routes = [
+  {
+    path: 'login',
+    loadComponent: () =>
+      import('./features/auth/login.component').then((m) => m.LoginComponent),
+    data: { title: 'Sign In' }
+  },
+  {
+    path: '',
+    component: AppShellComponent,
+    canActivate: [authGuard],
+    children: [
+      {
+        path: 'dashboard',
+        loadComponent: () =>
+          import('./features/dashboard/dashboard.component').then((m) => m.DashboardComponent),
+        data: { title: 'Dashboard' }
+      },
+      {
+        path: 'tasks',
+        loadComponent: () =>
+          import('./features/tasks/tasks.component').then((m) => m.TasksComponent),
+        data: { title: 'Daily Tasks' }
+      },
+      {
+        path: 'goals',
+        loadComponent: () =>
+          import('./features/goals/goals.component').then((m) => m.GoalsComponent),
+        data: { title: 'Goals' }
+      },
+      {
+        path: 'goals/:id',
+        loadComponent: () =>
+          import('./features/goals/goal-details.component').then((m) => m.GoalDetailsComponent),
+        data: { title: 'Goal Details' }
+      },
+      {
+        path: 'learning',
+        loadComponent: () =>
+          import('./features/learning/learning.component').then((m) => m.LearningComponent),
+        data: { title: 'Learning Tracker' }
+      },
+      {
+        path: 'learning/:id',
+        loadComponent: () =>
+          import('./features/learning/technology-details.component').then(
+            (m) => m.TechnologyDetailsComponent
+          ),
+        data: { title: 'Technology Details' }
+      },
+      {
+        path: 'code-library',
+        loadComponent: () =>
+          import('./features/code-library/code-library.component').then(
+            (m) => m.CodeLibraryComponent
+          ),
+        data: { title: 'Code Library' }
+      },
+      {
+        path: 'code-library/:id',
+        loadComponent: () =>
+          import('./features/code-library/code-viewer.component').then(
+            (m) => m.CodeViewerComponent
+          ),
+        data: { title: 'Code File Viewer' }
+      },
+      {
+        path: 'reports/weekly',
+        loadComponent: () =>
+          import('./features/reports/weekly-report.component').then(
+            (m) => m.WeeklyReportComponent
+          ),
+        data: { title: 'Weekly Report' }
+      },
+      {
+        path: 'settings',
+        loadComponent: () =>
+          import('./features/settings/settings.component').then((m) => m.SettingsComponent),
+        data: { title: 'Settings' }
+      },
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' }
+    ]
+  },
+  { path: '**', redirectTo: 'dashboard' }
+];

@@ -1,0 +1,31 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.iml
+*.swp
+*~
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+application-secrets.yml
+
+# Backend (Java / Maven)
+backend/target/
+backend/*.log
+backend/.mvn/timing.properties
+
+# Frontend (Angular / Node)
+frontend/node_modules/
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+frontend/*.log
+
+# Logs & Temp
+*.log
+tmp/
