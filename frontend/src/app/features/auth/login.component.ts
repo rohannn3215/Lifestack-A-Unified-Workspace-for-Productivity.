@@ -1,78 +1,106 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { Layers, Lock, LucideAngularModule } from 'lucide-angular';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ArrowLeft, Lock, LucideAngularModule } from 'lucide-angular';
 import { AuthService } from '../../core/auth/auth.service';
-import { ThemeSwitcherComponent } from '../../shared/components/theme-switcher.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, LucideAngularModule, ThemeSwitcherComponent],
+  imports: [ReactiveFormsModule, RouterLink, LucideAngularModule],
   template: `
-    <div class="flex min-h-screen flex-col justify-between bg-canvas px-4 py-8 text-ink">
-      <div class="mx-auto flex w-full max-w-md items-center justify-between">
-        <div class="flex items-center gap-2">
-          <div
-            class="flex h-7 w-7 items-center justify-center rounded-md border border-accent-border bg-accent-soft text-accent"
-          >
-            <lucide-icon [img]="brandIcon" class="h-4 w-4" />
-          </div>
-          <span class="text-sm font-semibold tracking-tight">LifeStack</span>
-        </div>
-        <app-theme-switcher />
-      </div>
+    <div
+      class="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#03080d] px-4 py-8 text-slate-100 selection:bg-cyan-400/25 selection:text-white"
+    >
+      <!-- Matching Ambient Cyan/Teal Background Glows -->
+      <div
+        class="pointer-events-none fixed inset-0"
+        style="
+          background:
+            radial-gradient(ellipse 68% 52% at 50% 42%, rgba(14, 92, 122, 0.34), rgba(5, 22, 34, 0.62) 55%, transparent 100%),
+            radial-gradient(ellipse 55% 28% at 50% 98%, rgba(34, 211, 238, 0.16), transparent 70%);
+        "
+      ></div>
 
-      <main class="mx-auto w-full max-w-md rounded-lg border border-border bg-surface p-6 sm:p-8">
-        <div class="flex items-center gap-2 text-accent">
+      <!-- Top Header with Logo -->
+      <header class="relative z-10 mx-auto flex w-full max-w-md items-center justify-between">
+        <a routerLink="/" class="focus:outline-none">
+          <img
+            src="/images/lifestack-logo.jpg"
+            alt="LifeStack"
+            class="h-8 w-auto object-contain mix-blend-lighten"
+          />
+        </a>
+
+        <a
+          routerLink="/"
+          class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 transition-colors hover:text-white"
+        >
+          <lucide-icon [img]="backIcon" class="h-3.5 w-3.5" />
+          <span>Home</span>
+        </a>
+      </header>
+
+      <!-- Login Card -->
+      <main
+        class="relative z-10 mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-[#050e16]/85 p-6 shadow-[0_0_60px_rgba(8,145,178,0.16)] backdrop-blur-md sm:p-8"
+      >
+        <div
+          class="pointer-events-none absolute left-0 top-1/2 h-28 w-px -translate-y-1/2 bg-gradient-to-b from-transparent via-cyan-300/70 to-transparent"
+        ></div>
+        <div
+          class="pointer-events-none absolute right-0 top-1/2 h-28 w-px -translate-y-1/2 bg-gradient-to-b from-transparent via-cyan-300/70 to-transparent"
+        ></div>
+
+        <div class="flex items-center gap-2 text-cyan-300">
           <lucide-icon [img]="lockIcon" class="h-4 w-4" />
           <span class="text-xs font-medium uppercase tracking-wider">Private Workspace</span>
         </div>
 
-        <h1 class="mt-3 text-xl font-semibold tracking-tight text-ink">Sign in to LifeStack</h1>
-        <p class="mt-1.5 text-sm text-ink-muted">
+        <h1 class="mt-3 text-2xl font-semibold tracking-tight text-white">Sign in to LifeStack</h1>
+        <p class="mt-1.5 text-sm text-slate-400">
           Enter your authorized account credentials to access your workspace.
         </p>
 
         @if (errorMessage()) {
           <div
             role="alert"
-            class="mt-4 rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-500"
+            class="mt-4 rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
           >
             {{ errorMessage() }}
           </div>
         }
 
-        <form [formGroup]="form" (ngSubmit)="submit()" class="mt-5 space-y-4">
+        <form [formGroup]="form" (ngSubmit)="submit()" class="mt-6 space-y-4">
           <div>
-            <label for="email" class="block text-xs font-medium text-ink-muted">Email</label>
+            <label for="email" class="block text-xs font-medium text-slate-300">Email</label>
             <input
               id="email"
               type="email"
               formControlName="email"
               autocomplete="email"
               placeholder="owner@lifestack.local"
-              class="mt-1.5 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none"
+              class="mt-1.5 w-full rounded-lg border border-white/15 bg-[#081520] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none"
             />
           </div>
 
           <div>
-            <label for="password" class="block text-xs font-medium text-ink-muted">Password</label>
+            <label for="password" class="block text-xs font-medium text-slate-300">Password</label>
             <input
               id="password"
               type="password"
               formControlName="password"
               autocomplete="current-password"
               placeholder="••••••••••••"
-              class="mt-1.5 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-accent focus:outline-none"
+              class="mt-1.5 w-full rounded-lg border border-white/15 bg-[#081520] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             [disabled]="submitting() || form.invalid"
-            class="inline-flex w-full items-center justify-center rounded-md bg-accent px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+            class="inline-flex w-full items-center justify-center rounded-lg border border-cyan-200/35 bg-gradient-to-r from-cyan-500 to-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-[0_0_25px_rgba(34,211,238,0.22)] transition-all hover:from-cyan-400 hover:to-sky-400 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {{ submitting() ? 'Signing in...' : 'Sign In' }}
           </button>
@@ -80,14 +108,14 @@ import { ThemeSwitcherComponent } from '../../shared/components/theme-switcher.c
 
         @if (googleEnabled()) {
           <div class="my-5 flex items-center gap-3">
-            <div class="h-px flex-1 bg-border"></div>
-            <span class="text-[11px] uppercase tracking-wider text-ink-faint">or</span>
-            <div class="h-px flex-1 bg-border"></div>
+            <div class="h-px flex-1 bg-white/10"></div>
+            <span class="text-[11px] uppercase tracking-wider text-slate-500">or</span>
+            <div class="h-px flex-1 bg-white/10"></div>
           </div>
 
           <a
             [href]="googleLoginUrl"
-            class="inline-flex w-full items-center justify-center gap-2 rounded-md border border-border bg-elevated px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-border-strong hover:bg-subtle"
+            class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:border-cyan-300/45 hover:bg-cyan-400/10"
           >
             <svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -112,7 +140,7 @@ import { ThemeSwitcherComponent } from '../../shared/components/theme-switcher.c
         }
       </main>
 
-      <p class="text-center text-xs text-ink-faint">Organize. Learn. Build. Grow.</p>
+      <p class="relative z-10 text-center text-xs text-slate-500">Organize. Learn. Build. Grow.</p>
     </div>
   `
 })
@@ -122,7 +150,7 @@ export class LoginComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
-  readonly brandIcon = Layers;
+  readonly backIcon = ArrowLeft;
   readonly lockIcon = Lock;
 
   readonly googleLoginUrl = this.authService.getGoogleLoginUrl();

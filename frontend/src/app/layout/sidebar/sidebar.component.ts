@@ -5,7 +5,6 @@ import {
   BookOpen,
   CheckSquare,
   Code2,
-  Layers,
   LayoutDashboard,
   LogOut,
   LucideAngularModule,
@@ -42,9 +41,13 @@ interface NavItem {
       <div class="flex h-14 items-center justify-between border-b border-border px-4">
         <a routerLink="/dashboard" (click)="closeMobile.emit()" class="flex items-center gap-2.5">
           <div
-            class="flex h-7 w-7 items-center justify-center rounded-md border border-accent-border bg-accent-soft text-accent"
+            class="flex h-7 w-7 items-center justify-center overflow-hidden rounded-md border border-cyan-500/30 bg-[#040c14]"
           >
-            <lucide-icon [img]="brandIcon" class="h-4 w-4" />
+            <img
+              src="/images/lifestack-mark.png"
+              alt="LifeStack"
+              class="h-6 w-6 object-contain"
+            />
           </div>
           <div class="leading-tight">
             <span class="block text-sm font-semibold tracking-tight text-ink">LifeStack</span>
@@ -119,7 +122,6 @@ export class SidebarComponent {
   readonly mobileOpen = input<boolean>(false);
   readonly closeMobile = output<void>();
 
-  readonly brandIcon = Layers;
   readonly closeIcon = X;
   readonly settingsIcon = Settings;
   readonly logoutIcon = LogOut;
