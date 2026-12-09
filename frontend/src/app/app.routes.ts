@@ -85,6 +85,14 @@ export const routes: Routes = [
         data: { title: 'Weekly Report' }
       },
       {
+        path: 'badges',
+        loadComponent: () =>
+          import('./features/badges/earned-badges.component').then(
+            (m) => m.EarnedBadgesComponent
+          ),
+        data: { title: 'Earned Badges' }
+      },
+      {
         path: 'settings',
         loadComponent: () =>
           import('./features/settings/settings.component').then((m) => m.SettingsComponent),

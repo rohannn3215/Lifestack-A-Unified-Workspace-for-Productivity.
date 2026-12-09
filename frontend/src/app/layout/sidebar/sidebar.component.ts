@@ -1,6 +1,7 @@
 import { Component, inject, input, output } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
+  Award,
   BarChart3,
   BookOpen,
   CheckSquare,
@@ -166,7 +167,8 @@ export class SidebarComponent {
     { label: 'Goals', route: '/goals', icon: Target },
     { label: 'Learning Tracker', route: '/learning', icon: BookOpen },
     { label: 'Code Library', route: '/code-library', icon: Code2 },
-    { label: 'Weekly Report', route: '/reports/weekly', icon: BarChart3 }
+    { label: 'Weekly Report', route: '/reports/weekly', icon: BarChart3 },
+    { label: 'Earned Badges', route: '/badges', icon: Award }
   ];
 
   onLogout(): void {

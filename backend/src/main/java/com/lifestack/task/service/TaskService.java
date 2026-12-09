@@ -1,10 +1,12 @@
 package com.lifestack.task.service;
 
 import com.lifestack.auth.service.CurrentUserService;
+import com.lifestack.badge.service.BadgeService;
 import com.lifestack.common.exception.BusinessRuleException;
 import com.lifestack.common.exception.ResourceNotFoundException;
 import com.lifestack.task.dto.CreateTaskRequest;
 import com.lifestack.task.dto.RescheduleTaskRequest;
+import com.lifestack.task.dto.TaskCelebrationDto;
 import com.lifestack.task.dto.TaskListResponse;
 import com.lifestack.task.dto.TaskResponse;
 import com.lifestack.task.dto.TaskSummaryDto;
@@ -32,10 +34,16 @@ public class TaskService {
 
     private final TaskRepository taskRepository;
     private final CurrentUserService currentUserService;
+    private final BadgeService badgeService;
 
-    public TaskService(TaskRepository taskRepository, CurrentUserService currentUserService) {
+    public TaskService(
+            TaskRepository taskRepository,
+            CurrentUserService currentUserService,
+            BadgeService badgeService
+    ) {
         this.taskRepository = taskRepository;
         this.currentUserService = currentUserService;
+        this.badgeService = badgeService;
     }
 
     @Transactional
@@ -152,8 +160,16 @@ public class TaskService {
     @Transactional
     public TaskResponse updateStatus(UUID id, UpdateTaskStatusRequest request) {
         TaskEntity entity = findOwnedTask(id);
+        boolean becomingCompleted = request.status() == TaskStatus.COMPLETED && entity.getStatus() != TaskStatus.COMPLETED;
         applyStatus(entity, request.status());
-        return TaskResponse.from(taskRepository.save(entity));
+        TaskEntity saved = taskRepository.save(entity);
+
+        TaskCelebrationDto celebration = null;
+        if (becomingCompleted) {
+            LocalDate effectiveToday = request.clientDate() != null ? request.clientDate() : LocalDate.now();
+            celebration = badgeService.evaluateOnTaskCompletion(saved.getUserId(), saved.getTaskDate(), effectiveToday);
+        }
+        return TaskResponse.from(saved, celebration);
     }
 
     @Transactional

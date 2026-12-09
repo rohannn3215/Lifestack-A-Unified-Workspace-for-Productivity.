@@ -17,9 +17,14 @@ public record TaskResponse(
         boolean isDaily,
         Instant completedAt,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        TaskCelebrationDto celebration
 ) {
     public static TaskResponse from(TaskEntity entity) {
+        return from(entity, null);
+    }
+
+    public static TaskResponse from(TaskEntity entity, TaskCelebrationDto celebration) {
         return new TaskResponse(
                 entity.getId(),
                 entity.getTitle(),
@@ -30,7 +35,8 @@ public record TaskResponse(
                 entity.isDaily(),
                 entity.getCompletedAt(),
                 entity.getCreatedAt(),
-                entity.getUpdatedAt()
+                entity.getUpdatedAt(),
+                celebration
         );
     }
 }

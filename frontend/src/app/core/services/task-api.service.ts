@@ -68,9 +68,12 @@ export class TaskApiService {
       .pipe(map((res) => res.data));
   }
 
-  updateStatus(id: string, status: TaskStatus): Observable<TaskItem> {
+  updateStatus(id: string, status: TaskStatus, clientDate?: string): Observable<TaskItem> {
     return this.http
-      .patch<ApiResponse<TaskItem>>(`${this.baseUrl}/${id}/status`, { status })
+      .patch<ApiResponse<TaskItem>>(`${this.baseUrl}/${id}/status`, {
+        status,
+        ...(clientDate ? { clientDate } : {})
+      })
       .pipe(map((res) => res.data));
   }
 

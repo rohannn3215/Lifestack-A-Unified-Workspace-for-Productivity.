@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import {
   Ban,
   Calendar,
@@ -8,21 +9,28 @@ import {
   ChevronLeft,
   ChevronRight,
   Edit3,
+  Flame,
   LucideAngularModule,
   Plus,
   Repeat,
   RotateCcw,
+  Sparkles,
   Trash2,
   X
 } from 'lucide-angular';
+import { AuthService } from '../../core/auth/auth.service';
 import {
+  TaskCelebration,
   TaskItem,
   TaskPriority,
   TaskStatus,
   TaskSummary
 } from '../../core/models/lifestack.models';
+import { BadgeApiService } from '../../core/services/badge-api.service';
 import { TaskApiService } from '../../core/services/task-api.service';
 import { addDays, toLocalIsoDate } from '../../core/utils/date.utils';
+import { BadgeEmblemComponent } from '../../shared/components/badge-emblem.component';
+import { CelebrationModalComponent } from '../../shared/components/celebration-modal.component';
 import { ProgressBarComponent } from '../../shared/components/progress-bar.component';
 import { MarkdownPipe } from '../../shared/pipes/markdown.pipe';
 
@@ -33,9 +41,12 @@ type DateViewTab = 'previous' | 'today' | 'upcoming' | 'custom';
   standalone: true,
   imports: [
     DatePipe,
+    RouterLink,
     FormsModule,
     ReactiveFormsModule,
     LucideAngularModule,
+    BadgeEmblemComponent,
+    CelebrationModalComponent,
     ProgressBarComponent,
     MarkdownPipe
   ],
@@ -70,6 +81,40 @@ type DateViewTab = 'previous' | 'today' | 'upcoming' | 'custom';
             {{ summary().completionPercentage }}%
           </span>
         </div>
+
+        <!-- Exciting Animated Weekly Golden Badge Banner -->
+        @if (badgeApi.overview()?.weeklyProgress; as wp) {
+          <a
+            routerLink="/badges"
+            data-testid="weekly-badge-banner"
+            class="group relative mt-4 flex items-center justify-between gap-3 overflow-hidden rounded-xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-amber-400/5 to-transparent px-4 py-2.5 transition-colors hover:border-amber-400/60"
+          >
+            <div
+              class="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-transparent via-amber-300/20 to-transparent ls-badge-shimmer"
+            ></div>
+            <div class="relative flex min-w-0 items-center gap-3">
+              <app-badge-emblem type="WEEKLY_GOLD" [earned]="true" [animated]="true" size="sm" />
+              <div class="min-w-0">
+                <p class="truncate text-xs font-semibold text-ink sm:text-[13px]">
+                  @if (wp.earned) {
+                    {{ userFirstName() }}, you earned this week's Golden Badge!!
+                  } @else if (wp.plannedTasks === 0) {
+                    {{ userFirstName() }}, plan weekly tasks to unlock your Weekly Golden Badge!
+                  } @else {
+                    {{ userFirstName() }}, you are {{ wp.remainingTasks }}
+                    {{ wp.remainingTasks === 1 ? 'task' : 'tasks' }} away from earning a Weekly Golden Badge!!
+                  }
+                </p>
+                <p class="text-[11px] text-ink-muted">
+                  {{ wp.label }} · {{ wp.completedTasks }}/{{ wp.plannedTasks }} completed
+                </p>
+              </div>
+            </div>
+            <span class="relative hidden shrink-0 text-[11px] font-medium text-amber-500 group-hover:underline sm:inline">
+              View Badges
+            </span>
+          </a>
+        }
       </section>
 
       <!-- Filters -->
@@ -396,12 +441,22 @@ type DateViewTab = 'previous' | 'today' | 'upcoming' | 'custom';
           }
         </div>
       }
+
+      <!-- Celebration Pop-up Modal -->
+      <app-celebration-modal
+        [celebration]="celebration()"
+        [userFirstName]="userFirstName()"
+        [weeklyProgress]="badgeApi.overview()?.weeklyProgress ?? null"
+        (closed)="dismissCelebration()"
+      />
     </div>
   `
 })
 export class TasksComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly taskApi = inject(TaskApiService);
+  private readonly authService = inject(AuthService);
+  readonly badgeApi = inject(BadgeApiService);
 
   readonly plusIcon = Plus;
   readonly closeIcon = X;
@@ -410,6 +465,8 @@ export class TasksComponent implements OnInit {
   readonly prevIcon = ChevronLeft;
   readonly nextIcon = ChevronRight;
   readonly repeatIcon = Repeat;
+  readonly flameIcon = Flame;
+  readonly sparklesIcon = Sparkles;
   readonly rescheduleIcon = RotateCcw;
   readonly cancelIcon = Ban;
   readonly editIcon = Edit3;
@@ -419,6 +476,12 @@ export class TasksComponent implements OnInit {
   readonly tomorrow = addDays(this.today, 1);
   readonly activeView = signal<DateViewTab>('today');
   readonly selectedDate = signal<string>(this.today);
+
+  readonly userFirstName = computed(() => {
+    const user = this.authService.currentUser();
+    const raw = user?.displayName?.trim() || user?.email?.split('@')[0] || 'Rohan';
+    return raw.split(/\s+/)[0];
+  });
 
   readonly tasks = signal<TaskItem[]>([]);
   readonly summary = signal<TaskSummary>({
@@ -439,6 +502,7 @@ export class TasksComponent implements OnInit {
   readonly reschedulingId = signal<string | null>(null);
   readonly rescheduleDate = signal<string>(addDays(this.today, 1));
   readonly errorMessage = signal<string | null>(null);
+  readonly celebration = signal<TaskCelebration | null>(null);
 
   readonly viewTabs: ReadonlyArray<{ key: DateViewTab; label: string }> = [
     { key: 'previous', label: 'Previous' },
@@ -456,6 +520,7 @@ export class TasksComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadTasks();
+    this.badgeApi.refresh(this.today);
   }
 
   selectView(tab: DateViewTab): void {
@@ -592,6 +657,7 @@ export class TasksComponent implements OnInit {
         this.saving.set(false);
         this.closeForm();
         this.loadTasks();
+        this.badgeApi.refresh(this.today);
       },
       error: () => {
         this.saving.set(false);
@@ -606,10 +672,24 @@ export class TasksComponent implements OnInit {
   }
 
   setStatus(task: TaskItem, status: TaskStatus): void {
-    this.taskApi.updateStatus(task.id, status).subscribe({
-      next: () => this.loadTasks(),
+    this.taskApi.updateStatus(task.id, status, this.today).subscribe({
+      next: (updated) => {
+        this.loadTasks();
+        this.badgeApi.refresh(this.today);
+        const c = updated.celebration;
+        if (
+          c &&
+          (c.newlyEarnedBadges.length > 0 || (c.dayCompleted && task.taskDate === this.today))
+        ) {
+          this.celebration.set(c);
+        }
+      },
       error: () => this.errorMessage.set('Could not update task status.')
     });
+  }
+
+  dismissCelebration(): void {
+    this.celebration.set(null);
   }
 
   startReschedule(task: TaskItem): void {
@@ -624,6 +704,7 @@ export class TasksComponent implements OnInit {
       next: () => {
         this.reschedulingId.set(null);
         this.loadTasks();
+        this.badgeApi.refresh(this.today);
       },
       error: () => this.errorMessage.set('Could not reschedule task.')
     });
@@ -631,7 +712,10 @@ export class TasksComponent implements OnInit {
 
   deleteTask(task: TaskItem): void {
     this.taskApi.delete(task.id).subscribe({
-      next: () => this.loadTasks(),
+      next: () => {
+        this.loadTasks();
+        this.badgeApi.refresh(this.today);
+      },
       error: () => this.errorMessage.set('Could not delete task.')
     });
   }

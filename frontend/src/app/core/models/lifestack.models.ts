@@ -24,6 +24,7 @@ export interface TaskItem {
   completedAt: string | null;
   createdAt: string;
   updatedAt: string;
+  celebration?: TaskCelebration | null;
 }
 
 export interface TaskSummary {
@@ -219,4 +220,39 @@ export interface DashboardOverview {
   recentCodeFiles: CodeNode[];
   weeklySummary: WeeklyReport;
   streakSummary: StreakSummary;
+}
+
+export type BadgeType = 'WEEKLY_GOLD' | 'MONTHLY_PLATINUM';
+
+export interface EarnedBadge {
+  id: string;
+  badgeType: BadgeType;
+  periodKey: string;
+  title: string;
+  subtitle: string | null;
+  earnedAt: string;
+}
+
+export interface BadgeProgress {
+  periodKey: string;
+  label: string;
+  plannedTasks: number;
+  completedTasks: number;
+  remainingTasks: number;
+  earned: boolean;
+  periodEnded: boolean;
+}
+
+export interface BadgesOverview {
+  totalGoldenBadges: number;
+  totalPlatinumBadges: number;
+  weeklyProgress: BadgeProgress;
+  monthlyProgress: BadgeProgress;
+  badges: EarnedBadge[];
+}
+
+export interface TaskCelebration {
+  dayCompleted: boolean;
+  currentStreakDays: number;
+  newlyEarnedBadges: EarnedBadge[];
 }

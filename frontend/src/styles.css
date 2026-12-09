@@ -264,6 +264,68 @@ html.ls-theme-transitioning *::after {
   animation: ls-loader-spin-reverse 1.7s linear infinite;
 }
 
+@keyframes ls-badge-float {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-4px) scale(1.04);
+  }
+}
+
+@keyframes ls-badge-shimmer {
+  0% {
+    transform: translateX(-120%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-18deg);
+  }
+}
+
+@keyframes ls-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.86) translateY(12px);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.02) translateY(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes ls-streak-bump {
+  0% {
+    transform: scale(0.85);
+  }
+  50% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.ls-badge-float {
+  animation: ls-badge-float 2.8s ease-in-out infinite;
+}
+
+.ls-badge-shimmer {
+  animation: ls-badge-shimmer 3.4s ease-in-out infinite;
+}
+
+.ls-pop-in {
+  animation: ls-pop-in 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ls-streak-bump {
+  animation: ls-streak-bump 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   .ls-route-fade,
@@ -273,6 +335,10 @@ html.ls-theme-transitioning *::after {
   .ls-edge-beam,
   .ls-spin-slow,
   .ls-spin-reverse,
+  .ls-badge-float,
+  .ls-badge-shimmer,
+  .ls-pop-in,
+  .ls-streak-bump,
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none !important;

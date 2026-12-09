@@ -46,24 +46,14 @@ import { StreakCalendarComponent } from '../../shared/components/streak-calendar
         </div>
       } @else {
         @if (overview(); as data) {
-        <!-- Minimal Editorial Welcome Header & Actions (No Enclosing Box) -->
+        <!-- Minimal Editorial Welcome Header & Top-Right Streak + Actions -->
         <section
-          class="flex flex-col justify-between gap-4 border-b border-border pb-6 lg:flex-row lg:items-center"
+          class="flex flex-col justify-between gap-4 border-b border-border pb-6 lg:flex-row lg:items-start"
         >
           <div>
-            <div class="flex flex-wrap items-center gap-3">
-              <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
-                {{ today | date: 'EEEE, MMMM d, y' }}
-              </p>
-              <span
-                class="inline-flex items-center gap-1.5 text-[11px] font-medium text-ink-muted"
-              >
-                <lucide-icon [img]="flameIcon" class="h-3.5 w-3.5 text-accent" />
-                <span class="text-ink">{{ data.streakSummary.currentStreakDays }} day streak</span>
-                <span class="text-ink-faint">·</span>
-                <span>Max {{ data.streakSummary.maxStreakDays }}d</span>
-              </span>
-            </div>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">
+              {{ today | date: 'EEEE, MMMM d, y' }}
+            </p>
             <h2 class="mt-1.5 text-xl font-semibold tracking-tight text-ink sm:text-2xl">
               Welcome back, {{ data.displayName }}
             </h2>
@@ -72,19 +62,32 @@ import { StreakCalendarComponent } from '../../shared/components/streak-calendar
             </p>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2">
-            @for (action of quickActions; track action.route) {
-              <a
-                [routerLink]="action.route"
-                class="group inline-flex items-center gap-1.5 rounded-lg border border-border bg-elevated px-3.5 py-2 text-xs font-medium text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-border hover:bg-accent-soft hover:text-accent-hover"
-              >
-                <lucide-icon
-                  [img]="plusIcon"
-                  class="h-3.5 w-3.5 text-accent transition-transform duration-200 group-hover:rotate-90"
-                />
-                <span>{{ action.label }}</span>
-              </a>
-            }
+          <div class="flex flex-col items-start gap-2.5 lg:items-end">
+            <!-- Top-Right Dashboard Streak Highlight -->
+            <div
+              class="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-ink"
+              data-testid="dashboard-top-streak"
+            >
+              <lucide-icon [img]="flameIcon" class="h-3.5 w-3.5 text-amber-500 ls-streak-bump" />
+              <span class="font-semibold text-amber-500">{{ data.streakSummary.currentStreakDays }} day streak</span>
+              <span class="text-ink-faint">·</span>
+              <span class="font-mono text-[11px] text-ink-muted">Max {{ data.streakSummary.maxStreakDays }}d</span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              @for (action of quickActions; track action.route) {
+                <a
+                  [routerLink]="action.route"
+                  class="group inline-flex items-center gap-1.5 rounded-lg border border-border bg-elevated px-3.5 py-2 text-xs font-medium text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-border hover:bg-accent-soft hover:text-accent-hover"
+                >
+                  <lucide-icon
+                    [img]="plusIcon"
+                    class="h-3.5 w-3.5 text-accent transition-transform duration-200 group-hover:rotate-90"
+                  />
+                  <span>{{ action.label }}</span>
+                </a>
+              }
+            </div>
           </div>
         </section>
 
