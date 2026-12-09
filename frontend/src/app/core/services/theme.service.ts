@@ -10,11 +10,13 @@ const STORAGE_KEY = 'lifestack_theme';
 })
 export class ThemeService {
   private readonly document = inject(DOCUMENT);
+  private transitionTimer: ReturnType<typeof setTimeout> | null = null;
+
   readonly theme = signal<ThemeMode>(this.readInitialTheme());
   readonly isDark = computed<boolean>(() => this.theme() === 'dark');
 
   constructor() {
-    this.applyTheme(this.theme());
+    this.applyTheme(this.theme(), false);
   }
 
   toggle(): void {
@@ -22,8 +24,11 @@ export class ThemeService {
   }
 
   setTheme(mode: ThemeMode): void {
+    if (mode === this.theme()) {
+      return;
+    }
     this.theme.set(mode);
-    this.applyTheme(mode);
+    this.applyTheme(mode, true);
     try {
       localStorage.setItem(STORAGE_KEY, mode);
     } catch {
@@ -43,7 +48,18 @@ export class ThemeService {
     return 'dark';
   }
 
-  private applyTheme(mode: ThemeMode): void {
-    this.document.documentElement.classList.toggle('dark', mode === 'dark');
+  private applyTheme(mode: ThemeMode, animate: boolean): void {
+    const root = this.document.documentElement;
+    if (animate) {
+      root.classList.add('ls-theme-transitioning');
+      if (this.transitionTimer) {
+        clearTimeout(this.transitionTimer);
+      }
+      this.transitionTimer = setTimeout(() => {
+        root.classList.remove('ls-theme-transitioning');
+        this.transitionTimer = null;
+      }, 360);
+    }
+    root.classList.toggle('dark', mode === 'dark');
   }
 }

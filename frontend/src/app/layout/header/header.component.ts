@@ -30,12 +30,12 @@ import { ThemeService } from '../../core/services/theme.service';
         (click)="themeService.toggle()"
         [title]="themeService.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
         [attr.aria-label]="themeService.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
-        class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-elevated text-ink-muted transition-colors hover:border-border-strong hover:text-ink"
+        class="group inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-elevated text-ink-muted transition-all duration-300 hover:scale-105 hover:border-accent-border hover:text-ink"
       >
         @if (themeService.isDark()) {
-          <lucide-icon [img]="sunIcon" class="h-4 w-4" />
+          <lucide-icon [img]="sunIcon" class="h-4 w-4 transition-transform duration-300 group-hover:rotate-45" />
         } @else {
-          <lucide-icon [img]="moonIcon" class="h-4 w-4" />
+          <lucide-icon [img]="moonIcon" class="h-4 w-4 transition-transform duration-300 group-hover:-rotate-12" />
         }
       </button>
     </header>
