@@ -11,8 +11,8 @@ type IntroStage = 'mark' | 'brand' | 'closing' | 'done';
   template: `
     @if (introStage() !== 'done') {
       <div
-        class="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-canvas px-6 transition-all duration-500 ease-out"
-        [class]="introStage() === 'closing' ? 'pointer-events-none scale-[1.015] opacity-0' : 'scale-100 opacity-100'"
+        class="fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-canvas px-6 transition-opacity duration-500 ease-out"
+        [class]="introStage() === 'closing' ? 'pointer-events-none opacity-0' : 'opacity-100'"
         role="status"
         aria-label="Loading LifeStack"
       >
@@ -20,12 +20,12 @@ type IntroStage = 'mark' | 'brand' | 'closing' | 'done';
           <!-- Stage 1: Centered Logo Mark -> Shifts Left on Stage 2 -->
           <div
             class="flex items-center transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
-            [class]="introStage() === 'mark' ? 'gap-0' : 'gap-4'"
+            [class]="introStage() === 'mark' ? 'gap-0' : 'gap-2'"
           >
             <img
               src="/images/lifestack.png"
               alt="LifeStack Mark"
-              class="h-14 w-auto select-none object-contain ls-intro-mark-in transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] sm:h-16"
+              class="h-14 w-auto select-none object-contain ls-intro-mark-in sm:h-16"
             />
 
             <!-- Stage 2: Animated Brand Name Reveal -->
@@ -33,7 +33,7 @@ type IntroStage = 'mark' | 'brand' | 'closing' | 'done';
               class="overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
               [class]="
                 introStage() === 'mark'
-                  ? 'max-w-0 -translate-x-3 opacity-0'
+                  ? 'max-w-0 -translate-x-2 opacity-0'
                   : 'max-w-[260px] translate-x-0 opacity-100'
               "
             >
@@ -47,8 +47,8 @@ type IntroStage = 'mark' | 'brand' | 'closing' | 'done';
         </div>
 
         <p
-          class="mt-5 text-[11px] font-medium uppercase tracking-[0.26em] text-ink-faint transition-all duration-500 ease-out"
-          [class]="introStage() === 'mark' ? 'translate-y-2 opacity-0' : 'translate-y-0 opacity-100'"
+          class="mt-4 text-[11px] font-medium uppercase tracking-[0.26em] text-ink-faint transition-opacity duration-500 ease-out"
+          [class]="introStage() === 'mark' ? 'opacity-0' : 'opacity-100'"
         >
           Organize · Learn · Build · Grow
         </p>
@@ -56,11 +56,11 @@ type IntroStage = 'mark' | 'brand' | 'closing' | 'done';
     }
 
     <div
-      class="relative overflow-x-hidden bg-canvas text-ink transition-all duration-700 ease-out selection:bg-accent/25 selection:text-ink"
+      class="relative overflow-x-hidden bg-canvas text-ink selection:bg-accent/25 selection:text-ink"
       [class]="
         introStage() === 'mark' || introStage() === 'brand'
-          ? 'h-screen overflow-hidden opacity-0'
-          : 'opacity-100'
+          ? 'h-screen overflow-hidden'
+          : ''
       "
     >
       <!-- Calm Matte Depth (Dark Mode Only) -->
@@ -109,7 +109,7 @@ type IntroStage = 'mark' | 'brand' | 'closing' | 'done';
               class="group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-accent-border bg-elevated px-5 py-2 text-xs font-medium tracking-wide text-ink transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:border-accent-hover hover:bg-accent-soft sm:text-sm"
             >
               <span
-                class="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-accent/25 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+                class="pointer-events-none absolute inset-y-0 left-0 w-1/2 -translate-x-[150%] -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[280%] dark:via-cyan-200/35"
               ></span>
               <span class="relative">Sign In</span>
               <lucide-icon
@@ -150,7 +150,7 @@ type IntroStage = 'mark' | 'brand' | 'closing' | 'done';
                 class="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-xl border border-accent-border bg-accent-soft px-7 py-3.5 text-sm font-medium text-ink transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:border-accent-hover hover:bg-accent/25 hover:shadow-[0_0_24px_rgba(61,125,143,0.22)] sm:text-base"
               >
                 <span
-                  class="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-accent/30 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+                  class="pointer-events-none absolute inset-y-0 left-0 w-1/2 -translate-x-[150%] -skew-x-12 bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[280%] dark:via-cyan-200/40"
                 ></span>
                 <span class="relative">Get Started</span>
                 <lucide-icon
@@ -191,9 +191,9 @@ export class LandingComponent implements OnInit, OnDestroy {
     LandingComponent.introPlayed = true;
 
     this.timers.push(
-      setTimeout(() => this.introStage.set('brand'), 650),
-      setTimeout(() => this.introStage.set('closing'), 1650),
-      setTimeout(() => this.introStage.set('done'), 2200)
+      setTimeout(() => this.introStage.set('brand'), 800),
+      setTimeout(() => this.introStage.set('closing'), 2450),
+      setTimeout(() => this.introStage.set('done'), 3000)
     );
   }
 

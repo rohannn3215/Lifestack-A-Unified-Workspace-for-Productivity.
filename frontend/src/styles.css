@@ -81,11 +81,11 @@ html.dark {
 }
 
 ::view-transition-old(root) {
-  animation: 220ms cubic-bezier(0.4, 0, 0.2, 1) both ls-crossfade-out;
+  animation: 150ms cubic-bezier(0.4, 0, 0.2, 1) both ls-crossfade-out;
 }
 
 ::view-transition-new(root) {
-  animation: 280ms cubic-bezier(0.4, 0, 0.2, 1) both ls-crossfade-in;
+  animation: 220ms 110ms cubic-bezier(0.4, 0, 0.2, 1) both ls-crossfade-in;
 }
 
 /* Smooth inner route crossfade */
