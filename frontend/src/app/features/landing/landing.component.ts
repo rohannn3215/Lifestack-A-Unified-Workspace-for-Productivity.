@@ -1,6 +1,7 @@
-import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { ArrowUpRight, ChevronRight, LucideAngularModule } from 'lucide-angular';
+import { ArrowUpRight, ChevronRight, LucideAngularModule, Moon, Sun } from 'lucide-angular';
+import { ThemeService } from '../../core/services/theme.service';
 
 type IntroStage = 'mark' | 'brand' | 'closing' | 'done';
 
@@ -95,19 +96,35 @@ type IntroStage = 'mark' | 'brand' | 'closing' | 'done';
               </span>
             </a>
 
-            <a
-              routerLink="/login"
-              class="group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-accent-border bg-elevated px-5 py-2 text-xs font-medium tracking-wide text-ink transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:border-accent-hover hover:bg-accent-soft sm:text-sm"
-            >
-              <span
-                class="pointer-events-none absolute inset-y-0 left-0 w-1/2 -translate-x-[150%] -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[280%] dark:via-cyan-200/35"
-              ></span>
-              <span class="relative">Sign In</span>
-              <lucide-icon
-                [img]="arrowIcon"
-                class="relative h-3.5 w-3.5 text-accent-hover transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-              />
-            </a>
+            <div class="flex items-center gap-2.5">
+              <button
+                type="button"
+                (click)="themeService.toggle()"
+                [title]="themeService.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
+                [attr.aria-label]="themeService.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
+                class="group inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-elevated text-ink-muted transition-all duration-300 hover:scale-105 hover:border-accent-border hover:text-ink"
+              >
+                @if (themeService.isDark()) {
+                  <lucide-icon [img]="sunIcon" class="h-4 w-4 transition-transform duration-300 group-hover:rotate-45" />
+                } @else {
+                  <lucide-icon [img]="moonIcon" class="h-4 w-4 transition-transform duration-300 group-hover:-rotate-12" />
+                }
+              </button>
+
+              <a
+                routerLink="/login"
+                class="group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-accent-border bg-elevated px-5 py-2 text-xs font-medium tracking-wide text-ink transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:border-accent-hover hover:bg-accent-soft sm:text-sm"
+              >
+                <span
+                  class="pointer-events-none absolute inset-y-0 left-0 w-1/2 -translate-x-[150%] -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-[280%] dark:via-cyan-200/35"
+                ></span>
+                <span class="relative">Sign In</span>
+                <lucide-icon
+                  [img]="arrowIcon"
+                  class="relative h-3.5 w-3.5 text-accent-hover transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                />
+              </a>
+            </div>
           </header>
 
           <!-- Centered Hero Content -->
@@ -169,8 +186,12 @@ type IntroStage = 'mark' | 'brand' | 'closing' | 'done';
 export class LandingComponent implements OnInit, OnDestroy {
   private static introPlayed = false;
 
+  readonly themeService = inject(ThemeService);
+
   readonly arrowIcon = ArrowUpRight;
   readonly chevronIcon = ChevronRight;
+  readonly sunIcon = Sun;
+  readonly moonIcon = Moon;
 
   readonly introStage = signal<IntroStage>(LandingComponent.introPlayed ? 'done' : 'mark');
   private timers: ReturnType<typeof setTimeout>[] = [];
