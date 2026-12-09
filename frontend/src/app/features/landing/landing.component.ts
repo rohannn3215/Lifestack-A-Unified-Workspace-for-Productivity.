@@ -17,9 +17,9 @@ type IntroStage = 'mark' | 'brand' | 'closing' | 'done';
         aria-label="Loading LifeStack"
       >
         <div class="relative flex items-center justify-center">
-          <!-- Stage 1: Centered Logo Mark -> Shifts Left on Stage 2 -->
+          <!-- Stage 1: Slow Centered Logo Mark -> Shifts Smoothly Left on Stage 2 -->
           <div
-            class="flex items-center transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            class="flex items-center transition-[gap] duration-[950ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
             [class]="introStage() === 'mark' ? 'gap-0' : 'gap-2'"
           >
             <img
@@ -28,9 +28,9 @@ type IntroStage = 'mark' | 'brand' | 'closing' | 'done';
               class="h-14 w-auto select-none object-contain ls-intro-mark-in sm:h-16"
             />
 
-            <!-- Stage 2: Animated Brand Name Reveal -->
+            <!-- Stage 2: Smooth Silky Brand Name Reveal -->
             <div
-              class="overflow-hidden transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              class="ls-intro-text-reveal overflow-hidden"
               [class]="
                 introStage() === 'mark'
                   ? 'max-w-0 -translate-x-2 opacity-0'
@@ -47,8 +47,8 @@ type IntroStage = 'mark' | 'brand' | 'closing' | 'done';
         </div>
 
         <p
-          class="mt-4 text-[11px] font-medium uppercase tracking-[0.26em] text-ink-faint transition-opacity duration-500 ease-out"
-          [class]="introStage() === 'mark' ? 'opacity-0' : 'opacity-100'"
+          class="mt-4 text-[11px] font-medium uppercase tracking-[0.26em] text-ink-faint transition-all duration-700 delay-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          [class]="introStage() === 'mark' ? 'translate-y-1.5 opacity-0' : 'translate-y-0 opacity-100'"
         >
           Organize · Learn · Build · Grow
         </p>
@@ -191,9 +191,9 @@ export class LandingComponent implements OnInit, OnDestroy {
     LandingComponent.introPlayed = true;
 
     this.timers.push(
-      setTimeout(() => this.introStage.set('brand'), 800),
-      setTimeout(() => this.introStage.set('closing'), 2450),
-      setTimeout(() => this.introStage.set('done'), 3000)
+      setTimeout(() => this.introStage.set('brand'), 1050),
+      setTimeout(() => this.introStage.set('closing'), 2650),
+      setTimeout(() => this.introStage.set('done'), 3200)
     );
   }
 
