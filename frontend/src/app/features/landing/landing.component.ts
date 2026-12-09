@@ -175,7 +175,7 @@ type IntroStage = 'mark' | 'brand' | 'closing' | 'done';
       </div>
 
       <!-- Footer Below Fold (Visible Upon Scrolling) -->
-      <footer class="relative z-10 border-t border-border/60 bg-canvas px-6 py-7 text-center">
+      <footer class="relative z-10 bg-canvas px-6 py-7 text-center">
         <p class="text-xs tracking-wide text-ink-faint">
           LifeStack · Private Workspace · Organize. Learn. Build. Grow.
         </p>
