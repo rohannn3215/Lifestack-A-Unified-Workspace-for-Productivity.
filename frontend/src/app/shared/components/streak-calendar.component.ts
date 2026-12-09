@@ -58,7 +58,7 @@ interface CalendarCell {
         </div>
 
         <!-- Inline Typographic Streak Summary (No Colored Boxes) -->
-        <div class="mt-3 flex items-center justify-between text-xs text-ink-muted">
+        <div class="mt-3.5 flex items-center justify-between text-xs text-ink-muted">
           <span class="inline-flex items-center gap-1.5">
             <lucide-icon [img]="flameIcon" class="h-3.5 w-3.5 text-accent" />
             <span>Current:</span>
@@ -73,17 +73,17 @@ interface CalendarCell {
         </div>
 
         <!-- Boxless Monthly Date Grid with Coloured Dot Under Every Date -->
-        <div class="mt-4">
-          <div class="mb-2 grid grid-cols-7 gap-1 text-center text-[10px] font-medium uppercase tracking-wider text-ink-faint">
+        <div class="mt-5">
+          <div class="mb-3 grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
             @for (w of weekdays; track w) {
               <span>{{ w }}</span>
             }
           </div>
 
-          <div class="grid grid-cols-7 gap-y-2 gap-x-1">
+          <div class="grid grid-cols-7 gap-x-1 gap-y-2.5">
             @for (cell of monthCells(); track cell.isoDate + '-' + $index) {
               @if (!cell.inMonth) {
-                <div class="h-11"></div>
+                <div class="h-14"></div>
               } @else {
                 <button
                   type="button"
@@ -91,19 +91,19 @@ interface CalendarCell {
                   (mouseleave)="selectedCell.set(null)"
                   (click)="selectedCell.set(cell)"
                   [title]="cellTooltip(cell)"
-                  class="group flex h-11 flex-col items-center justify-center gap-1.5 rounded-md transition-colors hover:bg-elevated focus:outline-none"
+                  class="group flex h-14 flex-col items-center justify-center gap-2 rounded-lg transition-colors hover:bg-elevated focus:outline-none"
                 >
                   <span
-                    class="text-sm leading-none transition-colors"
+                    class="text-base leading-none transition-colors"
                     [class]="
                       cell.isToday
-                        ? 'font-semibold text-accent-hover underline decoration-accent/70 underline-offset-4'
-                        : 'font-medium text-ink-muted group-hover:text-ink'
+                        ? 'font-bold text-accent-hover underline decoration-accent underline-offset-4'
+                        : 'font-medium text-ink group-hover:text-accent-hover'
                     "
                   >
                     {{ cell.dayNumber }}
                   </span>
-                  <span class="h-1.5 w-1.5 rounded-full" [class]="dotClass(cell.level)"></span>
+                  <span class="h-2 w-2 rounded-full" [class]="dotClass(cell.level)"></span>
                 </button>
               }
             }
