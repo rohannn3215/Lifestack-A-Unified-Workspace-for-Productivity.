@@ -206,9 +206,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
 
               <div class="mt-4 space-y-2 pt-2">
                 <div class="flex items-center justify-between text-xs">
-                  <span class="text-ink-muted">
-                    {{ tech.completedTopics }} completed · {{ tech.remainingTopics }} remaining
-                  </span>
+                  <span class="text-ink-muted">Progress</span>
                   <span class="font-mono font-medium text-ink">{{ tech.progressPercentage }}%</span>
                 </div>
                 <app-progress-bar [value]="tech.progressPercentage" />

@@ -1,7 +1,8 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ArrowLeft, Check, Edit3, LucideAngularModule, Plus, Trash2, X } from 'lucide-angular';
+import { concatMap, from, toArray } from 'rxjs';
 import { TechnologyItem, TopicItem, TopicStatus } from '../../core/models/lifestack.models';
 import { LearningApiService } from '../../core/services/learning-api.service';
 import { ProgressBarComponent } from '../../shared/components/progress-bar.component';
@@ -9,7 +10,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
 @Component({
   selector: 'app-technology-details',
   standalone: true,
-  imports: [RouterLink, FormsModule, ReactiveFormsModule, LucideAngularModule, ProgressBarComponent],
+  imports: [RouterLink, FormsModule, LucideAngularModule, ProgressBarComponent],
   template: `
     <div class="space-y-6">
       <a
@@ -45,29 +46,47 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
 
             <div class="text-right text-xs text-ink-muted">
               <span class="font-mono text-lg font-semibold text-accent">{{ tech.progressPercentage }}%</span>
-              <p>{{ tech.completedTopics }} completed · {{ tech.remainingTopics }} remaining</p>
+              <p>Overall Progress</p>
             </div>
           </div>
 
           <app-progress-bar [value]="tech.progressPercentage" class="mt-4 block" />
         </section>
 
-        <!-- Add Topic -->
+        <!-- Add Topic (Single or Multi-Line Paste) -->
         <section class="border-b border-border pb-6">
-          <form [formGroup]="topicForm" (ngSubmit)="addTopic(tech.id)" class="flex flex-col gap-3 sm:flex-row">
-            <input
-              type="text"
-              formControlName="title"
-              placeholder="Add topic title..."
-              class="flex-1 rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent-border focus:outline-none"
-            />
+          <form (ngSubmit)="addTopic(tech.id)" class="flex flex-col gap-3 sm:flex-row sm:items-start">
+            <div class="flex-1">
+              <textarea
+                [ngModel]="newTopicsInput()"
+                (ngModelChange)="newTopicsInput.set($event)"
+                (keydown.enter)="onTopicInputEnter($event, tech.id)"
+                name="newTopicsInput"
+                [rows]="topicInputRows()"
+                placeholder="Add topic title, or paste multiple lines to create separate checklist items..."
+                class="w-full resize-y rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink placeholder:text-ink-faint focus:border-accent-border focus:outline-none"
+              ></textarea>
+              @if (parsedTopicLines().length > 1) {
+                <p class="mt-1 text-[11px] text-accent">
+                  {{ parsedTopicLines().length }} topics detected (each line will be added as a separate checklist item)
+                </p>
+              }
+            </div>
             <button
               type="submit"
-              [disabled]="saving() || topicForm.invalid"
-              class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-accent-border bg-accent-soft px-4 py-2 text-xs font-medium text-ink hover:border-accent hover:bg-accent/20 disabled:opacity-60"
+              [disabled]="saving() || parsedTopicLines().length === 0"
+              class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-accent-border bg-accent-soft px-4 py-2 text-xs font-medium text-ink hover:border-accent hover:bg-accent/20 disabled:opacity-60 sm:mt-0.5"
             >
               <lucide-icon [img]="plusIcon" class="h-3.5 w-3.5" />
-              <span>Add Topic</span>
+              <span>
+                {{
+                  saving()
+                    ? 'Adding...'
+                    : parsedTopicLines().length > 1
+                      ? 'Add ' + parsedTopicLines().length + ' Topics'
+                      : 'Add Topic'
+                }}
+              </span>
             </button>
           </form>
         </section>
@@ -183,7 +202,6 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
 })
 export class TechnologyDetailsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
-  private readonly fb = inject(FormBuilder);
   private readonly learningApi = inject(LearningApiService);
 
   readonly backIcon = ArrowLeft;
@@ -195,6 +213,7 @@ export class TechnologyDetailsComponent implements OnInit {
 
   readonly technology = signal<TechnologyItem | null>(null);
   readonly statusFilter = signal<TopicStatus | null>(null);
+  readonly newTopicsInput = signal<string>('');
   readonly editingTopicId = signal<string | null>(null);
   readonly editingTopicTitle = signal<string>('');
   readonly loading = signal(false);
@@ -214,8 +233,19 @@ export class TechnologyDetailsComponent implements OnInit {
     return filter ? tech.topics.filter((t) => t.status === filter) : tech.topics;
   });
 
-  readonly topicForm = this.fb.nonNullable.group({
-    title: ['', [Validators.required, Validators.maxLength(200)]]
+  readonly parsedTopicLines = computed(() =>
+    this.newTopicsInput()
+      .split(/\r?\n/)
+      .map((line) => line.replace(/^\s*(?:[-*•]+|\[\s*[xX ]?\]|\d+[.)])\s*/, '').trim())
+      .filter((line) => line.length > 0)
+      .map((line) => line.slice(0, 200))
+  );
+
+  readonly topicInputRows = computed(() => {
+    const raw = this.newTopicsInput();
+    if (!raw.includes('\n')) return 1;
+    const lineCount = raw.split(/\r?\n/).length;
+    return Math.min(Math.max(lineCount, 2), 6);
   });
 
   ngOnInit(): void {
@@ -239,20 +269,36 @@ export class TechnologyDetailsComponent implements OnInit {
     });
   }
 
+  onTopicInputEnter(event: Event, techId: string): void {
+    const keyEvent = event as KeyboardEvent;
+    if (keyEvent.shiftKey) return;
+    if (this.newTopicsInput().includes('\n')) return;
+    keyEvent.preventDefault();
+    this.addTopic(techId);
+  }
+
   addTopic(techId: string): void {
-    if (this.topicForm.invalid || this.saving()) return;
+    const lines = this.parsedTopicLines();
+    if (lines.length === 0 || this.saving()) return;
     this.saving.set(true);
-    this.learningApi.addTopic(techId, this.topicForm.getRawValue().title).subscribe({
-      next: () => {
-        this.saving.set(false);
-        this.topicForm.reset({ title: '' });
-        this.loadTechnology(techId);
-      },
-      error: () => {
-        this.saving.set(false);
-        this.errorMessage.set('Could not add topic.');
-      }
-    });
+    this.errorMessage.set(null);
+
+    from(lines)
+      .pipe(
+        concatMap((title) => this.learningApi.addTopic(techId, title)),
+        toArray()
+      )
+      .subscribe({
+        next: () => {
+          this.saving.set(false);
+          this.newTopicsInput.set('');
+          this.loadTechnology(techId);
+        },
+        error: () => {
+          this.saving.set(false);
+          this.errorMessage.set('Could not add topic.');
+        }
+      });
   }
 
   toggleTopic(techId: string, topic: TopicItem): void {
