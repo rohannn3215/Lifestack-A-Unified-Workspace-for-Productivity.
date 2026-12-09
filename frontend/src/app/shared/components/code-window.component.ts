@@ -6,11 +6,11 @@ import { CodeToken, TokenType, highlightCodeLines } from '../utils/code-highligh
   standalone: true,
   template: `
     <div
-      class="overflow-hidden rounded-2xl border border-border bg-surface text-ink shadow-sm transition-colors duration-300 dark:bg-[#050c14] dark:shadow-[0_14px_40px_rgba(0,0,0,0.45)]"
+      class="overflow-hidden rounded-2xl border border-border bg-surface text-ink shadow-sm transition-colors duration-300 dark:border-white/[0.08] dark:bg-[#141416] dark:shadow-[0_14px_40px_rgba(0,0,0,0.45)]"
     >
       <!-- iOS / macOS Style Window Header Bar -->
       <div
-        class="flex items-center justify-between gap-4 border-b border-border bg-elevated px-4 py-3 dark:border-white/[0.07] dark:bg-[#07111b]"
+        class="flex items-center justify-between gap-4 border-b border-border bg-elevated px-4 py-3 dark:border-white/[0.07] dark:bg-[#1a1a1d]"
       >
         <div class="flex items-center gap-2" aria-hidden="true">
           <span class="h-3 w-3 rounded-full bg-[#ff5f56]"></span>
