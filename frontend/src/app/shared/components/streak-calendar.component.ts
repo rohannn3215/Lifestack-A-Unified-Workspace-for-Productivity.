@@ -28,7 +28,7 @@ interface CalendarCell {
     <section class="flex h-full flex-col justify-between">
       <div>
         <!-- Clean Header & Month Switcher (No Box Container) -->
-        <div class="flex items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
+        <div class="flex items-center justify-between gap-2 border-b border-border pb-3">
           <div class="flex items-center gap-2">
             <lucide-icon [img]="calendarIcon" class="h-4 w-4 text-accent" />
             <h3 class="text-sm font-semibold text-ink">Streak</h3>
@@ -38,7 +38,7 @@ interface CalendarCell {
             <button
               type="button"
               (click)="shiftMonth(-1)"
-              class="rounded-md p-1 text-ink-muted transition-colors hover:bg-white/[0.06] hover:text-white"
+              class="rounded-md p-1 text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
               aria-label="Previous month"
             >
               <lucide-icon [img]="prevIcon" class="h-3.5 w-3.5" />
@@ -49,7 +49,7 @@ interface CalendarCell {
             <button
               type="button"
               (click)="shiftMonth(1)"
-              class="rounded-md p-1 text-ink-muted transition-colors hover:bg-white/[0.06] hover:text-white"
+              class="rounded-md p-1 text-ink-muted transition-colors hover:bg-elevated hover:text-ink"
               aria-label="Next month"
             >
               <lucide-icon [img]="nextIcon" class="h-3.5 w-3.5" />
@@ -91,14 +91,14 @@ interface CalendarCell {
                   (mouseleave)="selectedCell.set(null)"
                   (click)="selectedCell.set(cell)"
                   [title]="cellTooltip(cell)"
-                  class="group flex h-11 flex-col items-center justify-center gap-1.5 rounded-md transition-colors hover:bg-white/[0.04] focus:outline-none"
+                  class="group flex h-11 flex-col items-center justify-center gap-1.5 rounded-md transition-colors hover:bg-elevated focus:outline-none"
                 >
                   <span
                     class="text-sm leading-none transition-colors"
                     [class]="
                       cell.isToday
                         ? 'font-semibold text-accent-hover underline decoration-accent/70 underline-offset-4'
-                        : 'font-medium text-ink-secondary group-hover:text-ink'
+                        : 'font-medium text-ink-muted group-hover:text-ink'
                     "
                   >
                     {{ cell.dayNumber }}
@@ -112,7 +112,7 @@ interface CalendarCell {
       </div>
 
       <!-- Status / Dot Legend & Compact Streak History -->
-      <div class="mt-4 space-y-2 border-t border-white/[0.07] pt-3">
+      <div class="mt-4 space-y-2 border-t border-border pt-3">
         <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
           <span class="truncate text-ink-faint">
             @if (selectedCell(); as cell) {

@@ -11,10 +11,10 @@ import { AuthService } from '../../core/auth/auth.service';
   imports: [ReactiveFormsModule, RouterLink, LucideAngularModule],
   template: `
     <div
-      class="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#03080d] px-4 py-8 text-slate-100 selection:bg-cyan-400/25 selection:text-white"
+      class="relative flex min-h-screen flex-col justify-between overflow-hidden bg-canvas px-4 py-8 text-ink selection:bg-accent/25 selection:text-ink"
     >
-      <!-- Subtle Matte Depth (Plain Obsidian Background) -->
-      <div class="pointer-events-none fixed inset-0 overflow-hidden">
+      <!-- Subtle Matte Depth (Dark Mode Only) -->
+      <div class="pointer-events-none fixed inset-0 hidden overflow-hidden dark:block">
         <div
           class="absolute left-1/2 top-1/2 h-[440px] w-[700px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[150px]"
           style="background: radial-gradient(circle, rgba(61, 125, 143, 0.05), transparent 75%);"
@@ -23,12 +23,22 @@ import { AuthService } from '../../core/auth/auth.service';
 
       <!-- Top Header Pushed to Edges -->
       <header class="relative z-10 flex w-full items-center justify-between px-2 sm:px-6">
-        <a routerLink="/" class="focus:outline-none">
+        <a routerLink="/" class="inline-flex items-center gap-2 focus:outline-none">
           <img
             src="/images/lifestack-logo.png"
             alt="LifeStack"
-            class="h-8 w-auto object-contain transition-transform duration-300 hover:scale-[1.03] sm:h-9"
+            class="hidden h-8 w-auto object-contain transition-transform duration-300 hover:scale-[1.03] dark:block sm:h-9"
           />
+          <span class="flex items-center gap-2 dark:hidden">
+            <img
+              src="/images/lifestack-mark.png"
+              alt=""
+              class="h-7 w-7 object-contain"
+            />
+            <span class="text-lg font-semibold tracking-tight text-ink">
+              Life<span class="text-accent">stack</span>
+            </span>
+          </span>
         </a>
 
         <a
@@ -42,13 +52,13 @@ import { AuthService } from '../../core/auth/auth.service';
 
       <!-- Login Card -->
       <main
-        class="relative z-10 mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-[#050d15]/95 p-6 sm:p-8"
+        class="relative z-10 mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-border bg-surface p-6 shadow-sm dark:shadow-none sm:p-8"
       >
         <div
-          class="pointer-events-none absolute left-0 top-1/2 h-24 w-px bg-gradient-to-b from-transparent via-accent/25 to-transparent ls-edge-beam"
+          class="pointer-events-none absolute left-0 top-1/2 hidden h-24 w-px bg-gradient-to-b from-transparent via-accent/25 to-transparent ls-edge-beam dark:block"
         ></div>
         <div
-          class="pointer-events-none absolute right-0 top-1/2 h-24 w-px bg-gradient-to-b from-transparent via-accent/25 to-transparent ls-edge-beam"
+          class="pointer-events-none absolute right-0 top-1/2 hidden h-24 w-px bg-gradient-to-b from-transparent via-accent/25 to-transparent ls-edge-beam dark:block"
         ></div>
 
         <div class="flex items-center gap-2 text-accent-hover">
@@ -72,7 +82,7 @@ import { AuthService } from '../../core/auth/auth.service';
 
         <form [formGroup]="form" (ngSubmit)="submit()" autocomplete="off" class="mt-6 space-y-4">
           <div>
-            <label for="email" class="block text-xs font-medium text-slate-300">Email</label>
+            <label for="email" class="block text-xs font-medium text-ink-muted">Email</label>
             <input
               id="email"
               name="lifestack_email"
@@ -80,12 +90,12 @@ import { AuthService } from '../../core/auth/auth.service';
               formControlName="email"
               autocomplete="off"
               placeholder="Enter your email"
-              class="mt-1.5 w-full rounded-lg border border-white/15 bg-[#061019] px-3.5 py-2.5 text-sm text-ink placeholder:text-slate-500 transition-colors focus:border-accent-border focus:outline-none"
+              class="mt-1.5 w-full rounded-lg border border-border bg-elevated px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint transition-colors focus:border-accent-border focus:outline-none"
             />
           </div>
 
           <div>
-            <label for="password" class="block text-xs font-medium text-ink-secondary">Password</label>
+            <label for="password" class="block text-xs font-medium text-ink-muted">Password</label>
             <input
               id="password"
               name="lifestack_password"
@@ -93,7 +103,7 @@ import { AuthService } from '../../core/auth/auth.service';
               formControlName="password"
               autocomplete="new-password"
               placeholder="Enter your password"
-              class="mt-1.5 w-full rounded-lg border border-white/15 bg-[#061019] px-3.5 py-2.5 text-sm text-ink placeholder:text-slate-500 transition-colors focus:border-accent-border focus:outline-none"
+              class="mt-1.5 w-full rounded-lg border border-border bg-elevated px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint transition-colors focus:border-accent-border focus:outline-none"
             />
           </div>
 
@@ -111,14 +121,14 @@ import { AuthService } from '../../core/auth/auth.service';
 
         @if (googleEnabled()) {
           <div class="my-5 flex items-center gap-3">
-            <div class="h-px flex-1 bg-white/10"></div>
-            <span class="text-[11px] uppercase tracking-wider text-slate-500">or</span>
-            <div class="h-px flex-1 bg-white/10"></div>
+            <div class="h-px flex-1 bg-border"></div>
+            <span class="text-[11px] uppercase tracking-wider text-ink-faint">or</span>
+            <div class="h-px flex-1 bg-border"></div>
           </div>
 
           <a
             [href]="googleLoginUrl"
-            class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-ink transition-all duration-300 hover:-translate-y-0.5 hover:border-accent-border hover:bg-accent-soft"
+            class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-elevated px-4 py-2.5 text-sm font-medium text-ink transition-all duration-300 hover:-translate-y-0.5 hover:border-accent-border hover:bg-accent-soft"
           >
             <svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -143,7 +153,7 @@ import { AuthService } from '../../core/auth/auth.service';
         }
       </main>
 
-      <p class="relative z-10 text-center text-xs text-slate-500">Organize. Learn. Build. Grow.</p>
+      <p class="relative z-10 text-center text-xs text-ink-faint">Organize. Learn. Build. Grow.</p>
     </div>
   `
 })

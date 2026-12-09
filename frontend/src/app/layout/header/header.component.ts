@@ -1,5 +1,6 @@
-import { Component, input, output } from '@angular/core';
-import { LucideAngularModule, Menu } from 'lucide-angular';
+import { Component, inject, input, output } from '@angular/core';
+import { LucideAngularModule, Menu, Moon, Sun } from 'lucide-angular';
+import { ThemeService } from '../../core/services/theme.service';
 
 @Component({
   selector: 'app-header',
@@ -23,12 +24,30 @@ import { LucideAngularModule, Menu } from 'lucide-angular';
           {{ pageTitle() }}
         </h1>
       </div>
+
+      <button
+        type="button"
+        (click)="themeService.toggle()"
+        [title]="themeService.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
+        [attr.aria-label]="themeService.isDark() ? 'Switch to light theme' : 'Switch to dark theme'"
+        class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-elevated text-ink-muted transition-colors hover:border-border-strong hover:text-ink"
+      >
+        @if (themeService.isDark()) {
+          <lucide-icon [img]="sunIcon" class="h-4 w-4" />
+        } @else {
+          <lucide-icon [img]="moonIcon" class="h-4 w-4" />
+        }
+      </button>
     </header>
   `
 })
 export class HeaderComponent {
+  readonly themeService = inject(ThemeService);
+
   readonly pageTitle = input<string>('Dashboard');
   readonly toggleMobile = output<void>();
 
   readonly menuIcon = Menu;
+  readonly sunIcon = Sun;
+  readonly moonIcon = Moon;
 }

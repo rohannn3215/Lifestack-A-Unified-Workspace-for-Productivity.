@@ -13,9 +13,9 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
     <div class="min-h-screen bg-canvas p-2 text-ink sm:p-3">
       <!-- Framed Portal Canvas (Minimal Border Margins, Matching Landing Aesthetic) -->
       <div
-        class="relative flex min-h-[calc(100vh-16px)] w-full overflow-hidden rounded-2xl border border-border bg-surface sm:min-h-[calc(100vh-24px)] sm:rounded-[28px]"
+        class="relative flex min-h-[calc(100vh-16px)] w-full overflow-hidden rounded-2xl border border-border bg-surface shadow-sm dark:shadow-none sm:min-h-[calc(100vh-24px)] sm:rounded-[28px]"
       >
-        <!-- Subtle Left & Right Edge Hairlines -->
+        <!-- Subtle Left & Right Edge Hairlines (Dark Mode) -->
         <div
           class="pointer-events-none absolute left-0 top-1/2 z-20 hidden h-40 w-px bg-gradient-to-b from-transparent via-accent/20 to-transparent ls-edge-beam dark:block"
         ></div>
@@ -23,8 +23,8 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
           class="pointer-events-none absolute right-0 top-1/2 z-20 hidden h-40 w-px bg-gradient-to-b from-transparent via-accent/20 to-transparent ls-edge-beam dark:block"
         ></div>
 
-        <!-- Very Faint Matte Depth (No Neon Fog) -->
-        <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+        <!-- Very Faint Matte Depth (Dark Mode Only) -->
+        <div class="pointer-events-none absolute inset-0 z-0 hidden overflow-hidden dark:block">
           <div
             class="absolute right-[-140px] top-[-160px] h-[500px] w-[720px] rounded-full ls-aurora-1 blur-[150px]"
             style="background: radial-gradient(circle, rgba(61, 125, 143, 0.045), transparent 75%);"

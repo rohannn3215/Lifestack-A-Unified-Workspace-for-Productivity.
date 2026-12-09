@@ -24,7 +24,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
   template: `
     <div class="space-y-6">
       <!-- Week Navigation -->
-      <section class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] pb-5">
+      <section class="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-5">
         <div>
           <h2 class="text-base font-semibold tracking-tight text-ink">Weekly Progress Report</h2>
           @if (report(); as r) {
@@ -38,7 +38,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
           <button
             type="button"
             (click)="shiftWeek(-7)"
-            class="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-white/[0.02] px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:border-cyan-400/40 hover:text-ink"
+            class="inline-flex items-center gap-1 rounded-md border border-border bg-elevated px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:border-accent-border hover:text-ink"
           >
             <lucide-icon [img]="prevIcon" class="h-3.5 w-3.5" />
             <span>Prev</span>
@@ -47,7 +47,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
           <button
             type="button"
             (click)="goToCurrentWeek()"
-            class="rounded-md border border-white/[0.08] bg-white/[0.02] px-3 py-1.5 text-xs font-medium text-ink hover:border-cyan-400/40 hover:text-cyan-300"
+            class="rounded-md border border-border bg-elevated px-3 py-1.5 text-xs font-medium text-ink hover:border-accent-border hover:text-accent-hover"
           >
             This Week
           </button>
@@ -55,7 +55,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
           <button
             type="button"
             (click)="shiftWeek(7)"
-            class="inline-flex items-center gap-1 rounded-md border border-white/[0.08] bg-white/[0.02] px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:border-cyan-400/40 hover:text-ink"
+            class="inline-flex items-center gap-1 rounded-md border border-border bg-elevated px-2.5 py-1.5 text-xs font-medium text-ink-muted hover:border-accent-border hover:text-ink"
           >
             <span>Next</span>
             <lucide-icon [img]="nextIcon" class="h-3.5 w-3.5" />
@@ -76,18 +76,18 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
       } @else {
         @if (report(); as r) {
         <!-- Task Metrics (Hairline Strip) -->
-        <section class="grid grid-cols-2 divide-y divide-white/[0.07] border-b border-white/[0.07] pb-6 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+        <section class="grid grid-cols-2 divide-y divide-border border-b border-border pb-6 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
           <div class="pb-4 lg:pb-0 lg:pr-6">
             <span class="text-xs text-ink-faint">Planned Tasks</span>
-            <p class="mt-1.5 font-mono text-2xl font-semibold text-white">{{ r.totalPlannedTasks }}</p>
+            <p class="mt-1.5 font-mono text-2xl font-semibold text-ink">{{ r.totalPlannedTasks }}</p>
           </div>
           <div class="pb-4 pl-4 sm:pl-6 lg:px-6 lg:pb-0">
             <span class="text-xs text-ink-faint">Completed Tasks</span>
-            <p class="mt-1.5 font-mono text-2xl font-semibold text-white">{{ r.completedTasks }}</p>
+            <p class="mt-1.5 font-mono text-2xl font-semibold text-ink">{{ r.completedTasks }}</p>
           </div>
           <div class="pt-4 lg:px-6 lg:pt-0">
             <span class="text-xs text-ink-faint">Pending Tasks</span>
-            <p class="mt-1.5 font-mono text-2xl font-semibold text-white">{{ r.pendingTasks }}</p>
+            <p class="mt-1.5 font-mono text-2xl font-semibold text-ink">{{ r.pendingTasks }}</p>
           </div>
           <div class="pl-4 pt-4 sm:pl-6 lg:pl-6 lg:pt-0">
             <div class="flex items-center justify-between">
@@ -101,9 +101,9 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
         </section>
 
         <!-- Daily Productivity Chart + Achievements -->
-        <div class="grid gap-8 border-b border-white/[0.07] pb-7 lg:grid-cols-3">
-          <section class="lg:col-span-2 lg:border-r lg:border-white/[0.07] lg:pr-8">
-            <h3 class="border-b border-white/[0.07] pb-3 text-sm font-semibold text-ink">
+        <div class="grid gap-8 border-b border-border pb-7 lg:grid-cols-3">
+          <section class="lg:col-span-2 lg:border-r lg:border-border lg:pr-8">
+            <h3 class="border-b border-border pb-3 text-sm font-semibold text-ink">
               Daily Productivity
             </h3>
             <div class="mt-4">
@@ -112,7 +112,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
           </section>
 
           <section>
-            <div class="flex items-center gap-2 border-b border-white/[0.07] pb-3">
+            <div class="flex items-center gap-2 border-b border-border pb-3">
               <lucide-icon [img]="awardIcon" class="h-4 w-4 text-accent" />
               <h3 class="text-sm font-semibold text-ink">Weekly Achievements</h3>
             </div>
@@ -122,7 +122,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                 No completed tasks, milestones, or topics recorded for this week yet.
               </p>
             } @else {
-              <ul class="mt-4 divide-y divide-white/[0.06] text-xs text-ink-muted">
+              <ul class="mt-4 divide-y divide-border text-xs text-ink-muted">
                 @for (item of r.weeklyAchievements; track item) {
                   <li class="py-2.5 text-ink">
                     {{ item }}
@@ -134,10 +134,10 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
         </div>
 
         <!-- Goals & Learning Breakdown -->
-        <div class="grid gap-8 lg:grid-cols-2 lg:gap-0 lg:divide-x lg:divide-white/[0.07]">
+        <div class="grid gap-8 lg:grid-cols-2 lg:gap-0 lg:divide-x lg:divide-border">
           <!-- Goals Progressed -->
           <section class="lg:pr-8">
-            <div class="flex items-center gap-2 border-b border-white/[0.07] pb-3">
+            <div class="flex items-center gap-2 border-b border-border pb-3">
               <lucide-icon [img]="targetIcon" class="h-4 w-4 text-accent" />
               <h3 class="text-sm font-semibold text-ink">Goals Progressed</h3>
             </div>
@@ -163,7 +163,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
 
           <!-- Technologies Studied & Completed Topics -->
           <section class="lg:pl-8">
-            <div class="flex items-center gap-2 border-b border-white/[0.07] pb-3">
+            <div class="flex items-center gap-2 border-b border-border pb-3">
               <lucide-icon [img]="bookIcon" class="h-4 w-4 text-accent" />
               <h3 class="text-sm font-semibold text-ink">Technologies & Completed Topics</h3>
             </div>
@@ -185,7 +185,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                 }
 
                 @if (r.completedTopics.length > 0) {
-                  <div class="border-t border-white/[0.07] pt-3">
+                  <div class="border-t border-border pt-3">
                     <p class="text-[11px] font-medium uppercase tracking-wider text-ink-faint">
                       Completed Topics
                     </p>

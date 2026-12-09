@@ -37,18 +37,28 @@ interface NavItem {
       class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border bg-surface transition-transform duration-300 ease-out lg:static lg:h-full lg:translate-x-0"
       [class]="mobileOpen() ? 'translate-x-0' : '-translate-x-full'"
     >
-      <!-- Original LifeStack Logo Header -->
+      <!-- LifeStack Brand Header (Adapts for Light & Dark Themes) -->
       <div class="flex h-14 items-center justify-between border-b border-border px-5">
         <a
           routerLink="/dashboard"
           (click)="closeMobile.emit()"
-          class="group inline-flex items-center focus:outline-none"
+          class="group inline-flex items-center gap-2 focus:outline-none"
         >
           <img
             src="/images/lifestack-logo.png"
             alt="LifeStack"
-            class="h-7 w-auto select-none object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+            class="hidden h-7 w-auto select-none object-contain transition-transform duration-300 group-hover:scale-[1.03] dark:block"
           />
+          <span class="flex items-center gap-2 dark:hidden">
+            <img
+              src="/images/lifestack-mark.png"
+              alt=""
+              class="h-6 w-6 select-none object-contain"
+            />
+            <span class="text-base font-semibold tracking-tight text-ink">
+              Life<span class="text-accent">stack</span>
+            </span>
+          </span>
         </a>
 
         <button

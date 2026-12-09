@@ -7,23 +7,33 @@ import { PortalLoaderService } from '../../core/services/portal-loader.service';
   template: `
     @if (loader.visible()) {
       <div
-        class="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#03080d] px-6 transition-opacity duration-300"
+        class="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-canvas px-6 transition-opacity duration-300"
         [class]="loader.closing() ? 'opacity-0' : 'opacity-100'"
         role="status"
         aria-live="polite"
       >
-        <!-- Ultra-Subtle Depth -->
+        <!-- Ultra-Subtle Depth (Dark Mode) -->
         <div
-          class="pointer-events-none absolute h-80 w-80 rounded-full bg-accent/5 blur-[140px]"
+          class="pointer-events-none absolute hidden h-80 w-80 rounded-full bg-accent/5 blur-[140px] dark:block"
         ></div>
 
         <div class="relative flex flex-col items-center">
-          <!-- Original Project Logo -->
+          <!-- Adaptive Project Logo -->
           <img
             src="/images/lifestack-logo.png"
             alt="LifeStack"
-            class="h-12 w-auto select-none object-contain sm:h-14"
+            class="hidden h-12 w-auto select-none object-contain dark:block sm:h-14"
           />
+          <div class="flex items-center gap-3 dark:hidden">
+            <img
+              src="/images/lifestack-mark.png"
+              alt=""
+              class="h-10 w-10 select-none object-contain"
+            />
+            <span class="text-2xl font-semibold tracking-tight text-ink">
+              Life<span class="text-accent">stack</span>
+            </span>
+          </div>
 
           <!-- Modern Single-Ring Circular Loader -->
           <div class="relative mt-9 flex h-14 w-14 items-center justify-center">
@@ -44,8 +54,10 @@ import { PortalLoaderService } from '../../core/services/portal-loader.service';
                 cx="32"
                 cy="32"
                 r="28"
-                stroke="rgba(255,255,255,0.08)"
+                stroke="currentColor"
+                stroke-opacity="0.12"
                 stroke-width="2.5"
+                class="text-ink-faint"
               />
               <circle
                 cx="32"
@@ -59,10 +71,10 @@ import { PortalLoaderService } from '../../core/services/portal-loader.service';
             </svg>
           </div>
 
-          <p class="mt-6 text-xs font-medium uppercase tracking-[0.22em] text-ink-secondary">
+          <p class="mt-6 text-xs font-medium uppercase tracking-[0.22em] text-ink-muted">
             {{ loader.message() }}
           </p>
-          <p class="mt-1.5 text-[11px] text-slate-500">Organize · Learn · Build · Grow</p>
+          <p class="mt-1.5 text-[11px] text-ink-faint">Organize · Learn · Build · Grow</p>
         </div>
       </div>
     }

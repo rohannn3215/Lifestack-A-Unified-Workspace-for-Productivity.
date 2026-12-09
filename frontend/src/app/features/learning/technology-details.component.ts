@@ -32,7 +32,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
         </div>
       } @else {
         @if (technology(); as tech) {
-        <section class="border-b border-white/[0.07] pb-6">
+        <section class="border-b border-border pb-6">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider">
@@ -53,13 +53,13 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
         </section>
 
         <!-- Add Topic -->
-        <section class="border-b border-white/[0.07] pb-6">
+        <section class="border-b border-border pb-6">
           <form [formGroup]="topicForm" (ngSubmit)="addTopic(tech.id)" class="flex flex-col gap-3 sm:flex-row">
             <input
               type="text"
               formControlName="title"
               placeholder="Add topic title..."
-              class="flex-1 rounded-md border border-white/[0.08] bg-[#060f18] px-3 py-2 text-sm text-ink focus:border-cyan-400/50 focus:outline-none"
+              class="flex-1 rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent-border focus:outline-none"
             />
             <button
               type="submit"
@@ -74,7 +74,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
 
         <!-- Topics List -->
         <section>
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] pb-3">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
             <h3 class="text-sm font-semibold text-ink">Topics ({{ tech.totalTopics }})</h3>
             <div class="inline-flex gap-1">
               @for (f of topicFilters; track f.label) {
@@ -85,7 +85,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                   [class]="
                     statusFilter() === f.value
                       ? 'bg-accent-soft text-accent-hover'
-                      : 'text-ink-muted hover:bg-white/[0.03] hover:text-ink'
+                      : 'text-ink-muted hover:bg-elevated hover:text-ink'
                   "
                 >
                   {{ f.label }}
@@ -97,7 +97,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
           @if (filteredTopics().length === 0) {
             <p class="mt-4 text-xs text-ink-muted">No topics in this view.</p>
           } @else {
-            <div class="divide-y divide-white/[0.06]">
+            <div class="divide-y divide-border">
               @for (topic of filteredTopics(); track topic.id) {
                 <div class="flex items-center justify-between gap-3 py-3.5">
                   <div class="flex items-center gap-3">
@@ -107,8 +107,8 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                       class="flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors"
                       [class]="
                         topic.status === 'COMPLETED'
-                          ? 'border-accent bg-accent text-ink'
-                          : 'border-white/20 bg-transparent text-transparent hover:border-accent'
+                          ? 'border-accent bg-accent text-white'
+                          : 'border-border-strong bg-transparent text-transparent hover:border-accent'
                       "
                     >
                       <lucide-icon [img]="checkIcon" class="h-3 w-3" />

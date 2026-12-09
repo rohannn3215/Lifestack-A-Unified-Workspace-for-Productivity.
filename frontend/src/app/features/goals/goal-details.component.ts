@@ -49,7 +49,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
       } @else {
         @if (goal(); as currentGoal) {
         <!-- Goal Summary (Hairline Section) -->
-        <section class="border-b border-white/[0.07] pb-6">
+        <section class="border-b border-border pb-6">
           <div class="flex flex-wrap items-start justify-between gap-4">
             <div>
               <span
@@ -93,7 +93,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
         </section>
 
         <!-- Add Milestone -->
-        <section class="border-b border-white/[0.07] pb-6">
+        <section class="border-b border-border pb-6">
           <h3 class="text-sm font-semibold text-ink">
             {{ editingMilestoneId() ? 'Edit Milestone' : 'Add Milestone' }}
           </h3>
@@ -109,7 +109,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                 type="text"
                 formControlName="title"
                 placeholder="Milestone title"
-                class="mt-1 w-full rounded-md border border-white/[0.08] bg-[#060f18] px-3 py-2 text-sm text-ink focus:border-cyan-400/50 focus:outline-none"
+                class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent-border focus:outline-none"
               />
             </div>
 
@@ -120,7 +120,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                 min="1"
                 max="1000"
                 formControlName="weight"
-                class="mt-1 w-full rounded-md border border-white/[0.08] bg-[#060f18] px-3 py-2 text-sm text-ink focus:border-cyan-400/50 focus:outline-none"
+                class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent-border focus:outline-none"
               />
             </div>
 
@@ -129,7 +129,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                 <button
                   type="button"
                   (click)="cancelEditMilestone()"
-                  class="rounded-md border border-white/[0.08] bg-white/[0.02] px-3 py-2 text-xs font-medium text-ink-muted hover:text-ink"
+                  class="rounded-md border border-border bg-elevated px-3 py-2 text-xs font-medium text-ink-muted hover:text-ink"
                 >
                   Cancel
                 </button>
@@ -148,14 +148,14 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
 
         <!-- Milestones List -->
         <section>
-          <h3 class="border-b border-white/[0.07] pb-3 text-sm font-semibold text-ink">
+          <h3 class="border-b border-border pb-3 text-sm font-semibold text-ink">
             Milestones ({{ currentGoal.completedMilestones }}/{{ currentGoal.totalMilestones }})
           </h3>
 
           @if (currentGoal.milestones.length === 0) {
             <p class="mt-3 text-xs text-ink-muted">No milestones yet.</p>
           } @else {
-            <div class="divide-y divide-white/[0.06]">
+            <div class="divide-y divide-border">
               @for (m of currentGoal.milestones; track m.id) {
                 <div class="flex items-center justify-between gap-3 py-3.5">
                   <div class="flex items-center gap-3">
@@ -165,8 +165,8 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                       class="flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors"
                       [class]="
                         m.isCompleted
-                          ? 'border-accent bg-accent text-ink'
-                          : 'border-white/20 bg-transparent text-transparent hover:border-accent'
+                          ? 'border-accent bg-accent text-white'
+                          : 'border-border-strong bg-transparent text-transparent hover:border-accent'
                       "
                     >
                       <lucide-icon [img]="checkIcon" class="h-3 w-3" />
@@ -188,7 +188,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                       type="button"
                       (click)="startEditMilestone(m)"
                       title="Edit milestone"
-                      class="rounded p-1.5 text-ink-muted hover:bg-white/[0.05] hover:text-ink"
+                      class="rounded p-1.5 text-ink-muted hover:bg-elevated hover:text-ink"
                     >
                       <lucide-icon [img]="editIcon" class="h-3.5 w-3.5" />
                     </button>

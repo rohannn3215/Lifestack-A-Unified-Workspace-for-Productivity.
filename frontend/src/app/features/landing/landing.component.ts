@@ -8,10 +8,10 @@ import { ArrowUpRight, ChevronRight, LucideAngularModule } from 'lucide-angular'
   imports: [RouterLink, LucideAngularModule],
   template: `
     <div
-      class="relative overflow-x-hidden bg-[#03080d] text-slate-100 selection:bg-cyan-400/25 selection:text-white"
+      class="relative overflow-x-hidden bg-canvas text-ink selection:bg-accent/25 selection:text-ink"
     >
-      <!-- Calm Matte Obsidian Depth (No Neon Glare) -->
-      <div class="pointer-events-none fixed inset-0 overflow-hidden">
+      <!-- Calm Matte Depth (Dark Mode Only) -->
+      <div class="pointer-events-none fixed inset-0 hidden overflow-hidden dark:block">
         <div
           class="absolute left-1/2 top-1/3 h-[500px] w-[820px] -translate-x-1/2 -translate-y-1/2 rounded-full ls-aurora-1 blur-[150px]"
           style="background: radial-gradient(circle, rgba(61, 125, 143, 0.06), transparent 75%);"
@@ -21,37 +21,39 @@ import { ArrowUpRight, ChevronRight, LucideAngularModule } from 'lucide-angular'
       <!-- Full-Viewport Canvas Wrapper (Equal Spacing Top/Bottom/Left/Right) -->
       <div class="relative z-10 p-3 sm:p-5 lg:p-6">
         <section
-          class="relative flex min-h-[calc(100vh-24px)] w-full flex-col justify-between overflow-hidden rounded-[32px] border border-white/10 bg-[#040c14]/92 px-5 py-5 sm:min-h-[calc(100vh-40px)] sm:rounded-[48px] sm:px-10 sm:py-7 lg:min-h-[calc(100vh-48px)] lg:rounded-[56px]"
+          class="relative flex min-h-[calc(100vh-24px)] w-full flex-col justify-between overflow-hidden rounded-[32px] border border-border bg-surface px-5 py-5 shadow-sm dark:shadow-none sm:min-h-[calc(100vh-40px)] sm:rounded-[48px] sm:px-10 sm:py-7 lg:min-h-[calc(100vh-48px)] lg:rounded-[56px]"
         >
-          <!-- Subtle Left & Right Hairlines -->
+          <!-- Subtle Left & Right Hairlines (Dark Mode Only) -->
           <div
-            class="pointer-events-none absolute left-0 top-1/2 h-40 w-px bg-gradient-to-b from-transparent via-accent/25 to-transparent ls-edge-beam"
+            class="pointer-events-none absolute left-0 top-1/2 hidden h-40 w-px bg-gradient-to-b from-transparent via-accent/25 to-transparent ls-edge-beam dark:block"
           ></div>
           <div
-            class="pointer-events-none absolute right-0 top-1/2 h-40 w-px bg-gradient-to-b from-transparent via-accent/25 to-transparent ls-edge-beam"
-          ></div>
-
-          <!-- Subtle Top & Bottom Hairline Shimmer -->
-          <div
-            class="pointer-events-none absolute inset-x-16 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"
-          ></div>
-          <div
-            class="pointer-events-none absolute inset-x-16 bottom-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"
+            class="pointer-events-none absolute right-0 top-1/2 hidden h-40 w-px bg-gradient-to-b from-transparent via-accent/25 to-transparent ls-edge-beam dark:block"
           ></div>
 
           <!-- Header Inside Canvas -->
           <header class="relative z-10 flex w-full items-center justify-between">
-            <a routerLink="/" class="inline-flex items-center focus:outline-none">
+            <a routerLink="/" class="inline-flex items-center gap-2 focus:outline-none">
               <img
                 src="/images/lifestack-logo.png"
                 alt="LifeStack"
-                class="h-8 w-auto select-none object-contain transition-transform duration-300 hover:scale-[1.03] sm:h-9"
+                class="hidden h-8 w-auto select-none object-contain transition-transform duration-300 hover:scale-[1.03] dark:block sm:h-9"
               />
+              <span class="flex items-center gap-2 dark:hidden">
+                <img
+                  src="/images/lifestack-mark.png"
+                  alt=""
+                  class="h-7 w-7 select-none object-contain"
+                />
+                <span class="text-lg font-semibold tracking-tight text-ink">
+                  Life<span class="text-accent">stack</span>
+                </span>
+              </span>
             </a>
 
             <a
               routerLink="/login"
-              class="group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-accent-border bg-white/[0.03] px-5 py-2 text-xs font-medium tracking-wide text-ink transition-all duration-300 hover:-translate-y-0.5 hover:border-accent-hover hover:bg-accent-soft sm:text-sm"
+              class="group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-accent-border bg-elevated px-5 py-2 text-xs font-medium tracking-wide text-ink transition-all duration-300 hover:-translate-y-0.5 hover:border-accent-hover hover:bg-accent-soft sm:text-sm"
             >
               <span class="relative">Sign In</span>
               <lucide-icon
@@ -64,7 +66,7 @@ import { ArrowUpRight, ChevronRight, LucideAngularModule } from 'lucide-angular'
           <!-- Centered Hero Content -->
           <main class="relative z-10 mx-auto my-auto max-w-3xl py-10 text-center">
             <div
-              class="mx-auto inline-flex items-center gap-2 rounded-full border border-accent-border bg-accent-soft px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-ink-secondary"
+              class="mx-auto inline-flex items-center gap-2 rounded-full border border-accent-border bg-accent-soft px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-ink-muted"
             >
               <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
               <span>Personal Developer Workspace</span>

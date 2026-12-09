@@ -78,7 +78,7 @@ import { SUPPORTED_LANGUAGES } from './code-library.component';
       } @else {
         @if (file(); as currentFile) {
         <!-- File Header Metadata -->
-        <section class="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] pb-4">
+        <section class="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
           <div class="flex items-center gap-2.5">
             <lucide-icon [img]="fileIcon" class="h-4 w-4 text-accent" />
             <div>
@@ -102,7 +102,7 @@ import { SUPPORTED_LANGUAGES } from './code-library.component';
               [href]="currentFile.githubUrl"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 rounded-md border border-white/[0.08] bg-white/[0.02] px-2.5 py-1 text-xs font-medium text-ink-muted hover:text-ink"
+              class="inline-flex items-center gap-1.5 rounded-md border border-border bg-elevated px-2.5 py-1 text-xs font-medium text-ink-muted hover:text-ink"
             >
               <span>View on GitHub</span>
               <lucide-icon [img]="externalIcon" class="h-3 w-3" />
