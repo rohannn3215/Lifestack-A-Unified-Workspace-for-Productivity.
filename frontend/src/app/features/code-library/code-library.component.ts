@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnInit, ViewChild, inject, signal } from '@angular/core';
 import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import {
@@ -14,8 +14,10 @@ import {
   Plus,
   Search,
   Trash2,
+  Upload,
   X
 } from 'lucide-angular';
+import { catchError, forkJoin, map, of } from 'rxjs';
 import { BreadcrumbItem, CodeNode } from '../../core/models/lifestack.models';
 import { CodeApiService } from '../../core/services/code-api.service';
 
@@ -39,6 +41,63 @@ export const SUPPORTED_LANGUAGES = [
   'plaintext'
 ] as const;
 
+export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number];
+
+const EXTENSION_LANGUAGE_MAP: Record<string, SupportedLanguage> = {
+  java: 'java',
+  ts: 'typescript',
+  tsx: 'typescript',
+  mts: 'typescript',
+  cts: 'typescript',
+  js: 'javascript',
+  jsx: 'javascript',
+  mjs: 'javascript',
+  cjs: 'javascript',
+  sql: 'sql',
+  py: 'python',
+  html: 'html',
+  htm: 'html',
+  css: 'css',
+  scss: 'css',
+  sass: 'css',
+  less: 'css',
+  json: 'json',
+  yml: 'yaml',
+  yaml: 'yaml',
+  md: 'markdown',
+  markdown: 'markdown',
+  sh: 'shell',
+  bash: 'shell',
+  zsh: 'shell',
+  ps1: 'shell',
+  go: 'go',
+  rs: 'rust',
+  cpp: 'cpp',
+  cc: 'cpp',
+  cxx: 'cpp',
+  hpp: 'cpp',
+  hh: 'cpp',
+  c: 'cpp',
+  h: 'cpp',
+  cs: 'csharp',
+  xml: 'xml',
+  svg: 'xml',
+  pom: 'xml',
+  txt: 'plaintext',
+  log: 'plaintext',
+  properties: 'plaintext',
+  env: 'plaintext'
+};
+
+export function inferLanguageFromFilename(fileName: string): SupportedLanguage {
+  const dotIdx = fileName.lastIndexOf('.');
+  if (dotIdx === -1 || dotIdx === fileName.length - 1) {
+    return 'plaintext';
+  }
+  const ext = fileName.slice(dotIdx + 1).toLowerCase();
+  return EXTENSION_LANGUAGE_MAP[ext] ?? 'plaintext';
+}
+
 @Component({
   selector: 'app-code-library',
   standalone: true,
@@ -50,25 +109,45 @@ export const SUPPORTED_LANGUAGES = [
         <div class="relative flex-1 sm:max-w-sm">
           <lucide-icon
             [img]="searchIcon"
-            class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-faint"
+            [size]="14"
+            class="pointer-events-none absolute left-3.5 top-1/2 flex h-3.5 w-3.5 -translate-y-1/2 items-center justify-center text-ink-faint [&>svg]:h-3.5 [&>svg]:w-3.5"
           />
           <input
             type="search"
             [ngModel]="searchQuery()"
             (ngModelChange)="onSearchChange($event)"
             placeholder="Search files by name..."
-            class="w-full rounded-md border border-border bg-elevated py-2 pl-8 pr-3 text-xs text-ink placeholder:text-ink-faint focus:border-accent-border focus:outline-none"
+            class="w-full rounded-md border border-border bg-elevated py-2 pl-10 pr-3 text-xs text-ink placeholder:text-ink-faint focus:border-accent-border focus:outline-none"
           />
         </div>
 
-        <div class="flex items-center gap-2">
+        <input
+          #fileUploadInput
+          type="file"
+          multiple
+          [accept]="acceptedFileTypes"
+          class="hidden"
+          (change)="onFileInputSelected($event)"
+        />
+
+        <div class="flex flex-wrap items-center gap-2">
           <button
             type="button"
             (click)="openFolderModal()"
             class="inline-flex items-center gap-1.5 rounded-lg border border-border bg-elevated px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-accent-border hover:text-accent-hover"
           >
-            <lucide-icon [img]="folderPlusIcon" class="h-3.5 w-3.5" />
+            <lucide-icon [img]="folderPlusIcon" [size]="14" />
             <span>New Folder</span>
+          </button>
+
+          <button
+            type="button"
+            [disabled]="uploading()"
+            (click)="triggerFileUpload()"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-border bg-elevated px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-accent-border hover:text-accent-hover disabled:opacity-60"
+          >
+            <lucide-icon [img]="uploadIcon" [size]="14" />
+            <span>{{ uploading() ? 'Uploading...' : 'Upload Files' }}</span>
           </button>
 
           <button
@@ -76,7 +155,7 @@ export const SUPPORTED_LANGUAGES = [
             (click)="openFileModal()"
             class="inline-flex items-center gap-1.5 rounded-lg border border-accent-border bg-accent-soft px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-accent hover:bg-accent/20"
           >
-            <lucide-icon [img]="plusIcon" class="h-3.5 w-3.5" />
+            <lucide-icon [img]="plusIcon" [size]="14" />
             <span>New Code File</span>
           </button>
         </div>
@@ -85,6 +164,19 @@ export const SUPPORTED_LANGUAGES = [
       @if (errorMessage()) {
         <div class="rounded-md border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-400">
           {{ errorMessage() }}
+        </div>
+      }
+
+      @if (uploadNotice()) {
+        <div class="flex items-center justify-between gap-2 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-400">
+          <span>{{ uploadNotice() }}</span>
+          <button
+            type="button"
+            (click)="uploadNotice.set(null)"
+            class="rounded p-0.5 hover:bg-emerald-500/20"
+          >
+            <lucide-icon [img]="closeIcon" [size]="14" />
+          </button>
         </div>
       }
 
@@ -169,11 +261,22 @@ export const SUPPORTED_LANGUAGES = [
             </div>
 
             <div>
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-2">
                 <label class="block text-xs font-medium text-ink-muted">Source Code (max 500 KB)</label>
-                <span class="font-mono text-[11px] text-ink-faint">
-                  {{ contentByteSize() }} / 512000 bytes
-                </span>
+                <div class="flex items-center gap-3">
+                  <label class="cursor-pointer text-[11px] font-medium text-accent hover:underline">
+                    Load from device
+                    <input
+                      type="file"
+                      [accept]="acceptedFileTypes"
+                      class="hidden"
+                      (change)="onFormFileLoad($event)"
+                    />
+                  </label>
+                  <span class="font-mono text-[11px] text-ink-faint">
+                    {{ contentByteSize() }} / 512000 bytes
+                  </span>
+                </div>
               </div>
               <textarea
                 formControlName="content"
@@ -205,7 +308,15 @@ export const SUPPORTED_LANGUAGES = [
 
       <div class="grid gap-8 lg:grid-cols-3">
         <!-- Folder & File Explorer -->
-        <section class="lg:col-span-2 lg:border-r lg:border-border lg:pr-8">
+        <section
+          class="rounded-xl transition-colors lg:col-span-2 lg:border-r lg:border-border lg:pr-8"
+          [class.ring-2]="isDraggingOver()"
+          [class.ring-accent-border]="isDraggingOver()"
+          [class.bg-accent-soft]="isDraggingOver()"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)"
+          (drop)="onFileDrop($event)"
+        >
           <!-- Breadcrumbs -->
           <div class="flex flex-wrap items-center gap-1 border-b border-border pb-3 text-xs">
             <button
@@ -243,7 +354,7 @@ export const SUPPORTED_LANGUAGES = [
                 {{ searchQuery().trim() ? 'No matching files' : 'This folder is empty' }}
               </p>
               <p class="mt-1 text-xs text-ink-muted">
-                Create a folder or save a code file to organize your snippets.
+                Create a folder, upload code files, or drag & drop files here.
               </p>
             </div>
           } @else {
@@ -386,11 +497,14 @@ export const SUPPORTED_LANGUAGES = [
   `
 })
 export class CodeLibraryComponent implements OnInit {
+  @ViewChild('fileUploadInput') private fileUploadInput?: ElementRef<HTMLInputElement>;
+
   private readonly fb = inject(FormBuilder);
   private readonly codeApi = inject(CodeApiService);
 
   readonly searchIcon = Search;
   readonly folderPlusIcon = FolderPlus;
+  readonly uploadIcon = Upload;
   readonly plusIcon = Plus;
   readonly closeIcon = X;
   readonly chevronIcon = ChevronRight;
@@ -402,6 +516,8 @@ export class CodeLibraryComponent implements OnInit {
   readonly clockIcon = Clock;
 
   readonly languages = SUPPORTED_LANGUAGES;
+  readonly acceptedFileTypes =
+    '.java,.ts,.tsx,.mts,.cts,.js,.jsx,.mjs,.cjs,.sql,.py,.html,.htm,.css,.scss,.sass,.less,.json,.yml,.yaml,.md,.markdown,.sh,.bash,.zsh,.ps1,.go,.rs,.cpp,.cc,.cxx,.hpp,.hh,.c,.h,.cs,.xml,.svg,.txt,.properties,.gradle';
 
   readonly currentFolderId = signal<string | null>(null);
   readonly searchQuery = signal<string>('');
@@ -410,11 +526,14 @@ export class CodeLibraryComponent implements OnInit {
   readonly recentFiles = signal<CodeNode[]>([]);
   readonly loading = signal(false);
   readonly saving = signal(false);
+  readonly uploading = signal(false);
+  readonly isDraggingOver = signal(false);
   readonly folderFormOpen = signal(false);
   readonly fileFormOpen = signal(false);
   readonly renamingId = signal<string | null>(null);
   readonly renameValue = signal<string>('');
   readonly errorMessage = signal<string | null>(null);
+  readonly uploadNotice = signal<string | null>(null);
 
   readonly folderForm = this.fb.nonNullable.group({
     name: ['', [Validators.required, Validators.maxLength(255)]]
@@ -443,8 +562,158 @@ export class CodeLibraryComponent implements OnInit {
 
   navigateToFolder(folderId: string | null): void {
     this.searchQuery.set('');
+    this.uploadNotice.set(null);
     this.currentFolderId.set(folderId);
     this.loadVault();
+  }
+
+  triggerFileUpload(): void {
+    this.errorMessage.set(null);
+    this.uploadNotice.set(null);
+    this.fileUploadInput?.nativeElement.click();
+  }
+
+  onFileInputSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const files = input.files ? Array.from(input.files) : [];
+    input.value = '';
+    if (files.length > 0) {
+      void this.uploadSelectedFiles(files);
+    }
+  }
+
+  onDragOver(event: DragEvent): void {
+    if (event.dataTransfer?.types.includes('Files')) {
+      event.preventDefault();
+      this.isDraggingOver.set(true);
+    }
+  }
+
+  onDragLeave(event: DragEvent): void {
+    if (event.currentTarget === event.target || !(event.currentTarget as Node).contains(event.relatedTarget as Node)) {
+      this.isDraggingOver.set(false);
+    }
+  }
+
+  onFileDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.isDraggingOver.set(false);
+    const files = event.dataTransfer?.files ? Array.from(event.dataTransfer.files) : [];
+    if (files.length > 0) {
+      void this.uploadSelectedFiles(files);
+    }
+  }
+
+  async onFormFileLoad(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+
+    const read = await this.readCodeFile(file);
+    if ('error' in read) {
+      this.errorMessage.set(read.error);
+      return;
+    }
+
+    this.errorMessage.set(null);
+    this.fileForm.patchValue({
+      name: read.name,
+      language: read.language,
+      content: read.content
+    });
+  }
+
+  private async uploadSelectedFiles(files: File[]): Promise<void> {
+    if (this.uploading()) return;
+    this.uploading.set(true);
+    this.errorMessage.set(null);
+    this.uploadNotice.set(null);
+
+    const validationErrors: string[] = [];
+    const requests = [];
+
+    for (const file of files) {
+      const parsed = await this.readCodeFile(file);
+      if ('error' in parsed) {
+        validationErrors.push(parsed.error);
+        continue;
+      }
+
+      requests.push(
+        this.codeApi
+          .createFile({
+            name: parsed.name,
+            parentId: this.currentFolderId(),
+            language: parsed.language,
+            content: parsed.content,
+            githubUrl: null
+          })
+          .pipe(
+            map(() => ({ ok: true as const, name: parsed.name })),
+            catchError((err) =>
+              of({
+                ok: false as const,
+                name: parsed.name,
+                error: (err.error?.message as string | undefined) || 'Upload failed'
+              })
+            )
+          )
+      );
+    }
+
+    if (requests.length === 0) {
+      this.uploading.set(false);
+      this.errorMessage.set(validationErrors.join(' · ') || 'No valid code files selected.');
+      return;
+    }
+
+    forkJoin(requests).subscribe({
+      next: (results) => {
+        this.uploading.set(false);
+        const succeeded = results.filter((r) => r.ok);
+        const failed = results.filter((r) => !r.ok);
+
+        if (succeeded.length > 0) {
+          this.uploadNotice.set(
+            succeeded.length === 1
+              ? `Uploaded "${succeeded[0].name}" to current folder.`
+              : `Uploaded ${succeeded.length} code files to current folder.`
+          );
+          this.loadVault();
+        }
+
+        const failureMessages = [
+          ...validationErrors,
+          ...failed.map((f) => `${f.name}: ${'error' in f ? f.error : 'Upload failed'}`)
+        ];
+        if (failureMessages.length > 0) {
+          this.errorMessage.set(failureMessages.join(' · '));
+        }
+      },
+      error: () => {
+        this.uploading.set(false);
+        this.errorMessage.set('Failed to upload selected files.');
+      }
+    });
+  }
+
+  private async readCodeFile(
+    file: File
+  ): Promise<{ name: string; language: SupportedLanguage; content: string } | { error: string }> {
+    const content = await file.text();
+    if (content.includes('\0')) {
+      return { error: `${file.name}: binary files cannot be uploaded as code.` };
+    }
+    const byteSize = new TextEncoder().encode(content).length;
+    if (byteSize > 512000) {
+      return { error: `${file.name}: exceeds the 500 KB limit.` };
+    }
+    return {
+      name: file.name.trim().slice(0, 255),
+      language: inferLanguageFromFilename(file.name),
+      content
+    };
   }
 
   loadVault(): void {
