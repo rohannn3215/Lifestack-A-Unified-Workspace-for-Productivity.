@@ -91,7 +91,7 @@ type DateViewTab = 'previous' | 'today' | 'upcoming' | 'custom';
           >
             <div class="pointer-events-none absolute inset-0 overflow-hidden">
               <div
-                class="ls-badge-shimmer h-full w-full"
+                class="ls-banner-glint h-full w-full"
                 style="background: linear-gradient(105deg, transparent 36%, rgba(252, 211, 77, 0.26) 50%, transparent 64%);"
               ></div>
             </div>

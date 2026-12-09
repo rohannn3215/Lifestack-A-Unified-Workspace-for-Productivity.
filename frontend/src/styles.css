@@ -315,7 +315,15 @@ html.ls-theme-transitioning *::after {
 }
 
 .ls-badge-shimmer {
-  animation: ls-badge-shimmer 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: ls-badge-shimmer 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.ls-banner-glint {
+  transform: translateX(-100%);
+}
+
+.group:hover .ls-banner-glint {
+  animation: ls-badge-shimmer 2.2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
 }
 
 .ls-pop-in {
@@ -434,6 +442,7 @@ html.ls-theme-transitioning *::after {
   .ls-spin-reverse,
   .ls-badge-float,
   .ls-badge-shimmer,
+  .ls-banner-glint,
   .ls-pop-in,
   .ls-streak-bump,
   .ls-badge-hero-enter,

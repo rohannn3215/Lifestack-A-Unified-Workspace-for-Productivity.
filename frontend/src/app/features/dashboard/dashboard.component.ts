@@ -65,13 +65,13 @@ import { StreakCalendarComponent } from '../../shared/components/streak-calendar
           <div class="flex flex-col items-start gap-2.5 lg:items-end">
             <!-- Top-Right Dashboard Streak Highlight -->
             <div
-              class="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-medium text-ink"
+              class="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-500"
               data-testid="dashboard-top-streak"
+              [title]="data.streakSummary.currentStreakDays + ' day streak · Max ' + data.streakSummary.maxStreakDays + 'd'"
+              [attr.aria-label]="data.streakSummary.currentStreakDays + ' day streak'"
             >
               <lucide-icon [img]="flameIcon" class="h-3.5 w-3.5 text-amber-500 ls-streak-bump" />
-              <span class="font-semibold text-amber-500">{{ data.streakSummary.currentStreakDays }} day streak</span>
-              <span class="text-ink-faint">·</span>
-              <span class="font-mono text-[11px] text-ink-muted">Max {{ data.streakSummary.maxStreakDays }}d</span>
+              <span class="font-mono tabular-nums">{{ data.streakSummary.currentStreakDays }}</span>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
