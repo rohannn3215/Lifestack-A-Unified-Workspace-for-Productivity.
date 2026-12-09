@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import { BadgeType } from '../../core/models/lifestack.models';
 
 @Component({
@@ -6,81 +6,55 @@ import { BadgeType } from '../../core/models/lifestack.models';
   standalone: true,
   template: `
     <div
-      class="relative inline-flex items-center justify-center select-none"
+      class="relative inline-flex shrink-0 items-center justify-center select-none"
       [class]="sizeClass()"
-      [class.opacity-45]="!earned()"
+      [class.opacity-40]="!earned()"
       [class.grayscale]="!earned()"
-      [class.ls-badge-float]="animated() && earned()"
     >
       @if (earned() && animated()) {
         <div
-          class="pointer-events-none absolute inset-0 rounded-full blur-md"
+          class="pointer-events-none absolute -inset-2 rounded-full blur-md"
           [style.background]="
-            type() === 'WEEKLY_GOLD'
-              ? 'radial-gradient(circle, rgba(245, 158, 11, 0.36), transparent 72%)'
-              : 'radial-gradient(circle, rgba(186, 230, 253, 0.38), transparent 72%)'
+            isGold()
+              ? 'radial-gradient(circle, rgba(245, 158, 11, 0.34), transparent 70%)'
+              : 'radial-gradient(circle, rgba(148, 163, 184, 0.36), transparent 70%)'
           "
         ></div>
       }
 
-      <svg viewBox="0 0 64 64" fill="none" class="relative h-full w-full drop-shadow-sm" aria-hidden="true">
-        <defs>
-          <linearGradient id="lsGoldRim" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#fde68a" />
-            <stop offset="48%" stop-color="#f59e0b" />
-            <stop offset="100%" stop-color="#b45309" />
-          </linearGradient>
-          <linearGradient id="lsGoldCore" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#fef3c7" />
-            <stop offset="45%" stop-color="#fbbf24" />
-            <stop offset="100%" stop-color="#d97706" />
-          </linearGradient>
-          <linearGradient id="lsPlatRim" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#f8fafc" />
-            <stop offset="50%" stop-color="#94a3b8" />
-            <stop offset="100%" stop-color="#475569" />
-          </linearGradient>
-          <linearGradient id="lsPlatCore" x1="16" y1="14" x2="48" y2="50" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#ffffff" />
-            <stop offset="45%" stop-color="#cbd5e1" />
-            <stop offset="100%" stop-color="#64748b" />
-          </linearGradient>
-        </defs>
+      @if (celebrate() && earned()) {
+        <!-- Rotating Conic Sunburst Rays -->
+        <div
+          class="ls-sunburst-spin pointer-events-none absolute -inset-7 rounded-full opacity-75 blur-[1px]"
+          [style.background]="
+            isGold()
+              ? 'conic-gradient(from 0deg, transparent 0deg 20deg, rgba(251, 191, 36, 0.34) 30deg 40deg, transparent 50deg 80deg, rgba(245, 158, 11, 0.28) 90deg 102deg, transparent 114deg 148deg, rgba(253, 224, 71, 0.34) 158deg 170deg, transparent 182deg 218deg, rgba(245, 158, 11, 0.28) 228deg 240deg, transparent 252deg 288deg, rgba(251, 191, 36, 0.34) 298deg 312deg, transparent 324deg 360deg)'
+              : 'conic-gradient(from 0deg, transparent 0deg 20deg, rgba(226, 232, 240, 0.38) 30deg 40deg, transparent 50deg 80deg, rgba(148, 163, 184, 0.30) 90deg 102deg, transparent 114deg 148deg, rgba(186, 230, 253, 0.36) 158deg 170deg, transparent 182deg 218deg, rgba(148, 163, 184, 0.30) 228deg 240deg, transparent 252deg 288deg, rgba(226, 232, 240, 0.38) 298deg 312deg, transparent 324deg 360deg)'
+          "
+          style="-webkit-mask-image: radial-gradient(circle, black 25%, transparent 72%); mask-image: radial-gradient(circle, black 25%, transparent 72%);"
+        ></div>
 
-        <!-- Bottom Ribbons -->
-        <path
-          d="M22 44L17 59L25.5 54.5L30 59L30 46Z"
-          [attr.fill]="type() === 'WEEKLY_GOLD' ? '#b45309' : '#475569'"
-        />
-        <path
-          d="M42 44L47 59L38.5 54.5L34 59L34 46Z"
-          [attr.fill]="type() === 'WEEKLY_GOLD' ? '#d97706' : '#64748b'"
-        />
+        <!-- Dual Expanding Shockwave Rings -->
+        <div
+          class="ls-shockwave-ring pointer-events-none absolute -inset-3 rounded-full border"
+          [style.border-color]="isGold() ? 'rgba(251, 191, 36, 0.55)' : 'rgba(203, 213, 225, 0.55)'"
+        ></div>
+        <div
+          class="ls-shockwave-ring pointer-events-none absolute -inset-3 rounded-full border"
+          style="animation-delay: 0.72s;"
+          [style.border-color]="isGold() ? 'rgba(245, 158, 11, 0.42)' : 'rgba(148, 163, 184, 0.42)'"
+        ></div>
+      }
 
-        <!-- Outer Medallion Scallop / Ring -->
-        <circle
-          cx="32"
-          cy="28"
-          r="21"
-          [attr.fill]="type() === 'WEEKLY_GOLD' ? 'url(#lsGoldRim)' : 'url(#lsPlatRim)'"
-        />
-        <circle
-          cx="32"
-          cy="28"
-          r="17"
-          [attr.fill]="type() === 'WEEKLY_GOLD' ? 'url(#lsGoldCore)' : 'url(#lsPlatCore)'"
-          stroke="#ffffff"
-          stroke-opacity="0.45"
-          stroke-width="1.2"
-        />
-
-        <!-- Center Star / Crown Emblem -->
-        <path
-          d="M32 16.5L35.3 23.4L42.9 24.4L37.4 29.7L38.7 37.3L32 33.7L25.3 37.3L26.6 29.7L21.1 24.4L28.7 23.4L32 16.5Z"
-          [attr.fill]="type() === 'WEEKLY_GOLD' ? '#78350f' : '#0f172a'"
-          fill-opacity="0.82"
-        />
-      </svg>
+      <img
+        [src]="badgeSrc()"
+        [alt]="badgeAlt()"
+        draggable="false"
+        class="relative h-full w-full object-contain select-none"
+        [class.ls-badge-hero-enter]="celebrate() && earned()"
+        [class.ls-badge-float]="!celebrate() && animated() && earned()"
+        [style.filter]="imgDropShadow()"
+      />
     </div>
   `
 })
@@ -88,20 +62,37 @@ export class BadgeEmblemComponent {
   readonly type = input<BadgeType>('WEEKLY_GOLD');
   readonly earned = input<boolean>(true);
   readonly animated = input<boolean>(false);
-  readonly size = input<'xs' | 'sm' | 'md' | 'lg' | 'xl'>('md');
+  readonly celebrate = input<boolean>(false);
+  readonly size = input<'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'hero'>('md');
+
+  readonly isGold = computed(() => this.type() === 'WEEKLY_GOLD');
+  readonly badgeSrc = computed(() =>
+    this.isGold() ? '/images/Golden%20Badge.png' : '/images/Platinum%20Badge.png'
+  );
+  readonly badgeAlt = computed(() =>
+    this.isGold() ? 'LifeStack Weekly Golden Badge' : 'LifeStack Monthly Platinum Badge'
+  );
+  readonly imgDropShadow = computed(() => {
+    if (!this.earned()) return 'none';
+    return this.isGold()
+      ? 'drop-shadow(0 8px 18px rgba(245, 158, 11, 0.34))'
+      : 'drop-shadow(0 8px 18px rgba(148, 163, 184, 0.34))';
+  });
 
   sizeClass(): string {
     switch (this.size()) {
       case 'xs':
-        return 'h-4 w-4';
+        return 'h-5 w-5';
       case 'sm':
-        return 'h-7 w-7';
+        return 'h-8 w-8';
       case 'lg':
-        return 'h-16 w-16';
+        return 'h-20 w-20';
       case 'xl':
         return 'h-24 w-24';
+      case 'hero':
+        return 'h-32 w-32 sm:h-36 sm:w-36';
       default:
-        return 'h-11 w-11';
+        return 'h-14 w-14';
     }
   }
 }

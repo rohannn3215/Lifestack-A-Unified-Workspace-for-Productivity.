@@ -326,6 +326,103 @@ html.ls-theme-transitioning *::after {
   animation: ls-streak-bump 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes ls-badge-hero-enter {
+  0% {
+    opacity: 0;
+    transform: perspective(900px) rotateY(-540deg) scale(0.28) translateY(22px);
+  }
+  58% {
+    opacity: 1;
+    transform: perspective(900px) rotateY(18deg) scale(1.14) translateY(-6px);
+  }
+  80% {
+    transform: perspective(900px) rotateY(-6deg) scale(0.97) translateY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(900px) rotateY(0deg) scale(1) translateY(0);
+  }
+}
+
+@keyframes ls-sunburst-spin {
+  from {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.06);
+  }
+  to {
+    transform: rotate(360deg) scale(1);
+  }
+}
+
+@keyframes ls-shockwave-ring {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.85);
+  }
+}
+
+@keyframes ls-confetti-burst {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(calc(var(--tx, 0px) * 0.45), calc(var(--ty, 0px) * 0.45)) scale(1.15) rotate(calc(var(--rot, 90deg) * 0.4));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx, 0px), var(--ty, 0px)) scale(0.55) rotate(var(--rot, 180deg));
+  }
+}
+
+@keyframes ls-stagger-up {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.ls-badge-hero-enter {
+  animation:
+    ls-badge-hero-enter 880ms cubic-bezier(0.22, 1, 0.36, 1) both,
+    ls-badge-float 3.1s ease-in-out 900ms infinite;
+}
+
+.ls-sunburst-spin {
+  animation: ls-sunburst-spin 16s linear infinite;
+}
+
+.ls-shockwave-ring {
+  animation: ls-shockwave-ring 1.5s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.ls-confetti-burst {
+  animation: ls-confetti-burst 1.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ls-stagger-1 {
+  animation: ls-stagger-up 420ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+.ls-stagger-2 {
+  animation: ls-stagger-up 420ms cubic-bezier(0.22, 1, 0.36, 1) 240ms both;
+}
+
+.ls-stagger-3 {
+  animation: ls-stagger-up 420ms cubic-bezier(0.22, 1, 0.36, 1) 340ms both;
+}
+
 @media (prefers-reduced-motion: reduce) {
 
   .ls-route-fade,
@@ -339,6 +436,13 @@ html.ls-theme-transitioning *::after {
   .ls-badge-shimmer,
   .ls-pop-in,
   .ls-streak-bump,
+  .ls-badge-hero-enter,
+  .ls-sunburst-spin,
+  .ls-shockwave-ring,
+  .ls-confetti-burst,
+  .ls-stagger-1,
+  .ls-stagger-2,
+  .ls-stagger-3,
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation: none !important;
