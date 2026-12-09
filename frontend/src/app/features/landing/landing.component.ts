@@ -48,7 +48,7 @@ type IntroStage = 'mark' | 'brand' | 'closing' | 'done';
     }
 
     <div
-      class="relative overflow-x-hidden bg-canvas text-ink selection:bg-accent/25 selection:text-ink"
+      class="relative overflow-x-hidden bg-canvas text-ink"
       [class]="
         introStage() === 'mark' || introStage() === 'brand'
           ? 'h-screen overflow-hidden'

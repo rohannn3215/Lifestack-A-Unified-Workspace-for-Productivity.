@@ -1,5 +1,4 @@
 @tailwind base;
-@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -46,6 +45,30 @@ html.dark {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     background-color: var(--bg-canvas);
     color: var(--text-primary);
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  input,
+  textarea {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  a {
+    -webkit-user-drag: none;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+
+  ::selection {
+    background-color: rgba(44, 110, 128, 0.25);
+    color: var(--text-primary);
+  }
+
+  html.dark ::selection {
+    background-color: rgba(83, 149, 168, 0.36);
+    color: #f8fafc;
   }
 
   button,

@@ -11,7 +11,7 @@ import { AuthService } from '../../core/auth/auth.service';
   imports: [ReactiveFormsModule, RouterLink, LucideAngularModule],
   template: `
     <div
-      class="relative flex min-h-screen flex-col justify-between overflow-hidden bg-canvas px-4 py-8 text-ink selection:bg-accent/25 selection:text-ink"
+      class="relative flex min-h-screen flex-col justify-between overflow-hidden bg-canvas px-4 py-8 text-ink"
     >
       <!-- Subtle Matte Depth (Dark Mode Only) -->
       <div class="pointer-events-none fixed inset-0 hidden overflow-hidden dark:block">

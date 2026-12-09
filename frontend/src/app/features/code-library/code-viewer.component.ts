@@ -158,11 +158,21 @@ export class CodeViewerComponent implements OnInit {
     }
   }
 
-  copyToClipboard(content: string): void {
-    navigator.clipboard.writeText(content).then(() => {
-      this.copied.set(true);
-      setTimeout(() => this.copied.set(false), 1800);
-    });
+  async copyToClipboard(content: string): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(content);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = content;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+    this.copied.set(true);
+    setTimeout(() => this.copied.set(false), 1800);
   }
 
   downloadFile(file: CodeFileDetail): void {

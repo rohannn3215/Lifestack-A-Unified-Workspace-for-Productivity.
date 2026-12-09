@@ -27,7 +27,7 @@ import { CodeToken, TokenType, highlightCodeLines } from '../utils/code-highligh
 
       <!-- Read-Only Formatted Code Body -->
       <div class="overflow-x-auto px-4 py-5 sm:px-6 sm:py-6">
-        <pre class="m-0 font-mono text-[13px] leading-6 text-ink"><code>@for (line of lines(); track $index; let rowIdx = $index) {<div class="flex min-w-max"><span class="w-9 shrink-0 select-none pr-4 text-right text-[11px] text-ink-faint opacity-60">{{ rowIdx + 1 }}</span><span class="flex-1 whitespace-pre">@if (line.length === 0) { } @else {@for (tok of line; track $index) {<span [class]="tokenClass(tok.type)">{{ tok.text }}</span>}}</span></div>}</code></pre>
+        <pre class="m-0 select-text cursor-text font-mono text-[13px] leading-6 text-ink"><code>@for (line of lines(); track $index; let rowIdx = $index) {<div class="flex min-w-max"><span class="w-9 shrink-0 select-none pr-4 text-right text-[11px] text-ink-faint opacity-60">{{ rowIdx + 1 }}</span><span class="flex-1 select-text whitespace-pre">@if (line.length === 0) { } @else {@for (tok of line; track $index) {<span [class]="tokenClass(tok.type)">{{ tok.text }}</span>}}</span></div>}</code></pre>
       </div>
     </div>
   `
