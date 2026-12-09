@@ -23,7 +23,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
             <h2 class="text-base font-semibold tracking-tight text-ink">Learning Overview</h2>
             <p class="mt-0.5 text-xs text-ink-muted">
               {{ overview().totalTechnologies }} technologies ·
-              {{ overview().completedTopics }} of {{ overview().totalTopics }} topics completed
+              Overall Progress {{ overview().overallProgressPercentage }}%
             </p>
           </div>
 

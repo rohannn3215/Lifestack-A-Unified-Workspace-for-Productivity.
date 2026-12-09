@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ArrowLeft, Check, LucideAngularModule, Plus, Trash2 } from 'lucide-angular';
+import { ArrowLeft, Check, Edit3, LucideAngularModule, Plus, Trash2, X } from 'lucide-angular';
 import { TechnologyItem, TopicItem, TopicStatus } from '../../core/models/lifestack.models';
 import { LearningApiService } from '../../core/services/learning-api.service';
 import { ProgressBarComponent } from '../../shared/components/progress-bar.component';
@@ -9,7 +9,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
 @Component({
   selector: 'app-technology-details',
   standalone: true,
-  imports: [RouterLink, ReactiveFormsModule, LucideAngularModule, ProgressBarComponent],
+  imports: [RouterLink, FormsModule, ReactiveFormsModule, LucideAngularModule, ProgressBarComponent],
   template: `
     <div class="space-y-6">
       <a
@@ -100,7 +100,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
             <div class="divide-y divide-border">
               @for (topic of filteredTopics(); track topic.id) {
                 <div class="flex items-center justify-between gap-3 py-3.5">
-                  <div class="flex items-center gap-3">
+                  <div class="flex min-w-0 flex-1 items-center gap-3">
                     <button
                       type="button"
                       (click)="toggleTopic(tech.id, topic)"
@@ -113,22 +113,64 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                     >
                       <lucide-icon [img]="checkIcon" class="h-3 w-3" />
                     </button>
-                    <span
-                      class="text-sm"
-                      [class]="topic.status === 'COMPLETED' ? 'text-ink-faint line-through' : 'text-ink'"
-                    >
-                      {{ topic.title }}
-                    </span>
+
+                    @if (editingTopicId() === topic.id) {
+                      <div class="flex flex-1 items-center gap-2">
+                        <input
+                          type="text"
+                          [ngModel]="editingTopicTitle()"
+                          (ngModelChange)="editingTopicTitle.set($event)"
+                          (keyup.enter)="saveTopicTitle(tech.id, topic)"
+                          (keyup.escape)="cancelEditTopic()"
+                          maxlength="200"
+                          class="w-full max-w-md rounded border border-accent-border bg-elevated px-2.5 py-1 text-sm text-ink focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          (click)="saveTopicTitle(tech.id, topic)"
+                          class="rounded border border-accent-border bg-accent-soft px-2.5 py-1 text-xs font-medium text-ink hover:bg-accent/25"
+                        >
+                          Save
+                        </button>
+                        <button
+                          type="button"
+                          (click)="cancelEditTopic()"
+                          class="rounded px-2 py-1 text-xs text-ink-muted hover:text-ink"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    } @else {
+                      <span
+                        class="truncate text-sm"
+                        [class]="topic.status === 'COMPLETED' ? 'text-ink-faint line-through' : 'text-ink'"
+                      >
+                        {{ topic.title }}
+                      </span>
+                    }
                   </div>
 
-                  <button
-                    type="button"
-                    (click)="deleteTopic(tech.id, topic.id)"
-                    title="Delete topic"
-                    class="rounded p-1.5 text-ink-muted hover:bg-rose-500/10 hover:text-rose-400"
-                  >
-                    <lucide-icon [img]="trashIcon" class="h-3.5 w-3.5" />
-                  </button>
+                  <div class="flex items-center gap-1">
+                    @if (editingTopicId() !== topic.id) {
+                      <button
+                        type="button"
+                        (click)="startEditTopic(topic)"
+                        title="Edit topic"
+                        class="rounded p-1.5 text-ink-muted hover:bg-elevated hover:text-ink"
+                      >
+                        <lucide-icon [img]="editIcon" class="h-3.5 w-3.5" />
+                      </button>
+                    }
+
+                    <button
+                      type="button"
+                      (click)="deleteTopic(tech.id, topic.id)"
+                      title="Delete topic"
+                      class="rounded p-1.5 text-ink-muted hover:bg-rose-500/10 hover:text-rose-400"
+                    >
+                      <lucide-icon [img]="trashIcon" class="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
               }
             </div>
@@ -147,10 +189,14 @@ export class TechnologyDetailsComponent implements OnInit {
   readonly backIcon = ArrowLeft;
   readonly plusIcon = Plus;
   readonly checkIcon = Check;
+  readonly editIcon = Edit3;
+  readonly closeIcon = X;
   readonly trashIcon = Trash2;
 
   readonly technology = signal<TechnologyItem | null>(null);
   readonly statusFilter = signal<TopicStatus | null>(null);
+  readonly editingTopicId = signal<string | null>(null);
+  readonly editingTopicTitle = signal<string>('');
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly errorMessage = signal<string | null>(null);
@@ -214,6 +260,33 @@ export class TechnologyDetailsComponent implements OnInit {
     this.learningApi.updateTopic(topic.id, { status: nextStatus }).subscribe({
       next: () => this.loadTechnology(techId),
       error: () => this.errorMessage.set('Could not update topic.')
+    });
+  }
+
+  startEditTopic(topic: TopicItem): void {
+    this.editingTopicId.set(topic.id);
+    this.editingTopicTitle.set(topic.title);
+    this.errorMessage.set(null);
+  }
+
+  cancelEditTopic(): void {
+    this.editingTopicId.set(null);
+    this.editingTopicTitle.set('');
+  }
+
+  saveTopicTitle(techId: string, topic: TopicItem): void {
+    const nextTitle = this.editingTopicTitle().trim();
+    if (!nextTitle) {
+      this.errorMessage.set('Topic title cannot be blank.');
+      return;
+    }
+    this.learningApi.updateTopic(topic.id, { title: nextTitle }).subscribe({
+      next: () => {
+        this.editingTopicId.set(null);
+        this.editingTopicTitle.set('');
+        this.loadTechnology(techId);
+      },
+      error: () => this.errorMessage.set('Could not rename topic.')
     });
   }
 
