@@ -48,7 +48,7 @@ import { StreakCalendarComponent } from '../../shared/components/streak-calendar
         @if (overview(); as data) {
         <!-- Minimal Editorial Welcome Header & Actions (No Enclosing Box) -->
         <section
-          class="flex flex-col justify-between gap-4 border-b border-white/[0.07] pb-6 lg:flex-row lg:items-center"
+          class="flex flex-col justify-between gap-4 border-b border-white/[0.11] pb-6 lg:flex-row lg:items-center"
         >
           <div>
             <div class="flex flex-wrap items-center gap-3">
@@ -89,7 +89,7 @@ import { StreakCalendarComponent } from '../../shared/components/streak-calendar
         </section>
 
         <!-- Clean Hairline-Divided KPI Strip (No Colored Boxes) -->
-        <section class="grid grid-cols-2 divide-y divide-white/[0.07] border-b border-white/[0.07] pb-6 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+        <section class="grid grid-cols-2 divide-y divide-white/[0.11] border-b border-white/[0.11] pb-6 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
           <div class="pb-4 lg:pb-0 lg:pr-6">
             <span class="text-xs text-ink-faint">Today's Total Tasks</span>
             <p class="mt-1.5 font-mono text-2xl font-semibold text-white">
@@ -123,10 +123,10 @@ import { StreakCalendarComponent } from '../../shared/components/streak-calendar
         </section>
 
         <!-- Main Grid: Weekly Chart (Left) & Monthly Dot Calendar (Right) -->
-        <div class="grid gap-8 border-b border-white/[0.07] pb-7 lg:grid-cols-12">
+        <div class="grid gap-8 border-b border-white/[0.11] pb-7 lg:grid-cols-12">
           <!-- Weekly Productivity Summary -->
-          <section class="flex flex-col justify-between lg:col-span-8 lg:border-r lg:border-white/[0.07] lg:pr-8">
-            <div class="flex items-center justify-between border-b border-white/[0.07] pb-3">
+          <section class="flex flex-col justify-between lg:col-span-8 lg:border-r lg:border-white/[0.11] lg:pr-8">
+            <div class="flex items-center justify-between border-b border-white/[0.11] pb-3">
               <div>
                 <h3 class="text-sm font-semibold text-ink">Weekly Productivity Summary</h3>
                 <p class="text-xs text-ink-faint">
@@ -162,10 +162,10 @@ import { StreakCalendarComponent } from '../../shared/components/streak-calendar
         </div>
 
         <!-- Bottom Grid: Active Goals, Learning Progress & Recently Saved Code (Hairline Divided) -->
-        <div class="grid gap-8 lg:grid-cols-3 lg:gap-0 lg:divide-x lg:divide-white/[0.07]">
+        <div class="grid gap-8 lg:grid-cols-3 lg:gap-0 lg:divide-x lg:divide-white/[0.11]">
           <!-- Active Goals -->
           <section class="lg:pr-6">
-            <div class="flex items-center justify-between border-b border-white/[0.07] pb-3">
+            <div class="flex items-center justify-between border-b border-white/[0.11] pb-3">
               <div class="flex items-center gap-2">
                 <lucide-icon [img]="targetIcon" class="h-4 w-4 text-accent" />
                 <h3 class="text-sm font-semibold text-ink">Active Goals</h3>
@@ -195,7 +195,7 @@ import { StreakCalendarComponent } from '../../shared/components/streak-calendar
 
           <!-- Learning Progress -->
           <section class="lg:px-6">
-            <div class="flex items-center justify-between border-b border-white/[0.07] pb-3">
+            <div class="flex items-center justify-between border-b border-white/[0.11] pb-3">
               <div class="flex items-center gap-2">
                 <lucide-icon [img]="bookIcon" class="h-4 w-4 text-accent" />
                 <h3 class="text-sm font-semibold text-ink">
@@ -229,7 +229,7 @@ import { StreakCalendarComponent } from '../../shared/components/streak-calendar
 
           <!-- Recently Saved Code Files -->
           <section class="lg:pl-6">
-            <div class="flex items-center justify-between border-b border-white/[0.07] pb-3">
+            <div class="flex items-center justify-between border-b border-white/[0.11] pb-3">
               <div class="flex items-center gap-2">
                 <lucide-icon [img]="codeIcon" class="h-4 w-4 text-accent" />
                 <h3 class="text-sm font-semibold text-ink">Recent Code Files</h3>
@@ -294,9 +294,9 @@ export class DashboardComponent implements OnInit {
   readonly weeklyChartOption = computed<echarts.EChartsOption>(() => {
     const data = this.overview()?.weeklySummary.dailyBreakdown ?? [];
     const dark = this.themeService.isDark();
-    const textColor = dark ? '#94a3b8' : '#475569';
-    const gridColor = dark ? 'rgba(255,255,255,0.08)' : '#e2ecf2';
-    const accent = dark ? '#22d3ee' : '#0891b2';
+    const textColor = dark ? '#cbd5e1' : '#475569';
+    const gridColor = dark ? 'rgba(255,255,255,0.1)' : '#e2ecf2';
+    const accent = dark ? '#0ea5c6' : '#0891b2';
 
     return {
       tooltip: { trigger: 'axis' },
@@ -305,13 +305,13 @@ export class DashboardComponent implements OnInit {
         type: 'category',
         data: data.map((d) => d.dayLabel),
         axisLine: { lineStyle: { color: gridColor } },
-        axisLabel: { color: textColor, fontSize: 11 }
+        axisLabel: { color: textColor, fontSize: 12 }
       },
       yAxis: {
         type: 'value',
         minInterval: 1,
         splitLine: { lineStyle: { color: gridColor } },
-        axisLabel: { color: textColor, fontSize: 11 }
+        axisLabel: { color: textColor, fontSize: 12 }
       },
       series: [
         {

@@ -34,7 +34,7 @@ interface NavItem {
     }
 
     <aside
-      class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border bg-surface transition-transform duration-300 ease-out lg:static lg:h-full lg:translate-x-0"
+      class="fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-border bg-canvas transition-transform duration-300 ease-out lg:static lg:h-full lg:translate-x-0"
       [class]="mobileOpen() ? 'translate-x-0' : '-translate-x-full'"
     >
       <!-- Original LifeStack Logo Header -->
@@ -63,20 +63,20 @@ interface NavItem {
 
       <!-- Animated Navigation Rail -->
       <nav class="flex-1 space-y-1 overflow-y-auto px-3 py-5" aria-label="Workspace navigation">
-        <p class="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-faint">
+        <p class="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-faint">
           Workspace
         </p>
 
         @for (item of primaryNav; track item.route) {
           <a
             [routerLink]="item.route"
-            routerLinkActive="ls-nav-active bg-gradient-to-r from-accent/15 via-accent/5 to-transparent border-accent-border text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+            routerLinkActive="ls-nav-active bg-gradient-to-r from-accent/15 via-accent/5 to-transparent border-accent-border text-ink"
             [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
             (click)="closeMobile.emit()"
             class="group relative flex items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-sm font-medium text-ink-muted transition-all duration-200 hover:translate-x-1 hover:bg-elevated/80 hover:text-ink"
           >
             <span
-              class="ls-nav-indicator absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 scale-y-0 rounded-r-full bg-accent opacity-0 shadow-[0_0_12px_rgba(34,211,238,0.85)] transition-all duration-200"
+              class="ls-nav-indicator absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 scale-y-0 rounded-r-full bg-accent opacity-0 transition-all duration-200"
             ></span>
             <lucide-icon
               [img]="item.icon"

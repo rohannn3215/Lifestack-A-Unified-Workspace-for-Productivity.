@@ -28,7 +28,7 @@ interface CalendarCell {
     <section class="flex h-full flex-col justify-between">
       <div>
         <!-- Clean Header & Month Switcher (No Box Container) -->
-        <div class="flex items-center justify-between gap-2 border-b border-white/[0.07] pb-3">
+        <div class="flex items-center justify-between gap-2 border-b border-white/[0.11] pb-3">
           <div class="flex items-center gap-2">
             <lucide-icon [img]="calendarIcon" class="h-4 w-4 text-accent" />
             <h3 class="text-sm font-semibold text-ink">Streak</h3>
@@ -74,7 +74,7 @@ interface CalendarCell {
 
         <!-- Boxless Monthly Date Grid with Coloured Dot Under Every Date -->
         <div class="mt-4">
-          <div class="mb-2 grid grid-cols-7 gap-1 text-center text-[10px] font-medium uppercase tracking-wider text-ink-faint">
+          <div class="mb-2 grid grid-cols-7 gap-1 text-center text-[11px] font-medium uppercase tracking-wider text-ink-faint">
             @for (w of weekdays; track w) {
               <span>{{ w }}</span>
             }
@@ -91,19 +91,19 @@ interface CalendarCell {
                   (mouseleave)="selectedCell.set(null)"
                   (click)="selectedCell.set(cell)"
                   [title]="cellTooltip(cell)"
-                  class="group flex h-11 flex-col items-center justify-center gap-1.5 rounded-md transition-colors hover:bg-white/[0.04] focus:outline-none"
+                  class="group flex h-11 flex-col items-center justify-center gap-1.5 rounded-md transition-colors hover:bg-white/[0.05] focus:outline-none"
                 >
                   <span
                     class="text-sm leading-none transition-colors"
                     [class]="
                       cell.isToday
-                        ? 'font-semibold text-cyan-300 underline decoration-cyan-400/70 underline-offset-4'
-                        : 'font-medium text-slate-200 group-hover:text-white'
+                        ? 'font-semibold text-cyan-300 underline decoration-cyan-400/80 underline-offset-4'
+                        : 'font-medium text-ink group-hover:text-white'
                     "
                   >
                     {{ cell.dayNumber }}
                   </span>
-                  <span class="h-1.5 w-1.5 rounded-full" [class]="dotClass(cell.level)"></span>
+                  <span class="h-2 w-2 rounded-full" [class]="dotClass(cell.level)"></span>
                 </button>
               }
             }
@@ -112,8 +112,8 @@ interface CalendarCell {
       </div>
 
       <!-- Status / Dot Legend & Compact Streak History -->
-      <div class="mt-4 space-y-2 border-t border-white/[0.07] pt-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+      <div class="mt-4 space-y-2 border-t border-white/[0.11] pt-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
           <span class="truncate text-ink-faint">
             @if (selectedCell(); as cell) {
               {{ cellTooltip(cell) }}
@@ -122,25 +122,25 @@ interface CalendarCell {
             }
           </span>
 
-          <div class="flex items-center gap-3 text-ink-faint">
-            <span class="inline-flex items-center gap-1">
-              <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
+          <div class="flex items-center gap-3 text-ink-muted">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-2 w-2 rounded-full bg-rose-400"></span>
               <span>None</span>
             </span>
-            <span class="inline-flex items-center gap-1">
-              <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-2 w-2 rounded-full bg-amber-400"></span>
               <span>Partial</span>
             </span>
-            <span class="inline-flex items-center gap-1">
-              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
               <span>Done</span>
             </span>
           </div>
         </div>
 
         @if (streak().streakHistory.length > 0) {
-          <div class="flex flex-wrap items-center gap-2 text-[11px] text-ink-faint">
-            <span class="text-[10px] font-semibold uppercase tracking-wider">History:</span>
+          <div class="flex flex-wrap items-center gap-2 text-xs text-ink-faint">
+            <span class="text-[11px] font-semibold uppercase tracking-wider">History:</span>
             @for (period of streak().streakHistory.slice(0, 3); track period.startDate) {
               <span>
                 <span class="font-mono font-medium text-cyan-300">{{ period.days }}d</span>
@@ -240,12 +240,12 @@ export class StreakCalendarComponent {
 
   dotClass(level: number): string {
     if (level === 2) {
-      return 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.65)]';
+      return 'bg-emerald-400';
     }
     if (level === 1) {
-      return 'bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.65)]';
+      return 'bg-amber-400';
     }
-    return 'bg-rose-500/85';
+    return 'bg-rose-400';
   }
 
   cellTooltip(cell: CalendarCell): string {
