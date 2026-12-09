@@ -13,13 +13,13 @@ import {
 } from 'lucide-angular';
 import { CodeFileDetail } from '../../core/models/lifestack.models';
 import { CodeApiService } from '../../core/services/code-api.service';
-import { MonacoViewerComponent } from '../../shared/components/monaco-viewer.component';
+import { CodeWindowComponent } from '../../shared/components/code-window.component';
 import { SUPPORTED_LANGUAGES } from './code-library.component';
 
 @Component({
   selector: 'app-code-viewer',
   standalone: true,
-  imports: [DatePipe, RouterLink, FormsModule, LucideAngularModule, MonacoViewerComponent],
+  imports: [DatePipe, RouterLink, FormsModule, LucideAngularModule, CodeWindowComponent],
   template: `
     <div class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -56,7 +56,7 @@ import { SUPPORTED_LANGUAGES } from './code-library.component';
             <button
               type="button"
               (click)="downloadFile(currentFile)"
-              class="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-accent-hover"
+              class="inline-flex items-center gap-1.5 rounded-md border border-accent-border bg-accent-soft px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-accent hover:bg-accent/20"
             >
               <lucide-icon [img]="downloadIcon" class="h-3.5 w-3.5" />
               <span>Download</span>
@@ -110,8 +110,9 @@ import { SUPPORTED_LANGUAGES } from './code-library.component';
           }
         </section>
 
-        <!-- Monaco Read-Only Viewer -->
-        <app-monaco-viewer
+        <!-- iOS / macOS Style Read-Only Code Window -->
+        <app-code-window
+          [fileName]="currentFile.name"
           [code]="currentFile.content ?? ''"
           [language]="selectedLanguage()"
         />
