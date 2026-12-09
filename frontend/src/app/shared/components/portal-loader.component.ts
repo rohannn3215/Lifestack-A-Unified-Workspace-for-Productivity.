@@ -12,9 +12,9 @@ import { PortalLoaderService } from '../../core/services/portal-loader.service';
         role="status"
         aria-live="polite"
       >
-        <!-- Subtle Cyan Neon Lens Flare -->
+        <!-- Soft Ambient Cyan Lens Flare -->
         <div
-          class="pointer-events-none absolute h-96 w-96 rounded-full bg-cyan-500/18 blur-[120px] ls-aurora-1"
+          class="pointer-events-none absolute h-96 w-96 rounded-full bg-cyan-500/8 blur-[130px] ls-aurora-1"
         ></div>
 
         <div class="relative flex flex-col items-center">
@@ -28,7 +28,7 @@ import { PortalLoaderService } from '../../core/services/portal-loader.service';
           <!-- Modern Single-Ring Circular Loader -->
           <div class="relative mt-9 flex h-14 w-14 items-center justify-center">
             <svg
-              class="h-14 w-14 ls-spin-slow drop-shadow-[0_0_12px_rgba(34,211,238,0.45)]"
+              class="h-14 w-14 ls-spin-slow"
               viewBox="0 0 64 64"
               fill="none"
               aria-hidden="true"

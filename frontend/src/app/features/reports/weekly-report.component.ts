@@ -228,30 +228,30 @@ export class WeeklyReportComponent implements OnInit {
   readonly chartOption = computed<echarts.EChartsOption>(() => {
     const days = this.report()?.dailyBreakdown ?? [];
     const dark = this.themeService.isDark();
-    const textColor = dark ? '#cbd5e1' : '#475569';
-    const gridColor = dark ? 'rgba(255,255,255,0.1)' : '#e2ecf2';
-    const accent = dark ? '#0ea5c6' : '#0891b2';
+    const textColor = dark ? '#94a3b8' : '#475569';
+    const gridColor = dark ? 'rgba(255,255,255,0.08)' : '#e2ecf2';
+    const accent = dark ? '#22d3ee' : '#0891b2';
 
     return {
       tooltip: { trigger: 'axis' },
       legend: {
         top: 0,
         right: 0,
-        textStyle: { color: textColor, fontSize: 12 }
+        textStyle: { color: textColor, fontSize: 11 }
       },
       grid: { left: 32, right: 16, top: 32, bottom: 28 },
       xAxis: {
         type: 'category',
         data: days.map((d) => d.dayLabel),
         axisLine: { lineStyle: { color: gridColor } },
-        axisLabel: { color: textColor, fontSize: 12 }
+        axisLabel: { color: textColor, fontSize: 11 }
       },
       yAxis: [
         {
           type: 'value',
           minInterval: 1,
           splitLine: { lineStyle: { color: gridColor } },
-          axisLabel: { color: textColor, fontSize: 12 }
+          axisLabel: { color: textColor, fontSize: 11 }
         }
       ],
       series: [

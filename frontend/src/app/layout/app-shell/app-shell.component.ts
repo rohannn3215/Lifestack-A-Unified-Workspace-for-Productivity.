@@ -13,25 +13,25 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
     <div class="min-h-screen bg-canvas p-2 text-ink sm:p-3">
       <!-- Framed Portal Canvas (Minimal Border Margins, Matching Landing Aesthetic) -->
       <div
-        class="relative flex min-h-[calc(100vh-16px)] w-full overflow-hidden rounded-2xl border border-border bg-surface shadow-[0_0_70px_rgba(8,145,178,0.1)] sm:min-h-[calc(100vh-24px)] sm:rounded-[28px]"
+        class="relative flex min-h-[calc(100vh-16px)] w-full overflow-hidden rounded-2xl border border-border bg-surface sm:min-h-[calc(100vh-24px)] sm:rounded-[28px]"
       >
-        <!-- Animated Left & Right Edge Beams (Dark Mode) -->
+        <!-- Subtle Left & Right Edge Beams -->
         <div
-          class="pointer-events-none absolute left-0 top-1/2 z-20 hidden h-56 w-[1.5px] bg-gradient-to-b from-transparent via-cyan-300/70 to-transparent ls-edge-beam dark:block"
+          class="pointer-events-none absolute left-0 top-1/2 z-20 hidden h-48 w-px bg-gradient-to-b from-transparent via-cyan-400/25 to-transparent ls-edge-beam dark:block"
         ></div>
         <div
-          class="pointer-events-none absolute right-0 top-1/2 z-20 hidden h-56 w-[1.5px] bg-gradient-to-b from-transparent via-cyan-300/70 to-transparent ls-edge-beam dark:block"
+          class="pointer-events-none absolute right-0 top-1/2 z-20 hidden h-48 w-px bg-gradient-to-b from-transparent via-cyan-400/25 to-transparent ls-edge-beam dark:block"
         ></div>
 
-        <!-- Subtle Ambient Glow Inside Obsidian Portal Canvas -->
+        <!-- Soft Ambient Cyan Background Depth (Reduced Glow for Eye Comfort) -->
         <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden">
           <div
             class="absolute right-[-140px] top-[-160px] h-[540px] w-[760px] rounded-full ls-aurora-1 blur-[140px]"
-            style="background: radial-gradient(circle, rgba(8, 145, 178, 0.16), rgba(6, 78, 107, 0.05) 55%, transparent 80%);"
+            style="background: radial-gradient(circle, rgba(14, 116, 144, 0.09), rgba(6, 78, 107, 0.03) 55%, transparent 80%);"
           ></div>
           <div
-            class="absolute bottom-[-180px] left-[20%] h-[440px] w-[700px] rounded-full ls-aurora-2 blur-[130px]"
-            style="background: radial-gradient(circle, rgba(14, 116, 144, 0.1), rgba(8, 145, 178, 0.04) 55%, transparent 80%);"
+            class="absolute bottom-[-180px] left-[20%] h-[440px] w-[700px] rounded-full ls-aurora-2 blur-[140px]"
+            style="background: radial-gradient(circle, rgba(8, 145, 178, 0.06), rgba(14, 116, 144, 0.02) 55%, transparent 80%);"
           ></div>
         </div>
 

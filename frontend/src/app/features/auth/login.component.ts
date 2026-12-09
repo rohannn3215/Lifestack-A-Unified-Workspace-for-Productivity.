@@ -13,11 +13,11 @@ import { AuthService } from '../../core/auth/auth.service';
     <div
       class="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#03080d] px-4 py-8 text-slate-100 selection:bg-cyan-400/25 selection:text-white"
     >
-      <!-- Matching Animated Cyan/Teal Lens Flare Glows (Plain Obsidian Background) -->
+      <!-- Soft Cyan Ambient Depth (Plain Obsidian Background) -->
       <div class="pointer-events-none fixed inset-0 overflow-hidden">
         <div
-          class="absolute left-1/2 top-1/2 h-[480px] w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full ls-aurora-1 blur-[120px]"
-          style="background: radial-gradient(circle, rgba(14, 116, 144, 0.36), rgba(6, 78, 107, 0.14) 55%, transparent 80%);"
+          class="absolute left-1/2 top-1/2 h-[480px] w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full ls-aurora-1 blur-[140px]"
+          style="background: radial-gradient(circle, rgba(14, 116, 144, 0.12), rgba(6, 78, 107, 0.04) 55%, transparent 80%);"
         ></div>
       </div>
 
@@ -42,13 +42,13 @@ import { AuthService } from '../../core/auth/auth.service';
 
       <!-- Login Card -->
       <main
-        class="relative z-10 mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-[#050e16]/85 p-6 shadow-[0_0_60px_rgba(8,145,178,0.16)] backdrop-blur-md sm:p-8"
+        class="relative z-10 mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-[#050e16]/90 p-6 backdrop-blur-md sm:p-8"
       >
         <div
-          class="pointer-events-none absolute left-0 top-1/2 h-28 w-[1.5px] bg-gradient-to-b from-transparent via-cyan-300/80 to-transparent ls-edge-beam"
+          class="pointer-events-none absolute left-0 top-1/2 h-24 w-px bg-gradient-to-b from-transparent via-cyan-400/30 to-transparent ls-edge-beam"
         ></div>
         <div
-          class="pointer-events-none absolute right-0 top-1/2 h-28 w-[1.5px] bg-gradient-to-b from-transparent via-cyan-300/80 to-transparent ls-edge-beam"
+          class="pointer-events-none absolute right-0 top-1/2 h-24 w-px bg-gradient-to-b from-transparent via-cyan-400/30 to-transparent ls-edge-beam"
         ></div>
 
         <div class="flex items-center gap-2 text-cyan-300">
@@ -100,7 +100,7 @@ import { AuthService } from '../../core/auth/auth.service';
           <button
             type="submit"
             [disabled]="submitting() || form.invalid"
-            class="group relative inline-flex w-full items-center justify-center overflow-hidden rounded-lg border border-cyan-200/35 bg-gradient-to-r from-cyan-500 to-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-950 shadow-[0_0_25px_rgba(34,211,238,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:from-cyan-400 hover:to-sky-400 hover:shadow-[0_0_32px_rgba(34,211,238,0.38)] disabled:cursor-not-allowed disabled:opacity-50"
+            class="group relative inline-flex w-full items-center justify-center overflow-hidden rounded-lg border border-cyan-400/30 bg-gradient-to-r from-cyan-600 to-sky-600 px-4 py-2.5 text-sm font-semibold text-slate-950 transition-all duration-300 hover:-translate-y-0.5 hover:from-cyan-500 hover:to-sky-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <span
               class="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full"
@@ -118,7 +118,7 @@ import { AuthService } from '../../core/auth/auth.service';
 
           <a
             [href]="googleLoginUrl"
-            class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-white transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-300/45 hover:bg-cyan-400/10 hover:shadow-[0_0_24px_rgba(34,211,238,0.16)]"
+            class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-slate-200 transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-400/40 hover:bg-cyan-400/10"
           >
             <svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
               <path
