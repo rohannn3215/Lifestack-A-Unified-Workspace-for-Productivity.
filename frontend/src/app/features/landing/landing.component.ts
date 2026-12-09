@@ -17,9 +17,9 @@ type IntroStage = 'mark' | 'brand' | 'closing' | 'done';
         aria-label="Loading LifeStack"
       >
         <div class="relative flex items-center justify-center">
-          <!-- Stage 1: Slow Centered Logo Mark -> Shifts Smoothly Left on Stage 2 -->
+          <!-- Stage 1: Slow Blurred Logo Mark -> Shifts Smoothly Left on Stage 2 -->
           <div
-            class="flex items-center transition-[gap] duration-[950ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+            class="flex items-center transition-[gap] duration-[1050ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
             [class]="introStage() === 'mark' ? 'gap-0' : 'gap-2'"
           >
             <img
@@ -28,30 +28,21 @@ type IntroStage = 'mark' | 'brand' | 'closing' | 'done';
               class="h-14 w-auto select-none object-contain ls-intro-mark-in sm:h-16"
             />
 
-            <!-- Stage 2: Smooth Silky Brand Name Reveal -->
+            <!-- Stage 2: Slow Blurry Horizontal Wipe for Brand Name -->
             <div
-              class="ls-intro-text-reveal overflow-hidden"
-              [class]="
-                introStage() === 'mark'
-                  ? 'max-w-0 -translate-x-2 opacity-0'
-                  : 'max-w-[260px] translate-x-0 opacity-100'
-              "
+              class="overflow-hidden transition-[max-width] duration-[1050ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+              [class]="introStage() === 'mark' ? 'max-w-0' : 'max-w-[260px]'"
             >
-              <span
-                class="block whitespace-nowrap text-3xl font-semibold tracking-tight text-ink sm:text-4xl"
-              >
-                Life<span class="text-accent-hover">stack</span>
-              </span>
+              @if (introStage() !== 'mark') {
+                <span
+                  class="ls-intro-wordmark-wipe block whitespace-nowrap text-3xl font-semibold tracking-tight text-ink sm:text-4xl"
+                >
+                  Life<span class="text-accent-hover">stack</span>
+                </span>
+              }
             </div>
           </div>
         </div>
-
-        <p
-          class="mt-4 text-[11px] font-medium uppercase tracking-[0.26em] text-ink-faint transition-all duration-700 delay-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
-          [class]="introStage() === 'mark' ? 'translate-y-1.5 opacity-0' : 'translate-y-0 opacity-100'"
-        >
-          Organize · Learn · Build · Grow
-        </p>
       </div>
     }
 
@@ -191,9 +182,9 @@ export class LandingComponent implements OnInit, OnDestroy {
     LandingComponent.introPlayed = true;
 
     this.timers.push(
-      setTimeout(() => this.introStage.set('brand'), 1050),
-      setTimeout(() => this.introStage.set('closing'), 2650),
-      setTimeout(() => this.introStage.set('done'), 3200)
+      setTimeout(() => this.introStage.set('brand'), 1100),
+      setTimeout(() => this.introStage.set('closing'), 2750),
+      setTimeout(() => this.introStage.set('done'), 3300)
     );
   }
 

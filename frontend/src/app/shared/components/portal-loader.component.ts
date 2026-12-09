@@ -7,7 +7,7 @@ import { PortalLoaderService } from '../../core/services/portal-loader.service';
   template: `
     @if (loader.visible()) {
       <div
-        class="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-canvas px-6 transition-opacity duration-300"
+        class="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-canvas px-6 transition-opacity duration-300 ease-out"
         [class]="loader.closing() ? 'opacity-0' : 'opacity-100'"
         role="status"
         aria-live="polite"
@@ -74,7 +74,6 @@ import { PortalLoaderService } from '../../core/services/portal-loader.service';
           <p class="mt-6 text-xs font-medium uppercase tracking-[0.22em] text-ink-muted">
             {{ loader.message() }}
           </p>
-          <p class="mt-1.5 text-[11px] text-ink-faint">Organize · Learn · Build · Grow</p>
         </div>
       </div>
     }
