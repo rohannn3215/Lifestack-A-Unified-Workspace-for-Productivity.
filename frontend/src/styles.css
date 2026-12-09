@@ -6,17 +6,17 @@
 html.dark {
   --bg-canvas: #03080d;
   --bg-surface: #03080d;
-  --bg-elevated: #040c14;
-  --bg-subtle: #07131e;
+  --bg-elevated: #050d15;
+  --bg-subtle: #08141f;
   --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(103, 232, 249, 0.22);
+  --border-strong: rgba(148, 163, 184, 0.24);
   --text-primary: #e2e8f0;
   --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
-  --accent: #0891b2;
-  --accent-hover: #06b6d4;
-  --accent-soft: rgba(8, 145, 178, 0.12);
-  --accent-border: rgba(34, 211, 238, 0.24);
+  --accent: #3d7d8f;
+  --accent-hover: #5395a8;
+  --accent-soft: rgba(61, 125, 143, 0.12);
+  --accent-border: rgba(83, 149, 168, 0.26);
   color-scheme: dark;
 }
 
@@ -125,13 +125,13 @@ html.dark {
 
   0%,
   100% {
-    opacity: 0.18;
-    transform: translateY(-50%) scaleY(0.92);
+    opacity: 0.08;
+    transform: translateY(-50%) scaleY(0.94);
   }
 
   50% {
-    opacity: 0.45;
-    transform: translateY(-50%) scaleY(1.06);
+    opacity: 0.2;
+    transform: translateY(-50%) scaleY(1.04);
   }
 }
 

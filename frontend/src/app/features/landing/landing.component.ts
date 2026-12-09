@@ -10,37 +10,33 @@ import { ArrowUpRight, ChevronRight, LucideAngularModule } from 'lucide-angular'
     <div
       class="relative overflow-x-hidden bg-[#03080d] text-slate-100 selection:bg-cyan-400/25 selection:text-white"
     >
-      <!-- Soft Ambient Cyan Depth (Plain Obsidian Backdrop) -->
+      <!-- Calm Matte Obsidian Depth (No Neon Glare) -->
       <div class="pointer-events-none fixed inset-0 overflow-hidden">
         <div
-          class="absolute left-1/2 top-1/3 h-[540px] w-[880px] -translate-x-1/2 -translate-y-1/2 rounded-full ls-aurora-1 blur-[140px]"
-          style="background: radial-gradient(circle, rgba(14, 116, 144, 0.14), rgba(6, 78, 107, 0.05) 55%, transparent 80%);"
-        ></div>
-        <div
-          class="absolute bottom-[-120px] left-1/2 h-[360px] w-[960px] -translate-x-1/2 rounded-full ls-aurora-2 blur-[130px]"
-          style="background: radial-gradient(circle, rgba(8, 145, 178, 0.08), rgba(14, 116, 144, 0.04) 55%, transparent 80%);"
+          class="absolute left-1/2 top-1/3 h-[500px] w-[820px] -translate-x-1/2 -translate-y-1/2 rounded-full ls-aurora-1 blur-[150px]"
+          style="background: radial-gradient(circle, rgba(61, 125, 143, 0.06), transparent 75%);"
         ></div>
       </div>
 
       <!-- Full-Viewport Canvas Wrapper (Equal Spacing Top/Bottom/Left/Right) -->
       <div class="relative z-10 p-3 sm:p-5 lg:p-6">
         <section
-          class="relative flex min-h-[calc(100vh-24px)] w-full flex-col justify-between overflow-hidden rounded-[32px] border border-white/10 bg-[#040d15]/85 px-5 py-5 backdrop-blur-sm sm:min-h-[calc(100vh-40px)] sm:rounded-[48px] sm:px-10 sm:py-7 lg:min-h-[calc(100vh-48px)] lg:rounded-[56px]"
+          class="relative flex min-h-[calc(100vh-24px)] w-full flex-col justify-between overflow-hidden rounded-[32px] border border-white/10 bg-[#040c14]/92 px-5 py-5 sm:min-h-[calc(100vh-40px)] sm:rounded-[48px] sm:px-10 sm:py-7 lg:min-h-[calc(100vh-48px)] lg:rounded-[56px]"
         >
-          <!-- Subtle Left & Right Cyan Edge Beams -->
+          <!-- Subtle Left & Right Hairlines -->
           <div
-            class="pointer-events-none absolute left-0 top-1/2 h-48 w-px bg-gradient-to-b from-transparent via-cyan-400/30 to-transparent ls-edge-beam"
+            class="pointer-events-none absolute left-0 top-1/2 h-40 w-px bg-gradient-to-b from-transparent via-accent/25 to-transparent ls-edge-beam"
           ></div>
           <div
-            class="pointer-events-none absolute right-0 top-1/2 h-48 w-px bg-gradient-to-b from-transparent via-cyan-400/30 to-transparent ls-edge-beam"
+            class="pointer-events-none absolute right-0 top-1/2 h-40 w-px bg-gradient-to-b from-transparent via-accent/25 to-transparent ls-edge-beam"
           ></div>
 
           <!-- Subtle Top & Bottom Hairline Shimmer -->
           <div
-            class="pointer-events-none absolute inset-x-16 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/35 to-transparent"
+            class="pointer-events-none absolute inset-x-16 top-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"
           ></div>
           <div
-            class="pointer-events-none absolute inset-x-16 bottom-0 h-px bg-gradient-to-r from-transparent via-cyan-400/25 to-transparent"
+            class="pointer-events-none absolute inset-x-16 bottom-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"
           ></div>
 
           <!-- Header Inside Canvas -->
@@ -55,15 +51,12 @@ import { ArrowUpRight, ChevronRight, LucideAngularModule } from 'lucide-angular'
 
             <a
               routerLink="/login"
-              class="group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-cyan-400/25 bg-white/[0.04] px-5 py-2 text-xs font-medium tracking-wide text-slate-200 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-400/50 hover:bg-cyan-400/10 hover:text-white sm:text-sm"
+              class="group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-accent-border bg-white/[0.03] px-5 py-2 text-xs font-medium tracking-wide text-ink transition-all duration-300 hover:-translate-y-0.5 hover:border-accent-hover hover:bg-accent-soft sm:text-sm"
             >
-              <span
-                class="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700 group-hover:translate-x-full"
-              ></span>
               <span class="relative">Sign In</span>
               <lucide-icon
                 [img]="arrowIcon"
-                class="relative h-3.5 w-3.5 text-cyan-300 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                class="relative h-3.5 w-3.5 text-accent-hover transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
               />
             </a>
           </header>
@@ -71,24 +64,24 @@ import { ArrowUpRight, ChevronRight, LucideAngularModule } from 'lucide-angular'
           <!-- Centered Hero Content -->
           <main class="relative z-10 mx-auto my-auto max-w-3xl py-10 text-center">
             <div
-              class="mx-auto inline-flex items-center gap-2 rounded-full border border-cyan-400/25 bg-cyan-400/[0.07] px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-cyan-200/90"
+              class="mx-auto inline-flex items-center gap-2 rounded-full border border-accent-border bg-accent-soft px-3.5 py-1 text-[11px] font-medium uppercase tracking-[0.18em] text-ink-secondary"
             >
-              <span class="h-1.5 w-1.5 rounded-full bg-cyan-300 animate-pulse"></span>
+              <span class="h-1.5 w-1.5 rounded-full bg-accent"></span>
               <span>Personal Developer Workspace</span>
             </div>
 
             <h1
-              class="mt-6 text-4xl font-semibold tracking-tight text-white sm:text-6xl lg:text-7xl lg:leading-[1.06]"
+              class="mt-6 text-4xl font-semibold tracking-tight text-ink sm:text-6xl lg:text-7xl lg:leading-[1.06]"
             >
               Organize. Learn.
               <span
-                class="mt-1 block bg-gradient-to-r from-white via-cyan-100 to-cyan-300 bg-clip-text text-transparent"
+                class="mt-1 block text-accent-hover"
               >
                 Build. Grow.
               </span>
             </h1>
 
-            <p class="mx-auto mt-6 max-w-xl text-sm leading-relaxed text-slate-300/80 sm:text-base">
+            <p class="mx-auto mt-6 max-w-xl text-sm leading-relaxed text-ink-muted sm:text-base">
               A clean, distraction-free command center for your daily execution, weighted goals,
               technical learning progress, and personal code vault.
             </p>
@@ -96,15 +89,12 @@ import { ArrowUpRight, ChevronRight, LucideAngularModule } from 'lucide-angular'
             <div class="mt-10 flex justify-center">
               <a
                 routerLink="/login"
-                class="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-xl border border-cyan-400/30 bg-white/[0.05] px-7 py-3.5 text-sm font-medium text-slate-100 backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.01] hover:border-cyan-400/60 hover:bg-cyan-400/10 sm:text-base"
+                class="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-xl border border-accent-border bg-accent-soft px-7 py-3.5 text-sm font-medium text-ink transition-all duration-300 hover:-translate-y-0.5 hover:border-accent-hover hover:bg-accent/25 sm:text-base"
               >
-                <span
-                  class="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-cyan-200/20 to-transparent transition-transform duration-700 group-hover:translate-x-full"
-                ></span>
                 <span class="relative">Get Started</span>
                 <lucide-icon
                   [img]="chevronIcon"
-                  class="relative h-4 w-4 text-cyan-300 transition-transform duration-300 group-hover:translate-x-1"
+                  class="relative h-4 w-4 text-accent-hover transition-transform duration-300 group-hover:translate-x-1"
                 />
               </a>
             </div>

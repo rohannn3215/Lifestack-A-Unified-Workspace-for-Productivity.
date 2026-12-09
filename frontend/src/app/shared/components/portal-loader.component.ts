@@ -12,9 +12,9 @@ import { PortalLoaderService } from '../../core/services/portal-loader.service';
         role="status"
         aria-live="polite"
       >
-        <!-- Soft Ambient Cyan Lens Flare -->
+        <!-- Ultra-Subtle Depth -->
         <div
-          class="pointer-events-none absolute h-96 w-96 rounded-full bg-cyan-500/8 blur-[130px] ls-aurora-1"
+          class="pointer-events-none absolute h-80 w-80 rounded-full bg-accent/5 blur-[140px]"
         ></div>
 
         <div class="relative flex flex-col items-center">
@@ -35,9 +35,9 @@ import { PortalLoaderService } from '../../core/services/portal-loader.service';
             >
               <defs>
                 <linearGradient id="lsLoaderArc" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#67e8f9" />
-                  <stop offset="55%" stop-color="#06b6d4" />
-                  <stop offset="100%" stop-color="#0284c7" stop-opacity="0" />
+                  <stop offset="0%" stop-color="#649fb0" />
+                  <stop offset="55%" stop-color="#3d7d8f" />
+                  <stop offset="100%" stop-color="#3d7d8f" stop-opacity="0" />
                 </linearGradient>
               </defs>
               <circle
@@ -59,7 +59,7 @@ import { PortalLoaderService } from '../../core/services/portal-loader.service';
             </svg>
           </div>
 
-          <p class="mt-6 text-xs font-medium uppercase tracking-[0.22em] text-cyan-200/90">
+          <p class="mt-6 text-xs font-medium uppercase tracking-[0.22em] text-ink-secondary">
             {{ loader.message() }}
           </p>
           <p class="mt-1.5 text-[11px] text-slate-500">Organize · Learn · Build · Grow</p>

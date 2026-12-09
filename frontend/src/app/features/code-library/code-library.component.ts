@@ -65,7 +65,7 @@ export const SUPPORTED_LANGUAGES = [
           <button
             type="button"
             (click)="openFolderModal()"
-            class="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.02] px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-cyan-400/40 hover:text-cyan-300"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.02] px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-accent-border hover:text-accent-hover"
           >
             <lucide-icon [img]="folderPlusIcon" class="h-3.5 w-3.5" />
             <span>New Folder</span>
@@ -74,7 +74,7 @@ export const SUPPORTED_LANGUAGES = [
           <button
             type="button"
             (click)="openFileModal()"
-            class="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/35 bg-cyan-400/10 px-3.5 py-2 text-xs font-medium text-cyan-200 transition-colors hover:border-cyan-300/60 hover:bg-cyan-400/20 hover:text-white"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-accent-border bg-accent-soft px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-accent hover:bg-accent/20"
           >
             <lucide-icon [img]="plusIcon" class="h-3.5 w-3.5" />
             <span>New Code File</span>
@@ -111,7 +111,7 @@ export const SUPPORTED_LANGUAGES = [
             <button
               type="submit"
               [disabled]="saving() || folderForm.invalid"
-              class="rounded-lg border border-cyan-400/40 bg-cyan-400/15 px-4 py-2 text-xs font-medium text-cyan-200 hover:bg-cyan-400/25 disabled:opacity-60"
+              class="rounded-lg border border-accent-border bg-accent-soft px-4 py-2 text-xs font-medium text-ink hover:bg-accent/25 disabled:opacity-60"
             >
               {{ saving() ? 'Creating...' : 'Create Folder' }}
             </button>
@@ -194,7 +194,7 @@ export const SUPPORTED_LANGUAGES = [
               <button
                 type="submit"
                 [disabled]="saving() || fileForm.invalid || contentByteSize() > 512000"
-                class="rounded-md border border-cyan-400/40 bg-cyan-400/15 px-4 py-1.5 text-xs font-medium text-cyan-200 hover:bg-cyan-400/25 disabled:opacity-60"
+                class="rounded-md border border-accent-border bg-accent-soft px-4 py-1.5 text-xs font-medium text-ink hover:bg-accent/25 disabled:opacity-60"
               >
                 {{ saving() ? 'Saving...' : 'Save Code File' }}
               </button>
@@ -268,7 +268,7 @@ export const SUPPORTED_LANGUAGES = [
                         <button
                           type="button"
                           (click)="confirmRename(item)"
-                          class="rounded border border-cyan-400/40 bg-cyan-400/15 px-2 py-1 text-xs font-medium text-cyan-200"
+                          class="rounded border border-accent-border bg-accent-soft px-2 py-1 text-xs font-medium text-ink"
                         >
                           Save
                         </button>

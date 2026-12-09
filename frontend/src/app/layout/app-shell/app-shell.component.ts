@@ -15,23 +15,19 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
       <div
         class="relative flex min-h-[calc(100vh-16px)] w-full overflow-hidden rounded-2xl border border-border bg-surface sm:min-h-[calc(100vh-24px)] sm:rounded-[28px]"
       >
-        <!-- Subtle Left & Right Edge Beams -->
+        <!-- Subtle Left & Right Edge Hairlines -->
         <div
-          class="pointer-events-none absolute left-0 top-1/2 z-20 hidden h-48 w-px bg-gradient-to-b from-transparent via-cyan-400/25 to-transparent ls-edge-beam dark:block"
+          class="pointer-events-none absolute left-0 top-1/2 z-20 hidden h-40 w-px bg-gradient-to-b from-transparent via-accent/20 to-transparent ls-edge-beam dark:block"
         ></div>
         <div
-          class="pointer-events-none absolute right-0 top-1/2 z-20 hidden h-48 w-px bg-gradient-to-b from-transparent via-cyan-400/25 to-transparent ls-edge-beam dark:block"
+          class="pointer-events-none absolute right-0 top-1/2 z-20 hidden h-40 w-px bg-gradient-to-b from-transparent via-accent/20 to-transparent ls-edge-beam dark:block"
         ></div>
 
-        <!-- Soft Ambient Cyan Background Depth (Reduced Glow for Eye Comfort) -->
+        <!-- Very Faint Matte Depth (No Neon Fog) -->
         <div class="pointer-events-none absolute inset-0 z-0 overflow-hidden">
           <div
-            class="absolute right-[-140px] top-[-160px] h-[540px] w-[760px] rounded-full ls-aurora-1 blur-[140px]"
-            style="background: radial-gradient(circle, rgba(14, 116, 144, 0.09), rgba(6, 78, 107, 0.03) 55%, transparent 80%);"
-          ></div>
-          <div
-            class="absolute bottom-[-180px] left-[20%] h-[440px] w-[700px] rounded-full ls-aurora-2 blur-[140px]"
-            style="background: radial-gradient(circle, rgba(8, 145, 178, 0.06), rgba(14, 116, 144, 0.02) 55%, transparent 80%);"
+            class="absolute right-[-140px] top-[-160px] h-[500px] w-[720px] rounded-full ls-aurora-1 blur-[150px]"
+            style="background: radial-gradient(circle, rgba(61, 125, 143, 0.045), transparent 75%);"
           ></div>
         </div>
 

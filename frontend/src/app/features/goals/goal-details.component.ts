@@ -137,7 +137,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
               <button
                 type="submit"
                 [disabled]="saving() || milestoneForm.invalid"
-                class="inline-flex items-center gap-1.5 rounded-lg border border-cyan-400/35 bg-cyan-400/10 px-4 py-2 text-xs font-medium text-cyan-200 hover:border-cyan-300/60 hover:bg-cyan-400/20 hover:text-white disabled:opacity-60"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-accent-border bg-accent-soft px-4 py-2 text-xs font-medium text-ink hover:border-accent hover:bg-accent/20 disabled:opacity-60"
               >
                 <lucide-icon [img]="plusIcon" class="h-3.5 w-3.5" />
                 <span>{{ editingMilestoneId() ? 'Update' : 'Add Milestone' }}</span>
@@ -165,8 +165,8 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
                       class="flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors"
                       [class]="
                         m.isCompleted
-                          ? 'border-cyan-400/80 bg-cyan-500 text-slate-950'
-                          : 'border-white/20 bg-transparent text-transparent hover:border-cyan-400/60'
+                          ? 'border-accent bg-accent text-ink'
+                          : 'border-white/20 bg-transparent text-transparent hover:border-accent'
                       "
                     >
                       <lucide-icon [img]="checkIcon" class="h-3 w-3" />

@@ -30,7 +30,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
           <button
             type="button"
             (click)="openCreateForm()"
-            class="inline-flex items-center gap-1.5 self-start rounded-lg border border-cyan-400/35 bg-cyan-400/10 px-3.5 py-2 text-xs font-medium text-cyan-200 transition-colors hover:border-cyan-300/60 hover:bg-cyan-400/20 hover:text-white sm:self-auto"
+            class="inline-flex items-center gap-1.5 self-start rounded-lg border border-accent-border bg-accent-soft px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-accent hover:bg-accent/20 sm:self-auto"
           >
             <lucide-icon [img]="plusIcon" class="h-3.5 w-3.5" />
             <span>Add Technology</span>
@@ -111,7 +111,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
               <button
                 type="submit"
                 [disabled]="saving() || form.invalid"
-                class="rounded-md border border-cyan-400/40 bg-cyan-400/15 px-4 py-1.5 text-xs font-medium text-cyan-200 hover:bg-cyan-400/25 disabled:opacity-60"
+                class="rounded-md border border-accent-border bg-accent-soft px-4 py-1.5 text-xs font-medium text-ink hover:bg-accent/25 disabled:opacity-60"
               >
                 {{ saving() ? 'Saving...' : editingId() ? 'Save Changes' : 'Add Technology' }}
               </button>
@@ -129,7 +129,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
             class="rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
             [class]="
               selectedCategory() === ''
-                ? 'bg-cyan-400/10 text-cyan-300'
+                ? 'bg-accent-soft text-accent-hover'
                 : 'text-ink-muted hover:bg-white/[0.03] hover:text-ink'
             "
           >
@@ -142,7 +142,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
               class="rounded-md px-2.5 py-1 text-xs font-medium transition-colors"
               [class]="
                 selectedCategory() === cat
-                  ? 'bg-cyan-400/10 text-cyan-300'
+                  ? 'bg-accent-soft text-accent-hover'
                   : 'text-ink-muted hover:bg-white/[0.03] hover:text-ink'
               "
             >

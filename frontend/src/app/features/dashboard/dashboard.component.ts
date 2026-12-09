@@ -76,7 +76,7 @@ import { StreakCalendarComponent } from '../../shared/components/streak-calendar
             @for (action of quickActions; track action.route) {
               <a
                 [routerLink]="action.route"
-                class="group inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.02] px-3.5 py-2 text-xs font-medium text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/40 hover:bg-cyan-400/[0.06] hover:text-cyan-300"
+                class="group inline-flex items-center gap-1.5 rounded-lg border border-white/[0.08] bg-white/[0.02] px-3.5 py-2 text-xs font-medium text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-accent-border hover:bg-accent-soft hover:text-accent-hover"
               >
                 <lucide-icon
                   [img]="plusIcon"
@@ -296,7 +296,7 @@ export class DashboardComponent implements OnInit {
     const dark = this.themeService.isDark();
     const textColor = dark ? '#94a3b8' : '#475569';
     const gridColor = dark ? 'rgba(255,255,255,0.07)' : '#e2ecf2';
-    const accent = dark ? '#0891b2' : '#0891b2';
+    const accent = '#3d7d8f';
 
     return {
       tooltip: { trigger: 'axis' },

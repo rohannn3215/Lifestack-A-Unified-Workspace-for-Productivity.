@@ -54,7 +54,7 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
           <button
             type="button"
             (click)="openCreateForm()"
-            class="inline-flex items-center gap-1.5 self-start rounded-lg border border-cyan-400/35 bg-cyan-400/10 px-3.5 py-2 text-xs font-medium text-cyan-200 transition-colors hover:border-cyan-300/60 hover:bg-cyan-400/20 hover:text-white sm:self-auto"
+            class="inline-flex items-center gap-1.5 self-start rounded-lg border border-accent-border bg-accent-soft px-3.5 py-2 text-xs font-medium text-ink transition-colors hover:border-accent hover:bg-accent/20 sm:self-auto"
           >
             <lucide-icon [img]="plusIcon" class="h-3.5 w-3.5" />
             <span>New Task</span>
@@ -79,7 +79,7 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
               class="rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors"
               [class]="
                 activeView() === tab.key
-                  ? 'bg-cyan-400/10 text-cyan-300'
+                  ? 'bg-accent-soft text-accent-hover'
                   : 'text-ink-muted hover:bg-white/[0.03] hover:text-ink'
               "
             >
@@ -221,7 +221,7 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
               <button
                 type="submit"
                 [disabled]="saving() || taskForm.invalid"
-                class="rounded-md border border-cyan-400/40 bg-cyan-400/15 px-4 py-1.5 text-xs font-medium text-cyan-200 hover:bg-cyan-400/25 disabled:opacity-60"
+                class="rounded-md border border-accent-border bg-accent-soft px-4 py-1.5 text-xs font-medium text-ink hover:bg-accent/25 disabled:opacity-60"
               >
                 {{ saving() ? 'Saving...' : editingTaskId() ? 'Save Changes' : 'Create Task' }}
               </button>
@@ -253,8 +253,8 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
                     class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors"
                     [class]="
                       task.status === 'COMPLETED'
-                        ? 'border-cyan-400/80 bg-cyan-500 text-slate-950'
-                        : 'border-white/20 bg-transparent text-transparent hover:border-cyan-400/60'
+                        ? 'border-accent bg-accent text-ink'
+                        : 'border-white/20 bg-transparent text-transparent hover:border-accent'
                     "
                   >
                     <lucide-icon [img]="checkIcon" class="h-3 w-3" />
@@ -315,7 +315,7 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
                         <button
                           type="button"
                           (click)="confirmReschedule(task)"
-                          class="rounded border border-cyan-400/40 bg-cyan-400/15 px-2 py-1 text-xs font-medium text-cyan-200 hover:bg-cyan-400/25"
+                          class="rounded border border-accent-border bg-accent-soft px-2 py-1 text-xs font-medium text-ink hover:bg-accent/25"
                         >
                           Move
                         </button>
@@ -527,18 +527,18 @@ export class TasksComponent implements OnInit {
 
     const obs = editingId
       ? this.taskApi.update(editingId, {
-          title: raw.title,
-          description: raw.description || null,
-          taskDate: raw.taskDate,
-          priority: raw.priority,
-          status: raw.status
-        })
+        title: raw.title,
+        description: raw.description || null,
+        taskDate: raw.taskDate,
+        priority: raw.priority,
+        status: raw.status
+      })
       : this.taskApi.create({
-          title: raw.title,
-          description: raw.description || null,
-          taskDate: raw.taskDate,
-          priority: raw.priority
-        });
+        title: raw.title,
+        description: raw.description || null,
+        taskDate: raw.taskDate,
+        priority: raw.priority
+      });
 
     obs.subscribe({
       next: () => {

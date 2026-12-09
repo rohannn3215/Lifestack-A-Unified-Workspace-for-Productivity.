@@ -97,8 +97,8 @@ interface CalendarCell {
                     class="text-sm leading-none transition-colors"
                     [class]="
                       cell.isToday
-                        ? 'font-semibold text-cyan-300 underline decoration-cyan-400/70 underline-offset-4'
-                        : 'font-medium text-slate-200 group-hover:text-white'
+                        ? 'font-semibold text-accent-hover underline decoration-accent/70 underline-offset-4'
+                        : 'font-medium text-ink-secondary group-hover:text-ink'
                     "
                   >
                     {{ cell.dayNumber }}
@@ -124,15 +124,15 @@ interface CalendarCell {
 
           <div class="flex items-center gap-3 text-ink-faint">
             <span class="inline-flex items-center gap-1">
-              <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
+              <span class="h-1.5 w-1.5 rounded-full bg-rose-600/80"></span>
               <span>None</span>
             </span>
             <span class="inline-flex items-center gap-1">
-              <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+              <span class="h-1.5 w-1.5 rounded-full bg-amber-500/85"></span>
               <span>Partial</span>
             </span>
             <span class="inline-flex items-center gap-1">
-              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-600"></span>
               <span>Done</span>
             </span>
           </div>
@@ -143,7 +143,7 @@ interface CalendarCell {
             <span class="text-[10px] font-semibold uppercase tracking-wider">History:</span>
             @for (period of streak().streakHistory.slice(0, 3); track period.startDate) {
               <span>
-                <span class="font-mono font-medium text-cyan-300">{{ period.days }}d</span>
+                <span class="font-mono font-medium text-accent-hover">{{ period.days }}d</span>
                 ({{ period.startDate | date: 'MMM d' }}@if (period.startDate !== period.endDate) {–{{ period.endDate | date: 'MMM d' }}})
               </span>
             }
@@ -240,12 +240,12 @@ export class StreakCalendarComponent {
 
   dotClass(level: number): string {
     if (level === 2) {
-      return 'bg-emerald-500';
+      return 'bg-emerald-600';
     }
     if (level === 1) {
-      return 'bg-amber-400';
+      return 'bg-amber-500/85';
     }
-    return 'bg-rose-500/80';
+    return 'bg-rose-600/80';
   }
 
   cellTooltip(cell: CalendarCell): string {

@@ -13,11 +13,11 @@ import { AuthService } from '../../core/auth/auth.service';
     <div
       class="relative flex min-h-screen flex-col justify-between overflow-hidden bg-[#03080d] px-4 py-8 text-slate-100 selection:bg-cyan-400/25 selection:text-white"
     >
-      <!-- Soft Cyan Ambient Depth (Plain Obsidian Background) -->
+      <!-- Subtle Matte Depth (Plain Obsidian Background) -->
       <div class="pointer-events-none fixed inset-0 overflow-hidden">
         <div
-          class="absolute left-1/2 top-1/2 h-[480px] w-[760px] -translate-x-1/2 -translate-y-1/2 rounded-full ls-aurora-1 blur-[140px]"
-          style="background: radial-gradient(circle, rgba(14, 116, 144, 0.12), rgba(6, 78, 107, 0.04) 55%, transparent 80%);"
+          class="absolute left-1/2 top-1/2 h-[440px] w-[700px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-[150px]"
+          style="background: radial-gradient(circle, rgba(61, 125, 143, 0.05), transparent 75%);"
         ></div>
       </div>
 
@@ -33,31 +33,31 @@ import { AuthService } from '../../core/auth/auth.service';
 
         <a
           routerLink="/"
-          class="group inline-flex items-center gap-1.5 text-xs font-medium text-slate-300 transition-colors hover:text-white"
+          class="group inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted transition-colors hover:text-ink"
         >
-          <lucide-icon [img]="backIcon" class="h-3.5 w-3.5 text-cyan-300 transition-transform group-hover:-translate-x-0.5" />
+          <lucide-icon [img]="backIcon" class="h-3.5 w-3.5 text-accent-hover transition-transform group-hover:-translate-x-0.5" />
           <span>Home</span>
         </a>
       </header>
 
       <!-- Login Card -->
       <main
-        class="relative z-10 mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-[#050e16]/90 p-6 backdrop-blur-md sm:p-8"
+        class="relative z-10 mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-[#050d15]/95 p-6 sm:p-8"
       >
         <div
-          class="pointer-events-none absolute left-0 top-1/2 h-24 w-px bg-gradient-to-b from-transparent via-cyan-400/30 to-transparent ls-edge-beam"
+          class="pointer-events-none absolute left-0 top-1/2 h-24 w-px bg-gradient-to-b from-transparent via-accent/25 to-transparent ls-edge-beam"
         ></div>
         <div
-          class="pointer-events-none absolute right-0 top-1/2 h-24 w-px bg-gradient-to-b from-transparent via-cyan-400/30 to-transparent ls-edge-beam"
+          class="pointer-events-none absolute right-0 top-1/2 h-24 w-px bg-gradient-to-b from-transparent via-accent/25 to-transparent ls-edge-beam"
         ></div>
 
-        <div class="flex items-center gap-2 text-cyan-300">
+        <div class="flex items-center gap-2 text-accent-hover">
           <lucide-icon [img]="lockIcon" class="h-4 w-4" />
           <span class="text-xs font-medium uppercase tracking-wider">Private Workspace</span>
         </div>
 
-        <h1 class="mt-3 text-2xl font-semibold tracking-tight text-white">Sign in to LifeStack</h1>
-        <p class="mt-1.5 text-sm text-slate-400">
+        <h1 class="mt-3 text-2xl font-semibold tracking-tight text-ink">Sign in to LifeStack</h1>
+        <p class="mt-1.5 text-sm text-ink-muted">
           Enter your authorized account credentials to access your workspace.
         </p>
 
@@ -80,12 +80,12 @@ import { AuthService } from '../../core/auth/auth.service';
               formControlName="email"
               autocomplete="off"
               placeholder="Enter your email"
-              class="mt-1.5 w-full rounded-lg border border-white/15 bg-[#081520] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 transition-colors focus:border-cyan-400/60 focus:outline-none"
+              class="mt-1.5 w-full rounded-lg border border-white/15 bg-[#061019] px-3.5 py-2.5 text-sm text-ink placeholder:text-slate-500 transition-colors focus:border-accent-border focus:outline-none"
             />
           </div>
 
           <div>
-            <label for="password" class="block text-xs font-medium text-slate-300">Password</label>
+            <label for="password" class="block text-xs font-medium text-ink-secondary">Password</label>
             <input
               id="password"
               name="lifestack_password"
@@ -93,14 +93,14 @@ import { AuthService } from '../../core/auth/auth.service';
               formControlName="password"
               autocomplete="new-password"
               placeholder="Enter your password"
-              class="mt-1.5 w-full rounded-lg border border-white/15 bg-[#081520] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 transition-colors focus:border-cyan-400/60 focus:outline-none"
+              class="mt-1.5 w-full rounded-lg border border-white/15 bg-[#061019] px-3.5 py-2.5 text-sm text-ink placeholder:text-slate-500 transition-colors focus:border-accent-border focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             [disabled]="submitting() || form.invalid"
-            class="group relative inline-flex w-full items-center justify-center overflow-hidden rounded-lg border border-cyan-400/30 bg-gradient-to-r from-cyan-600 to-sky-600 px-4 py-2.5 text-sm font-semibold text-slate-950 transition-all duration-300 hover:-translate-y-0.5 hover:from-cyan-500 hover:to-sky-500 disabled:cursor-not-allowed disabled:opacity-50"
+            class="group relative inline-flex w-full items-center justify-center overflow-hidden rounded-lg border border-accent-border bg-accent-soft px-4 py-2.5 text-sm font-semibold text-ink transition-all duration-300 hover:-translate-y-0.5 hover:border-accent-hover hover:bg-accent/25 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <span
               class="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full"
@@ -118,7 +118,7 @@ import { AuthService } from '../../core/auth/auth.service';
 
           <a
             [href]="googleLoginUrl"
-            class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-slate-200 transition-all duration-300 hover:-translate-y-0.5 hover:border-cyan-400/40 hover:bg-cyan-400/10"
+            class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-ink transition-all duration-300 hover:-translate-y-0.5 hover:border-accent-border hover:bg-accent-soft"
           >
             <svg class="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
               <path

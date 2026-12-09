@@ -12,7 +12,7 @@ import { AuthService } from '../../core/auth/auth.service';
       @if (authService.currentUser(); as user) {
         <section class="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.07] pb-6">
           <div class="flex items-center gap-3.5">
-            <div class="flex h-10 w-10 items-center justify-center rounded-full border border-cyan-400/30 bg-cyan-400/10 text-accent">
+            <div class="flex h-10 w-10 items-center justify-center rounded-full border border-accent-border bg-accent-soft text-accent-hover">
               <lucide-icon [img]="userIcon" class="h-5 w-5" />
             </div>
             <div>
