@@ -16,6 +16,12 @@ public interface TaskRepository extends JpaRepository<TaskEntity, UUID>, JpaSpec
 
     List<TaskEntity> findByUserIdAndTaskDateOrderByCreatedAtDesc(UUID userId, LocalDate taskDate);
 
+    List<TaskEntity> findByUserIdAndIsDailyTrueAndRecurrenceGroupIdIsNotNullOrderByTaskDateAscCreatedAtAsc(UUID userId);
+
+    List<TaskEntity> findByUserIdAndRecurrenceGroupId(UUID userId, UUID recurrenceGroupId);
+
+    boolean existsByRecurrenceGroupIdAndTaskDate(UUID recurrenceGroupId, LocalDate taskDate);
+
     List<TaskEntity> findByUserIdAndTaskDateBetweenOrderByTaskDateAscCreatedAtDesc(
             UUID userId,
             LocalDate startDate,

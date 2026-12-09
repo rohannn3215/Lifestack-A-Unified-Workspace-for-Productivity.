@@ -60,7 +60,7 @@ public class DashboardService {
         this.weeklyReportService = weeklyReportService;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public DashboardOverviewResponse getOverview(LocalDate clientDate) {
         LocalDate effectiveDate = clientDate != null ? clientDate : LocalDate.now();
         UserEntity currentUser = currentUserService.getCurrentUser();
@@ -87,7 +87,7 @@ public class DashboardService {
         );
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public TaskListResponse getToday(LocalDate clientDate) {
         return taskService.getToday(clientDate);
     }

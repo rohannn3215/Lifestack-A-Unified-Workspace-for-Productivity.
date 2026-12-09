@@ -18,7 +18,9 @@ import jakarta.persistence.criteria.Predicate;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
@@ -39,6 +41,8 @@ public class TaskService {
     @Transactional
     public TaskResponse create(CreateTaskRequest request) {
         UUID userId = currentUserService.getCurrentUserId();
+        boolean daily = Boolean.TRUE.equals(request.isDaily());
+
         TaskEntity entity = new TaskEntity();
         entity.setUserId(userId);
         entity.setTitle(request.title().trim());
@@ -46,11 +50,15 @@ public class TaskService {
         entity.setTaskDate(request.taskDate());
         entity.setPriority(request.priority() != null ? request.priority() : TaskPriority.MEDIUM);
         entity.setStatus(TaskStatus.PENDING);
+        entity.setDaily(daily);
+        if (daily) {
+            entity.setRecurrenceGroupId(UUID.randomUUID());
+        }
 
         return TaskResponse.from(taskRepository.save(entity));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public TaskListResponse getTasks(
             LocalDate date,
             LocalDate startDate,
@@ -59,6 +67,19 @@ public class TaskService {
             TaskPriority priority
     ) {
         UUID userId = currentUserService.getCurrentUserId();
+        if (date != null) {
+            ensureDailyTasksForDate(userId, date);
+        } else if (startDate != null && endDate != null && !endDate.isBefore(startDate)) {
+            LocalDate cursor = startDate;
+            int guard = 0;
+            while (!cursor.isAfter(endDate) && guard++ < 31) {
+                ensureDailyTasksForDate(userId, cursor);
+                cursor = cursor.plusDays(1);
+            }
+        } else if (endDate != null) {
+            ensureDailyTasksForDate(userId, endDate);
+        }
+
         Specification<TaskEntity> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             predicates.add(cb.equal(root.get("userId"), userId));
@@ -85,10 +106,11 @@ public class TaskService {
         return new TaskListResponse(responses, TaskSummaryDto.from(entities));
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public TaskListResponse getToday(LocalDate clientDate) {
         LocalDate targetDate = clientDate != null ? clientDate : LocalDate.now();
         UUID userId = currentUserService.getCurrentUserId();
+        ensureDailyTasksForDate(userId, targetDate);
         List<TaskEntity> entities = taskRepository.findByUserIdAndTaskDateOrderByCreatedAtDesc(userId, targetDate);
         List<TaskResponse> responses = entities.stream().map(TaskResponse::from).toList();
         return new TaskListResponse(responses, TaskSummaryDto.from(entities));
@@ -102,11 +124,28 @@ public class TaskService {
     @Transactional
     public TaskResponse update(UUID id, UpdateTaskRequest request) {
         TaskEntity entity = findOwnedTask(id);
+        boolean wasDaily = entity.isDaily();
+        boolean nextDaily = request.isDaily() != null ? request.isDaily() : wasDaily;
+
         entity.setTitle(request.title().trim());
         entity.setDescription(request.description());
         entity.setTaskDate(request.taskDate());
         entity.setPriority(request.priority());
         applyStatus(entity, request.status());
+
+        if (nextDaily) {
+            if (entity.getRecurrenceGroupId() == null) {
+                entity.setRecurrenceGroupId(UUID.randomUUID());
+            }
+            entity.setDaily(true);
+            syncFuturePendingOccurrences(entity);
+        } else {
+            if (wasDaily && entity.getRecurrenceGroupId() != null) {
+                stopRecurrenceSeries(entity.getUserId(), entity.getRecurrenceGroupId(), entity.getTaskDate(), entity.getId());
+            }
+            entity.setDaily(false);
+        }
+
         return TaskResponse.from(taskRepository.save(entity));
     }
 
@@ -130,7 +169,93 @@ public class TaskService {
     @Transactional
     public void delete(UUID id) {
         TaskEntity entity = findOwnedTask(id);
+        if (entity.isDaily() && entity.getRecurrenceGroupId() != null) {
+            stopRecurrenceSeries(entity.getUserId(), entity.getRecurrenceGroupId(), entity.getTaskDate(), entity.getId());
+        }
         taskRepository.delete(entity);
+    }
+
+    private void ensureDailyTasksForDate(UUID userId, LocalDate targetDate) {
+        List<TaskEntity> seriesRows =
+                taskRepository.findByUserIdAndIsDailyTrueAndRecurrenceGroupIdIsNotNullOrderByTaskDateAscCreatedAtAsc(userId);
+        if (seriesRows.isEmpty()) {
+            return;
+        }
+
+        Map<UUID, LocalDate> anchorDates = new LinkedHashMap<>();
+        Map<UUID, TaskEntity> latestTemplateByGroup = new LinkedHashMap<>();
+        for (TaskEntity row : seriesRows) {
+            UUID groupId = row.getRecurrenceGroupId();
+            anchorDates.putIfAbsent(groupId, row.getTaskDate());
+            latestTemplateByGroup.put(groupId, row);
+        }
+
+        List<TaskEntity> toCreate = new ArrayList<>();
+        for (Map.Entry<UUID, TaskEntity> entry : latestTemplateByGroup.entrySet()) {
+            UUID groupId = entry.getKey();
+            LocalDate anchorDate = anchorDates.get(groupId);
+            if (targetDate.isBefore(anchorDate)) {
+                continue;
+            }
+            if (!taskRepository.existsByRecurrenceGroupIdAndTaskDate(groupId, targetDate)) {
+                TaskEntity template = entry.getValue();
+                TaskEntity copy = new TaskEntity();
+                copy.setUserId(userId);
+                copy.setTitle(template.getTitle());
+                copy.setDescription(template.getDescription());
+                copy.setTaskDate(targetDate);
+                copy.setPriority(template.getPriority());
+                copy.setStatus(TaskStatus.PENDING);
+                copy.setDaily(true);
+                copy.setRecurrenceGroupId(groupId);
+                toCreate.add(copy);
+            }
+        }
+        if (!toCreate.isEmpty()) {
+            taskRepository.saveAll(toCreate);
+        }
+    }
+
+    private void syncFuturePendingOccurrences(TaskEntity edited) {
+        UUID groupId = edited.getRecurrenceGroupId();
+        if (groupId == null) return;
+        List<TaskEntity> siblings = taskRepository.findByUserIdAndRecurrenceGroupId(edited.getUserId(), groupId);
+        List<TaskEntity> modified = new ArrayList<>();
+        for (TaskEntity sibling : siblings) {
+            if (!sibling.getId().equals(edited.getId())
+                    && sibling.getTaskDate().isAfter(edited.getTaskDate())
+                    && sibling.getStatus() == TaskStatus.PENDING) {
+                sibling.setTitle(edited.getTitle());
+                sibling.setDescription(edited.getDescription());
+                sibling.setPriority(edited.getPriority());
+                sibling.setDaily(true);
+                modified.add(sibling);
+            }
+        }
+        if (!modified.isEmpty()) {
+            taskRepository.saveAll(modified);
+        }
+    }
+
+    private void stopRecurrenceSeries(UUID userId, UUID groupId, LocalDate afterDate, UUID excludeId) {
+        List<TaskEntity> siblings = taskRepository.findByUserIdAndRecurrenceGroupId(userId, groupId);
+        List<TaskEntity> toUpdate = new ArrayList<>();
+        List<TaskEntity> toDelete = new ArrayList<>();
+        for (TaskEntity sibling : siblings) {
+            if (sibling.getId().equals(excludeId)) continue;
+            if (sibling.getTaskDate().isAfter(afterDate) && sibling.getStatus() == TaskStatus.PENDING) {
+                toDelete.add(sibling);
+            } else if (sibling.isDaily()) {
+                sibling.setDaily(false);
+                toUpdate.add(sibling);
+            }
+        }
+        if (!toUpdate.isEmpty()) {
+            taskRepository.saveAll(toUpdate);
+        }
+        if (!toDelete.isEmpty()) {
+            taskRepository.deleteAll(toDelete);
+        }
     }
 
     private TaskEntity findOwnedTask(UUID id) {

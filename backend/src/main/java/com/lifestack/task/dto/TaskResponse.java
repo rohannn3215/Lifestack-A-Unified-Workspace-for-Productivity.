@@ -14,6 +14,7 @@ public record TaskResponse(
         LocalDate taskDate,
         TaskStatus status,
         TaskPriority priority,
+        boolean isDaily,
         Instant completedAt,
         Instant createdAt,
         Instant updatedAt
@@ -26,6 +27,7 @@ public record TaskResponse(
                 entity.getTaskDate(),
                 entity.getStatus(),
                 entity.getPriority(),
+                entity.isDaily(),
                 entity.getCompletedAt(),
                 entity.getCreatedAt(),
                 entity.getUpdatedAt()

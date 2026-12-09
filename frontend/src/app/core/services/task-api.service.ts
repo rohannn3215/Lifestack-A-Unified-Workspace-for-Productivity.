@@ -15,6 +15,7 @@ export interface CreateTaskPayload {
   description: string | null;
   taskDate: string;
   priority: TaskPriority;
+  isDaily?: boolean;
 }
 
 export interface UpdateTaskPayload extends CreateTaskPayload {

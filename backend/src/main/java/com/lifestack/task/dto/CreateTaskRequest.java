@@ -16,6 +16,8 @@ public record CreateTaskRequest(
         @NotNull(message = "Task date is required")
         LocalDate taskDate,
 
-        TaskPriority priority
+        TaskPriority priority,
+
+        Boolean isDaily
 ) {
 }

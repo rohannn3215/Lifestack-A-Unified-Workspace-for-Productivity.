@@ -21,6 +21,8 @@ public record UpdateTaskRequest(
         TaskPriority priority,
 
         @NotNull(message = "Status is required")
-        TaskStatus status
+        TaskStatus status,
+
+        Boolean isDaily
 ) {
 }

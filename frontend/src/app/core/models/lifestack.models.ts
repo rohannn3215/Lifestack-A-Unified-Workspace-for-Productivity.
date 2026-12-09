@@ -20,6 +20,7 @@ export interface TaskItem {
   taskDate: string;
   status: TaskStatus;
   priority: TaskPriority;
+  isDaily?: boolean;
   completedAt: string | null;
   createdAt: string;
   updatedAt: string;

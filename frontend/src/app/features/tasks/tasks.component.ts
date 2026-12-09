@@ -5,9 +5,12 @@ import {
   Ban,
   Calendar,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Edit3,
   LucideAngularModule,
   Plus,
+  Repeat,
   RotateCcw,
   Trash2,
   X
@@ -23,7 +26,7 @@ import { addDays, toLocalIsoDate } from '../../core/utils/date.utils';
 import { ProgressBarComponent } from '../../shared/components/progress-bar.component';
 import { MarkdownPipe } from '../../shared/pipes/markdown.pipe';
 
-type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
+type DateViewTab = 'previous' | 'today' | 'upcoming' | 'custom';
 
 @Component({
   selector: 'app-tasks',
@@ -88,7 +91,17 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
           }
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            (click)="shiftDate(-1)"
+            aria-label="Previous day"
+            title="Previous day"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-elevated text-ink-muted transition-colors hover:border-accent-border hover:text-ink"
+          >
+            <lucide-icon [img]="prevIcon" class="h-3.5 w-3.5" />
+          </button>
+
           <input
             type="date"
             [ngModel]="selectedDate()"
@@ -97,17 +110,15 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
             class="rounded-md border border-border bg-elevated px-2.5 py-1.5 text-xs text-ink focus:border-accent-border focus:outline-none"
           />
 
-          <select
-            [ngModel]="statusFilter()"
-            (ngModelChange)="onStatusFilterChange($event)"
-            aria-label="Filter by status"
-            class="rounded-md border border-border bg-elevated px-2.5 py-1.5 text-xs text-ink focus:border-accent-border focus:outline-none"
+          <button
+            type="button"
+            (click)="shiftDate(1)"
+            aria-label="Next day"
+            title="Next day"
+            class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-elevated text-ink-muted transition-colors hover:border-accent-border hover:text-ink"
           >
-            <option value="">All Statuses</option>
-            <option value="PENDING">Pending</option>
-            <option value="COMPLETED">Completed</option>
-            <option value="CANCELLED">Cancelled</option>
-          </select>
+            <lucide-icon [img]="nextIcon" class="h-3.5 w-3.5" />
+          </button>
         </div>
       </section>
 
@@ -167,19 +178,22 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
                   <option value="HIGH">HIGH</option>
                 </select>
               </div>
-              @if (editingTaskId()) {
-                <div>
-                  <label class="block text-xs font-medium text-ink-muted">Status</label>
-                  <select
-                    formControlName="status"
-                    class="mt-1 w-full rounded-md border border-border bg-elevated px-3 py-2 text-sm text-ink focus:border-accent-border focus:outline-none"
-                  >
-                    <option value="PENDING">PENDING</option>
-                    <option value="COMPLETED">COMPLETED</option>
-                    <option value="CANCELLED">CANCELLED</option>
-                  </select>
-                </div>
-              }
+
+              <div class="flex items-end">
+                <label
+                  class="flex w-full cursor-pointer items-center gap-2.5 rounded-md border border-border bg-elevated px-3 py-2 text-xs text-ink transition-colors hover:border-accent-border"
+                >
+                  <input
+                    type="checkbox"
+                    formControlName="isDaily"
+                    class="h-4 w-4 rounded border-border-strong accent-accent"
+                  />
+                  <div class="min-w-0">
+                    <span class="block font-medium text-ink">Daily task (Show every day)</span>
+                    <span class="block text-[11px] text-ink-faint">Automatically appears every day from this date onward</span>
+                  </div>
+                </label>
+              </div>
             </div>
 
             <div>
@@ -280,11 +294,21 @@ type DateViewTab = 'today' | 'previous' | 'upcoming' | 'all' | 'custom';
                         {{ task.priority }}
                       </span>
 
-                      <span
-                        class="text-[10px] font-medium uppercase tracking-wider text-ink-faint"
-                      >
-                        {{ task.status }}
-                      </span>
+                      @if (task.isDaily) {
+                        <span
+                          class="inline-flex items-center gap-1 rounded border border-accent-border bg-accent-soft px-1.5 py-0.5 text-[10px] font-medium text-accent-hover"
+                          title="Repeats every day"
+                        >
+                          <lucide-icon [img]="repeatIcon" class="h-2.5 w-2.5" />
+                          <span>Daily</span>
+                        </span>
+                      }
+
+                      @if (task.status === 'CANCELLED') {
+                        <span class="text-[10px] font-medium uppercase tracking-wider text-ink-faint">
+                          CANCELLED
+                        </span>
+                      }
                     </div>
 
                     <div class="mt-1 flex items-center gap-2 text-xs text-ink-faint">
@@ -383,15 +407,18 @@ export class TasksComponent implements OnInit {
   readonly closeIcon = X;
   readonly checkIcon = Check;
   readonly calendarIcon = Calendar;
+  readonly prevIcon = ChevronLeft;
+  readonly nextIcon = ChevronRight;
+  readonly repeatIcon = Repeat;
   readonly rescheduleIcon = RotateCcw;
   readonly cancelIcon = Ban;
   readonly editIcon = Edit3;
   readonly trashIcon = Trash2;
 
   readonly today = toLocalIsoDate();
+  readonly tomorrow = addDays(this.today, 1);
   readonly activeView = signal<DateViewTab>('today');
   readonly selectedDate = signal<string>(this.today);
-  readonly statusFilter = signal<TaskStatus | ''>('');
 
   readonly tasks = signal<TaskItem[]>([]);
   readonly summary = signal<TaskSummary>({
@@ -408,15 +435,15 @@ export class TasksComponent implements OnInit {
   readonly formOpen = signal(false);
   readonly previewMarkdown = signal(false);
   readonly editingTaskId = signal<string | null>(null);
+  readonly editingTaskStatus = signal<TaskStatus>('PENDING');
   readonly reschedulingId = signal<string | null>(null);
   readonly rescheduleDate = signal<string>(addDays(this.today, 1));
   readonly errorMessage = signal<string | null>(null);
 
   readonly viewTabs: ReadonlyArray<{ key: DateViewTab; label: string }> = [
-    { key: 'today', label: 'Today' },
     { key: 'previous', label: 'Previous' },
-    { key: 'upcoming', label: 'Upcoming' },
-    { key: 'all', label: 'All Dates' }
+    { key: 'today', label: 'Today' },
+    { key: 'upcoming', label: 'Upcoming' }
   ];
 
   readonly taskForm = this.fb.nonNullable.group({
@@ -424,7 +451,7 @@ export class TasksComponent implements OnInit {
     description: [''],
     taskDate: [this.today, [Validators.required]],
     priority: ['MEDIUM' as TaskPriority, [Validators.required]],
-    status: ['PENDING' as TaskStatus, [Validators.required]]
+    isDaily: [false]
   });
 
   ngOnInit(): void {
@@ -435,18 +462,30 @@ export class TasksComponent implements OnInit {
     this.activeView.set(tab);
     if (tab === 'today') {
       this.selectedDate.set(this.today);
+    } else if (tab === 'upcoming') {
+      this.selectedDate.set(this.tomorrow);
+    } else if (tab === 'previous') {
+      this.selectedDate.set(addDays(this.today, -1));
     }
     this.loadTasks();
   }
 
-  onDateChange(date: string): void {
-    this.selectedDate.set(date);
-    this.activeView.set(date ? 'custom' : 'all');
-    this.loadTasks();
+  shiftDate(deltaDays: number): void {
+    const base = this.selectedDate() || this.today;
+    const nextDate = addDays(base, deltaDays);
+    this.onDateChange(nextDate);
   }
 
-  onStatusFilterChange(status: TaskStatus | ''): void {
-    this.statusFilter.set(status);
+  onDateChange(date: string): void {
+    const normalized = date || this.today;
+    this.selectedDate.set(normalized);
+    if (normalized === this.today) {
+      this.activeView.set('today');
+    } else if (normalized === this.tomorrow) {
+      this.activeView.set('upcoming');
+    } else {
+      this.activeView.set('custom');
+    }
     this.loadTasks();
   }
 
@@ -455,22 +494,20 @@ export class TasksComponent implements OnInit {
     this.errorMessage.set(null);
 
     const view = this.activeView();
-    const status = this.statusFilter() || undefined;
     const filters: {
       date?: string;
       startDate?: string;
       endDate?: string;
-      status?: TaskStatus;
-    } = { status };
+    } = {};
 
     if (view === 'today') {
       filters.date = this.today;
+    } else if (view === 'upcoming') {
+      filters.date = this.tomorrow;
     } else if (view === 'custom' && this.selectedDate()) {
       filters.date = this.selectedDate();
     } else if (view === 'previous') {
       filters.endDate = addDays(this.today, -1);
-    } else if (view === 'upcoming') {
-      filters.startDate = addDays(this.today, 1);
     }
 
     this.taskApi.getTasks(filters).subscribe({
@@ -488,26 +525,34 @@ export class TasksComponent implements OnInit {
 
   openCreateForm(): void {
     this.editingTaskId.set(null);
+    this.editingTaskStatus.set('PENDING');
     this.previewMarkdown.set(false);
+    const defaultDate =
+      this.activeView() === 'upcoming'
+        ? this.tomorrow
+        : this.activeView() === 'custom' && this.selectedDate()
+          ? this.selectedDate()
+          : this.today;
     this.taskForm.reset({
       title: '',
       description: '',
-      taskDate: this.activeView() === 'custom' && this.selectedDate() ? this.selectedDate() : this.today,
+      taskDate: defaultDate,
       priority: 'MEDIUM',
-      status: 'PENDING'
+      isDaily: false
     });
     this.formOpen.set(true);
   }
 
   openEditForm(task: TaskItem): void {
     this.editingTaskId.set(task.id);
+    this.editingTaskStatus.set(task.status);
     this.previewMarkdown.set(false);
     this.taskForm.reset({
       title: task.title,
       description: task.description ?? '',
       taskDate: task.taskDate,
       priority: task.priority,
-      status: task.status
+      isDaily: Boolean(task.isDaily)
     });
     this.formOpen.set(true);
   }
@@ -531,13 +576,15 @@ export class TasksComponent implements OnInit {
         description: raw.description || null,
         taskDate: raw.taskDate,
         priority: raw.priority,
-        status: raw.status
+        status: this.editingTaskStatus(),
+        isDaily: raw.isDaily
       })
       : this.taskApi.create({
         title: raw.title,
         description: raw.description || null,
         taskDate: raw.taskDate,
-        priority: raw.priority
+        priority: raw.priority,
+        isDaily: raw.isDaily
       });
 
     obs.subscribe({

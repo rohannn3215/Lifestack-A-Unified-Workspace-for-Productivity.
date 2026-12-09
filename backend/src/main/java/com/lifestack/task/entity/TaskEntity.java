@@ -37,6 +37,12 @@ public class TaskEntity extends BaseEntity {
     @Column(name = "completed_at")
     private Instant completedAt;
 
+    @Column(name = "is_daily", nullable = false)
+    private boolean isDaily = false;
+
+    @Column(name = "recurrence_group_id")
+    private UUID recurrenceGroupId;
+
     public UUID getUserId() {
         return userId;
     }
@@ -91,5 +97,21 @@ public class TaskEntity extends BaseEntity {
 
     public void setCompletedAt(Instant completedAt) {
         this.completedAt = completedAt;
+    }
+
+    public boolean isDaily() {
+        return isDaily;
+    }
+
+    public void setDaily(boolean daily) {
+        isDaily = daily;
+    }
+
+    public UUID getRecurrenceGroupId() {
+        return recurrenceGroupId;
+    }
+
+    public void setRecurrenceGroupId(UUID recurrenceGroupId) {
+        this.recurrenceGroupId = recurrenceGroupId;
     }
 }
