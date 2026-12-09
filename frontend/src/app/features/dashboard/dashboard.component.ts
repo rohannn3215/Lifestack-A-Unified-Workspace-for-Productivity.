@@ -125,7 +125,7 @@ import { StreakCalendarComponent } from '../../shared/components/streak-calendar
         <!-- Main Grid: Weekly Chart (Left) & Monthly Dot Calendar (Right) -->
         <div class="grid gap-8 border-b border-border pb-7 lg:grid-cols-12">
           <!-- Weekly Productivity Summary -->
-          <section class="flex flex-col justify-between lg:col-span-7 lg:border-r lg:border-border lg:pr-8">
+          <section class="flex flex-col justify-between lg:col-span-8 lg:border-r lg:border-border lg:pr-8">
             <div class="flex items-center justify-between border-b border-border pb-3">
               <div>
                 <h3 class="text-sm font-semibold text-ink">Weekly Productivity Summary</h3>
@@ -152,7 +152,7 @@ import { StreakCalendarComponent } from '../../shared/components/streak-calendar
           </section>
 
           <!-- Right-Side Monthly Streak Calendar -->
-          <div class="lg:col-span-5">
+          <div class="lg:col-span-4">
             <app-streak-calendar
               [streak]="data.streakSummary"
               [currentDate]="data.currentDate"
