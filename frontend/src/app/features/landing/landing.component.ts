@@ -29,14 +29,14 @@ type IntroStage = 'mark' | 'brand' | 'closing' | 'done';
               class="h-14 w-auto select-none object-contain ls-intro-mark-in sm:h-16"
             />
 
-            <!-- Stage 2: Slow Blurry Horizontal Wipe for Brand Name -->
+            <!-- Stage 2: Smooth Brand Name Fade & Settle -->
             <div
               class="overflow-hidden transition-[max-width] duration-[1050ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
               [class]="introStage() === 'mark' ? 'max-w-0' : 'max-w-[260px]'"
             >
               @if (introStage() !== 'mark') {
                 <span
-                  class="ls-intro-wordmark-wipe block whitespace-nowrap text-3xl font-semibold tracking-tight text-ink sm:text-4xl"
+                  class="ls-intro-wordmark-in block whitespace-nowrap text-3xl font-semibold tracking-tight text-ink sm:text-4xl"
                 >
                   Life<span class="text-accent-hover">stack</span>
                 </span>

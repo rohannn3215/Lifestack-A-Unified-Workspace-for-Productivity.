@@ -176,17 +176,17 @@ html.dark {
   }
 }
 
-@keyframes ls-intro-wordmark-wipe {
-  0% {
+@keyframes ls-intro-wordmark-in {
+  from {
     opacity: 0;
-    transform: translateX(-14px);
-    clip-path: inset(0 100% 0 0);
+    transform: translateY(8px) scale(0.96);
+    letter-spacing: 0.04em;
   }
 
-  100% {
+  to {
     opacity: 1;
-    transform: translateX(0);
-    clip-path: inset(0 0% 0 0);
+    transform: translateY(0) scale(1);
+    letter-spacing: -0.025em;
   }
 }
 
@@ -195,9 +195,9 @@ html.dark {
   will-change: transform, opacity;
 }
 
-.ls-intro-wordmark-wipe {
-  animation: ls-intro-wordmark-wipe 1150ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: transform, opacity, clip-path;
+.ls-intro-wordmark-in {
+  animation: ls-intro-wordmark-in 950ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+  will-change: transform, opacity;
 }
 
 html.ls-theme-transitioning,
