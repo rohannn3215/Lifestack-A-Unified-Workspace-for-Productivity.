@@ -8,8 +8,6 @@ import { BadgeType } from '../../core/models/lifestack.models';
     <div
       class="relative inline-flex shrink-0 items-center justify-center select-none"
       [class]="sizeClass()"
-      [class.opacity-40]="!earned()"
-      [class.grayscale]="!earned()"
     >
       @if (earned() && animated()) {
         <div

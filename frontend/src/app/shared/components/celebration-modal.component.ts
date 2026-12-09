@@ -1,7 +1,9 @@
+import { DatePipe } from '@angular/common';
 import { Component, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CheckCircle2, Flame, LucideAngularModule, Sparkles, Trophy, X } from 'lucide-angular';
+import { CalendarCheck2, CheckCircle2, Flame, LucideAngularModule, Sparkles, Trophy, X } from 'lucide-angular';
 import { BadgeProgress, TaskCelebration } from '../../core/models/lifestack.models';
+import { toLocalIsoDate } from '../../core/utils/date.utils';
 import { BadgeEmblemComponent } from './badge-emblem.component';
 
 interface CelebrationSpark {
@@ -17,7 +19,7 @@ interface CelebrationSpark {
 @Component({
   selector: 'app-celebration-modal',
   standalone: true,
-  imports: [RouterLink, LucideAngularModule, BadgeEmblemComponent],
+  imports: [DatePipe, RouterLink, LucideAngularModule, BadgeEmblemComponent],
   template: `
     @if (celebration(); as modal) {
       <div
@@ -114,10 +116,15 @@ interface CelebrationSpark {
               }
 
               @if (modal.dayCompleted) {
-                <div class="ls-stagger-2 mt-4 inline-flex items-center gap-2 rounded-full border border-border bg-elevated/90 px-4 py-1.5 text-xs">
+                <div class="ls-stagger-2 mt-4 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-border bg-elevated/90 px-4 py-1.5 text-xs">
                   <lucide-icon [img]="flameIcon" class="ls-streak-bump h-3.5 w-3.5 text-amber-500" />
                   <span class="font-medium tabular-nums text-ink">
-                    Today completed · {{ modal.currentStreakDays }} day streak
+                    @if (modal.completedDate && !isTodayDate(modal.completedDate)) {
+                      {{ modal.completedDate | date: 'MMM d, y' }} completed
+                    } @else {
+                      Today completed
+                    }
+                    · {{ modal.currentStreakDays }} day streak
                   </span>
                 </div>
               }
@@ -193,8 +200,19 @@ interface CelebrationSpark {
                 Congratulations, {{ userFirstName() }}!
               </h3>
               <p class="ls-stagger-2 mt-1.5 text-sm text-ink-muted">
-                You have completed today's tasks!
+                @if (modal.completedDate && !isTodayDate(modal.completedDate)) {
+                  You have completed all tasks for {{ modal.completedDate | date: 'EEE, MMM d, y' }}!
+                } @else {
+                  You have completed today's tasks!
+                }
               </p>
+
+              @if (modal.completedDate; as doneDate) {
+                <div class="ls-stagger-2 mt-2 inline-flex items-center gap-1.5 rounded-full border border-border bg-elevated/80 px-3 py-1 text-[11px] font-medium text-ink-muted">
+                  <lucide-icon [img]="dateIcon" class="h-3 w-3 text-accent" />
+                  <span>{{ doneDate | date: 'EEEE, MMMM d, y' }}</span>
+                </div>
+              }
 
               <!-- Streak Counter Pill -->
               <div class="ls-stagger-2 ls-streak-bump mt-5 inline-flex items-center gap-2.5 rounded-2xl border border-amber-500/35 bg-amber-500/12 px-5 py-2.5 shadow-inner">
@@ -246,6 +264,8 @@ export class CelebrationModalComponent {
   readonly sparklesIcon = Sparkles;
   readonly trophyIcon = Trophy;
   readonly checkCircleIcon = CheckCircle2;
+  readonly dateIcon = CalendarCheck2;
+  private readonly todayIso = toLocalIsoDate();
 
   readonly sparkles: CelebrationSpark[] = [
     { tx: '-115px', ty: '-75px', rot: '160deg', delay: '60ms', goldColor: '#fbbf24', dailyColor: '#34d399', size: '7px' },
@@ -266,6 +286,10 @@ export class CelebrationModalComponent {
 
   hasBadges(modal: TaskCelebration): boolean {
     return (modal.newlyEarnedBadges?.length ?? 0) > 0;
+  }
+
+  isTodayDate(dateStr?: string): boolean {
+    return !dateStr || dateStr === this.todayIso;
   }
 
   isGold(modal: TaskCelebration): boolean {

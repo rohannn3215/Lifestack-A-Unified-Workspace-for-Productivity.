@@ -255,4 +255,5 @@ export interface TaskCelebration {
   dayCompleted: boolean;
   currentStreakDays: number;
   newlyEarnedBadges: EarnedBadge[];
+  completedDate?: string;
 }

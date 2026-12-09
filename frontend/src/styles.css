@@ -276,10 +276,10 @@ html.ls-theme-transitioning *::after {
 
 @keyframes ls-badge-shimmer {
   0% {
-    transform: translateX(-120%) skewX(-18deg);
+    transform: translateX(-100%);
   }
   100% {
-    transform: translateX(260%) skewX(-18deg);
+    transform: translateX(100%);
   }
 }
 
@@ -315,7 +315,7 @@ html.ls-theme-transitioning *::after {
 }
 
 .ls-badge-shimmer {
-  animation: ls-badge-shimmer 3.4s ease-in-out infinite;
+  animation: ls-badge-shimmer 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 .ls-pop-in {

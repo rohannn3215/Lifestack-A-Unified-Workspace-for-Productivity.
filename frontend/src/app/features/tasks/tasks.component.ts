@@ -89,9 +89,12 @@ type DateViewTab = 'previous' | 'today' | 'upcoming' | 'custom';
             data-testid="weekly-badge-banner"
             class="group relative mt-4 flex items-center justify-between gap-3 overflow-hidden rounded-xl border border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-amber-400/5 to-transparent px-4 py-2.5 transition-colors hover:border-amber-400/60"
           >
-            <div
-              class="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-transparent via-amber-300/20 to-transparent ls-badge-shimmer"
-            ></div>
+            <div class="pointer-events-none absolute inset-0 overflow-hidden">
+              <div
+                class="ls-badge-shimmer h-full w-full"
+                style="background: linear-gradient(105deg, transparent 36%, rgba(252, 211, 77, 0.26) 50%, transparent 64%);"
+              ></div>
+            </div>
             <div class="relative flex min-w-0 items-center gap-3">
               <app-badge-emblem type="WEEKLY_GOLD" [earned]="true" [animated]="true" size="sm" />
               <div class="min-w-0">
@@ -677,11 +680,11 @@ export class TasksComponent implements OnInit {
         this.loadTasks();
         this.badgeApi.refresh(this.today);
         const c = updated.celebration;
-        if (
-          c &&
-          (c.newlyEarnedBadges.length > 0 || (c.dayCompleted && task.taskDate === this.today))
-        ) {
-          this.celebration.set(c);
+        if (c && (c.newlyEarnedBadges.length > 0 || c.dayCompleted)) {
+          this.celebration.set({
+            ...c,
+            completedDate: updated.taskDate || task.taskDate
+          });
         }
       },
       error: () => this.errorMessage.set('Could not update task status.')
