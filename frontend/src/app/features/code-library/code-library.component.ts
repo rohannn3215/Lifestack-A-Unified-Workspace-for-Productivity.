@@ -17,7 +17,7 @@ import {
   Upload,
   X
 } from 'lucide-angular';
-import { catchError, forkJoin, map, of } from 'rxjs';
+import { catchError, concatMap, from, map, of, toArray } from 'rxjs';
 import { BreadcrumbItem, CodeNode } from '../../core/models/lifestack.models';
 import { CodeApiService } from '../../core/services/code-api.service';
 
@@ -125,7 +125,6 @@ export function inferLanguageFromFilename(fileName: string): SupportedLanguage {
           #fileUploadInput
           type="file"
           multiple
-          [accept]="acceptedFileTypes"
           class="hidden"
           (change)="onFileInputSelected($event)"
         />
@@ -144,10 +143,11 @@ export function inferLanguageFromFilename(fileName: string): SupportedLanguage {
             type="button"
             [disabled]="uploading()"
             (click)="triggerFileUpload()"
+            title="Select one or multiple code files (Ctrl/Shift-click) to upload into this folder"
             class="inline-flex items-center gap-1.5 rounded-lg border border-border bg-elevated px-3 py-2 text-xs font-medium text-ink transition-colors hover:border-accent-border hover:text-accent-hover disabled:opacity-60"
           >
             <lucide-icon [img]="uploadIcon" [size]="14" />
-            <span>{{ uploading() ? 'Uploading...' : 'Upload Files' }}</span>
+            <span>{{ uploading() ? (uploadProgress() ? 'Uploading ' + uploadProgress() + '...' : 'Uploading...') : 'Upload Files' }}</span>
           </button>
 
           <button
@@ -268,7 +268,6 @@ export function inferLanguageFromFilename(fileName: string): SupportedLanguage {
                     Load from device
                     <input
                       type="file"
-                      [accept]="acceptedFileTypes"
                       class="hidden"
                       (change)="onFormFileLoad($event)"
                     />
@@ -516,8 +515,6 @@ export class CodeLibraryComponent implements OnInit {
   readonly clockIcon = Clock;
 
   readonly languages = SUPPORTED_LANGUAGES;
-  readonly acceptedFileTypes =
-    '.java,.ts,.tsx,.mts,.cts,.js,.jsx,.mjs,.cjs,.sql,.py,.html,.htm,.css,.scss,.sass,.less,.json,.yml,.yaml,.md,.markdown,.sh,.bash,.zsh,.ps1,.go,.rs,.cpp,.cc,.cxx,.hpp,.hh,.c,.h,.cs,.xml,.svg,.txt,.properties,.gradle';
 
   readonly currentFolderId = signal<string | null>(null);
   readonly searchQuery = signal<string>('');
@@ -527,6 +524,7 @@ export class CodeLibraryComponent implements OnInit {
   readonly loading = signal(false);
   readonly saving = signal(false);
   readonly uploading = signal(false);
+  readonly uploadProgress = signal<string | null>(null);
   readonly isDraggingOver = signal(false);
   readonly folderFormOpen = signal(false);
   readonly fileFormOpen = signal(false);
@@ -627,75 +625,84 @@ export class CodeLibraryComponent implements OnInit {
   private async uploadSelectedFiles(files: File[]): Promise<void> {
     if (this.uploading()) return;
     this.uploading.set(true);
+    this.uploadProgress.set(null);
     this.errorMessage.set(null);
     this.uploadNotice.set(null);
 
     const validationErrors: string[] = [];
-    const requests = [];
+    const parsedFiles: { name: string; language: SupportedLanguage; content: string }[] = [];
 
     for (const file of files) {
       const parsed = await this.readCodeFile(file);
       if ('error' in parsed) {
         validationErrors.push(parsed.error);
-        continue;
+      } else {
+        parsedFiles.push(parsed);
       }
-
-      requests.push(
-        this.codeApi
-          .createFile({
-            name: parsed.name,
-            parentId: this.currentFolderId(),
-            language: parsed.language,
-            content: parsed.content,
-            githubUrl: null
-          })
-          .pipe(
-            map(() => ({ ok: true as const, name: parsed.name })),
-            catchError((err) =>
-              of({
-                ok: false as const,
-                name: parsed.name,
-                error: (err.error?.message as string | undefined) || 'Upload failed'
-              })
-            )
-          )
-      );
     }
 
-    if (requests.length === 0) {
+    if (parsedFiles.length === 0) {
       this.uploading.set(false);
       this.errorMessage.set(validationErrors.join(' · ') || 'No valid code files selected.');
       return;
     }
 
-    forkJoin(requests).subscribe({
-      next: (results) => {
-        this.uploading.set(false);
-        const succeeded = results.filter((r) => r.ok);
-        const failed = results.filter((r) => !r.ok);
+    const total = parsedFiles.length;
+    from(parsedFiles.map((parsed, idx) => ({ parsed, idx })))
+      .pipe(
+        concatMap(({ parsed, idx }) => {
+          this.uploadProgress.set(`${idx + 1}/${total}`);
+          return this.codeApi
+            .createFile({
+              name: parsed.name,
+              parentId: this.currentFolderId(),
+              language: parsed.language,
+              content: parsed.content,
+              githubUrl: null
+            })
+            .pipe(
+              map(() => ({ ok: true as const, name: parsed.name })),
+              catchError((err) =>
+                of({
+                  ok: false as const,
+                  name: parsed.name,
+                  error: (err.error?.message as string | undefined) || 'Upload failed'
+                })
+              )
+            );
+        }),
+        toArray()
+      )
+      .subscribe({
+        next: (results) => {
+          this.uploading.set(false);
+          this.uploadProgress.set(null);
+          const succeeded = results.filter((r) => r.ok);
+          const failed = results.filter((r) => !r.ok);
 
-        if (succeeded.length > 0) {
-          this.uploadNotice.set(
-            succeeded.length === 1
-              ? `Uploaded "${succeeded[0].name}" to current folder.`
-              : `Uploaded ${succeeded.length} code files to current folder.`
-          );
-          this.loadVault();
-        }
+          if (succeeded.length > 0) {
+            this.uploadNotice.set(
+              succeeded.length === 1
+                ? `Uploaded "${succeeded[0].name}" to current folder.`
+                : `Uploaded ${succeeded.length} code files to current folder.`
+            );
+            this.loadVault();
+          }
 
-        const failureMessages = [
-          ...validationErrors,
-          ...failed.map((f) => `${f.name}: ${'error' in f ? f.error : 'Upload failed'}`)
-        ];
-        if (failureMessages.length > 0) {
-          this.errorMessage.set(failureMessages.join(' · '));
+          const failureMessages = [
+            ...validationErrors,
+            ...failed.map((f) => `${f.name}: ${'error' in f ? f.error : 'Upload failed'}`)
+          ];
+          if (failureMessages.length > 0) {
+            this.errorMessage.set(failureMessages.join(' · '));
+          }
+        },
+        error: () => {
+          this.uploading.set(false);
+          this.uploadProgress.set(null);
+          this.errorMessage.set('Failed to upload selected files.');
         }
-      },
-      error: () => {
-        this.uploading.set(false);
-        this.errorMessage.set('Failed to upload selected files.');
-      }
-    });
+      });
   }
 
   private async readCodeFile(
