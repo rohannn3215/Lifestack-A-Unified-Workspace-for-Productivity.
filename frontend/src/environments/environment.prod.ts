@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://lifestack-api.onrender.com/api/v1'
+  apiUrl: 'https://lifestack-api-h8b0.onrender.com/api/v1'
 };
