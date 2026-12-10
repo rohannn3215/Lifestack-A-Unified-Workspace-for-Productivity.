@@ -557,8 +557,10 @@ export class TasksComponent implements OnInit {
     this.loadTasks();
   }
 
-  loadTasks(): void {
-    this.loading.set(true);
+  loadTasks(showLoader = true): void {
+    if (showLoader) {
+      this.loading.set(true);
+    }
     this.errorMessage.set(null);
 
     const view = this.activeView();
@@ -659,7 +661,7 @@ export class TasksComponent implements OnInit {
       next: () => {
         this.saving.set(false);
         this.closeForm();
-        this.loadTasks();
+        this.loadTasks(false);
         this.badgeApi.refresh(this.today);
       },
       error: () => {
@@ -675,9 +677,28 @@ export class TasksComponent implements OnInit {
   }
 
   setStatus(task: TaskItem, status: TaskStatus): void {
+    const previousStatus = task.status;
+    this.errorMessage.set(null);
+
+    const optimisticTasks = this.tasks().map((item) =>
+      item.id === task.id
+        ? {
+            ...item,
+            status,
+            completedAt: status === 'COMPLETED' ? new Date().toISOString() : null
+          }
+        : item
+    );
+    this.tasks.set(optimisticTasks);
+    this.summary.set(this.computeSummary(optimisticTasks));
+
     this.taskApi.updateStatus(task.id, status, this.today).subscribe({
       next: (updated) => {
-        this.loadTasks();
+        const merged = this.tasks().map((item) =>
+          item.id === updated.id ? { ...item, ...updated } : item
+        );
+        this.tasks.set(merged);
+        this.summary.set(this.computeSummary(merged));
         this.badgeApi.refresh(this.today);
         const c = updated.celebration;
         if (c && (c.newlyEarnedBadges.length > 0 || c.dayCompleted)) {
@@ -687,8 +708,33 @@ export class TasksComponent implements OnInit {
           });
         }
       },
-      error: () => this.errorMessage.set('Could not update task status.')
+      error: () => {
+        const reverted = this.tasks().map((item) =>
+          item.id === task.id ? { ...item, status: previousStatus } : item
+        );
+        this.tasks.set(reverted);
+        this.summary.set(this.computeSummary(reverted));
+        this.errorMessage.set('Could not update task status.');
+      }
     });
+  }
+
+  private computeSummary(items: ReadonlyArray<TaskItem>): TaskSummary {
+    const totalTasks = items.length;
+    const cancelledTasks = items.filter((t) => t.status === 'CANCELLED').length;
+    const plannedTasks = totalTasks - cancelledTasks;
+    const completedTasks = items.filter((t) => t.status === 'COMPLETED').length;
+    const pendingTasks = items.filter((t) => t.status === 'PENDING').length;
+    const completionPercentage =
+      plannedTasks > 0 ? Math.round((completedTasks * 100) / plannedTasks) : 0;
+    return {
+      totalTasks,
+      plannedTasks,
+      completedTasks,
+      pendingTasks,
+      cancelledTasks,
+      completionPercentage
+    };
   }
 
   dismissCelebration(): void {
@@ -706,7 +752,7 @@ export class TasksComponent implements OnInit {
     this.taskApi.reschedule(task.id, nextDate).subscribe({
       next: () => {
         this.reschedulingId.set(null);
-        this.loadTasks();
+        this.loadTasks(false);
         this.badgeApi.refresh(this.today);
       },
       error: () => this.errorMessage.set('Could not reschedule task.')
@@ -716,7 +762,7 @@ export class TasksComponent implements OnInit {
   deleteTask(task: TaskItem): void {
     this.taskApi.delete(task.id).subscribe({
       next: () => {
-        this.loadTasks();
+        this.loadTasks(false);
         this.badgeApi.refresh(this.today);
       },
       error: () => this.errorMessage.set('Could not delete task.')

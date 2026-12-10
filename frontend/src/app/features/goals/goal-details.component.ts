@@ -242,8 +242,10 @@ export class GoalDetailsComponent implements OnInit {
     }
   }
 
-  loadGoal(id: string): void {
-    this.loading.set(true);
+  loadGoal(id: string, showLoader = true): void {
+    if (showLoader) {
+      this.loading.set(true);
+    }
     this.goalApi.getGoalById(id).subscribe({
       next: (data) => {
         this.goal.set(data);
@@ -272,7 +274,7 @@ export class GoalDetailsComponent implements OnInit {
       next: () => {
         this.saving.set(false);
         this.cancelEditMilestone();
-        this.loadGoal(goalId);
+        this.loadGoal(goalId, false);
       },
       error: () => {
         this.saving.set(false);
@@ -294,19 +296,68 @@ export class GoalDetailsComponent implements OnInit {
     this.milestoneForm.reset({ title: '', weight: 1 });
   }
 
-  toggleMilestone(goalId: string, milestone: MilestoneItem): void {
+  toggleMilestone(_goalId: string, milestone: MilestoneItem): void {
+    const previousCompleted = milestone.isCompleted;
+    const nextCompleted = !previousCompleted;
+    this.errorMessage.set(null);
+
+    const current = this.goal();
+    if (current) {
+      const nextMilestones = current.milestones.map((m) =>
+        m.id === milestone.id ? { ...m, isCompleted: nextCompleted } : m
+      );
+      this.goal.set(this.rebuildGoal(current, nextMilestones));
+    }
+
     this.goalApi
-      .updateMilestone(milestone.id, { isCompleted: !milestone.isCompleted })
+      .updateMilestone(milestone.id, { isCompleted: nextCompleted })
       .subscribe({
-        next: () => this.loadGoal(goalId),
-        error: () => this.errorMessage.set('Could not update milestone.')
+        next: (updatedMilestone) => {
+          const latest = this.goal();
+          if (latest) {
+            const merged = latest.milestones.map((m) =>
+              m.id === updatedMilestone.id ? updatedMilestone : m
+            );
+            this.goal.set(this.rebuildGoal(latest, merged));
+          }
+        },
+        error: () => {
+          const latest = this.goal();
+          if (latest) {
+            const reverted = latest.milestones.map((m) =>
+              m.id === milestone.id ? { ...m, isCompleted: previousCompleted } : m
+            );
+            this.goal.set(this.rebuildGoal(latest, reverted));
+          }
+          this.errorMessage.set('Could not update milestone.');
+        }
       });
   }
 
   deleteMilestone(goalId: string, milestoneId: string): void {
     this.goalApi.deleteMilestone(milestoneId).subscribe({
-      next: () => this.loadGoal(goalId),
+      next: () => this.loadGoal(goalId, false),
       error: () => this.errorMessage.set('Could not delete milestone.')
     });
+  }
+
+  private rebuildGoal(goal: GoalItem, nextMilestones: MilestoneItem[]): GoalItem {
+    const totalMilestones = nextMilestones.length;
+    const completedMilestones = nextMilestones.filter((m) => m.isCompleted).length;
+    const totalWeight = nextMilestones.reduce((sum, m) => sum + m.weight, 0);
+    const completedWeight = nextMilestones
+      .filter((m) => m.isCompleted)
+      .reduce((sum, m) => sum + m.weight, 0);
+    const progressPercentage =
+      totalWeight > 0 ? Math.round((completedWeight * 100) / totalWeight) : 0;
+    return {
+      ...goal,
+      milestones: nextMilestones,
+      totalMilestones,
+      completedMilestones,
+      totalWeight,
+      completedWeight,
+      progressPercentage
+    };
   }
 }

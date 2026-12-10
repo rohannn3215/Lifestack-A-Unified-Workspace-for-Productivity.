@@ -255,8 +255,10 @@ export class TechnologyDetailsComponent implements OnInit {
     }
   }
 
-  loadTechnology(id: string): void {
-    this.loading.set(true);
+  loadTechnology(id: string, showLoader = true): void {
+    if (showLoader) {
+      this.loading.set(true);
+    }
     this.learningApi.getById(id).subscribe({
       next: (data) => {
         this.technology.set(data);
@@ -292,7 +294,7 @@ export class TechnologyDetailsComponent implements OnInit {
         next: () => {
           this.saving.set(false);
           this.newTopicsInput.set('');
-          this.loadTechnology(techId);
+          this.loadTechnology(techId, false);
         },
         error: () => {
           this.saving.set(false);
@@ -301,11 +303,39 @@ export class TechnologyDetailsComponent implements OnInit {
       });
   }
 
-  toggleTopic(techId: string, topic: TopicItem): void {
-    const nextStatus: TopicStatus = topic.status === 'COMPLETED' ? 'PENDING' : 'COMPLETED';
+  toggleTopic(_techId: string, topic: TopicItem): void {
+    const previousStatus = topic.status;
+    const nextStatus: TopicStatus = previousStatus === 'COMPLETED' ? 'PENDING' : 'COMPLETED';
+    this.errorMessage.set(null);
+
+    const current = this.technology();
+    if (current) {
+      const nextTopics = current.topics.map((item) =>
+        item.id === topic.id ? { ...item, status: nextStatus } : item
+      );
+      this.technology.set(this.rebuildTechnology(current, nextTopics));
+    }
+
     this.learningApi.updateTopic(topic.id, { status: nextStatus }).subscribe({
-      next: () => this.loadTechnology(techId),
-      error: () => this.errorMessage.set('Could not update topic.')
+      next: (updatedTopic) => {
+        const latest = this.technology();
+        if (latest) {
+          const mergedTopics = latest.topics.map((item) =>
+            item.id === updatedTopic.id ? updatedTopic : item
+          );
+          this.technology.set(this.rebuildTechnology(latest, mergedTopics));
+        }
+      },
+      error: () => {
+        const latest = this.technology();
+        if (latest) {
+          const revertedTopics = latest.topics.map((item) =>
+            item.id === topic.id ? { ...item, status: previousStatus } : item
+          );
+          this.technology.set(this.rebuildTechnology(latest, revertedTopics));
+        }
+        this.errorMessage.set('Could not update topic.');
+      }
     });
   }
 
@@ -330,7 +360,7 @@ export class TechnologyDetailsComponent implements OnInit {
       next: () => {
         this.editingTopicId.set(null);
         this.editingTopicTitle.set('');
-        this.loadTechnology(techId);
+        this.loadTechnology(techId, false);
       },
       error: () => this.errorMessage.set('Could not rename topic.')
     });
@@ -338,8 +368,24 @@ export class TechnologyDetailsComponent implements OnInit {
 
   deleteTopic(techId: string, topicId: string): void {
     this.learningApi.deleteTopic(topicId).subscribe({
-      next: () => this.loadTechnology(techId),
+      next: () => this.loadTechnology(techId, false),
       error: () => this.errorMessage.set('Could not delete topic.')
     });
+  }
+
+  private rebuildTechnology(tech: TechnologyItem, nextTopics: TopicItem[]): TechnologyItem {
+    const totalTopics = nextTopics.length;
+    const completedTopics = nextTopics.filter((t) => t.status === 'COMPLETED').length;
+    const remainingTopics = totalTopics - completedTopics;
+    const progressPercentage =
+      totalTopics > 0 ? Math.round((completedTopics * 100) / totalTopics) : 0;
+    return {
+      ...tech,
+      topics: nextTopics,
+      totalTopics,
+      completedTopics,
+      remainingTopics,
+      progressPercentage
+    };
   }
 }
