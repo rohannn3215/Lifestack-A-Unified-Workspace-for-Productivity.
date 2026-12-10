@@ -4,6 +4,7 @@ import {
   Award,
   BarChart3,
   BookOpen,
+  Briefcase,
   CheckSquare,
   Code2,
   LayoutDashboard,
@@ -164,6 +165,7 @@ export class SidebarComponent {
   readonly primaryNav: ReadonlyArray<NavItem> = [
     { label: 'Dashboard', route: '/dashboard', icon: LayoutDashboard, exact: true },
     { label: 'Daily Tasks', route: '/tasks', icon: CheckSquare },
+    { label: 'Job Applications', route: '/job-applications', icon: Briefcase },
     { label: 'Goals', route: '/goals', icon: Target },
     { label: 'Learning Tracker', route: '/learning', icon: BookOpen },
     { label: 'Code Library', route: '/code-library', icon: Code2 },

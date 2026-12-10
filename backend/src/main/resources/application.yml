@@ -44,3 +44,8 @@ app:
     google:
       client-id: ${GOOGLE_CLIENT_ID:}
       client-secret: ${GOOGLE_CLIENT_SECRET:}
+  backup:
+    url: ${BACKUP_DATABASE_URL:}
+    username: ${BACKUP_DATABASE_USERNAME:}
+    password: ${BACKUP_DATABASE_PASSWORD:}
+    interval-ms: ${BACKUP_SYNC_INTERVAL_MS:120000}

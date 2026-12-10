@@ -35,6 +35,14 @@ export const routes: Routes = [
         data: { title: 'Daily Tasks' }
       },
       {
+        path: 'job-applications',
+        loadComponent: () =>
+          import('./features/job-applications/job-applications.component').then(
+            (m) => m.JobApplicationsComponent
+          ),
+        data: { title: 'Job Applications' }
+      },
+      {
         path: 'goals',
         loadComponent: () =>
           import('./features/goals/goals.component').then((m) => m.GoalsComponent),

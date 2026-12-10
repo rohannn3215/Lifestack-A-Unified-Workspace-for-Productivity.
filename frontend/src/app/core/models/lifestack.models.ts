@@ -257,3 +257,38 @@ export interface TaskCelebration {
   newlyEarnedBadges: EarnedBadge[];
   completedDate?: string;
 }
+
+export type JobPlatform =
+  | 'GMAIL'
+  | 'LINKEDIN'
+  | 'NAUKARI'
+  | 'COMPANY_CAREER'
+  | 'INDEED'
+  | 'UNSTOP'
+  | 'WELLFOUND'
+  | 'BUILT_IN';
+
+export interface JobApplicationItem {
+  id: string;
+  companyName: string;
+  appliedOn: JobPlatform;
+  appliedDate: string;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface JobApplicationListResponse {
+  applications: JobApplicationItem[];
+  totalCount: number;
+  todayCount: number;
+}
+
+export interface BackupStatus {
+  enabled: boolean;
+  targetDatabase: string;
+  status: string;
+  lastSyncAt: string | null;
+  lastSyncedRows: number;
+  lastError: string | null;
+}
