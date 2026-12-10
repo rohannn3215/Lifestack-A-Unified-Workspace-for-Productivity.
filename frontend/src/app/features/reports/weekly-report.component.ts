@@ -13,6 +13,7 @@ import {
 import { WeeklyReport } from '../../core/models/lifestack.models';
 import { ReportApiService } from '../../core/services/report-api.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { TabCacheStore } from '../../core/services/tab-cache.store';
 import { addDays, getMondayOfWeek, toLocalIsoDate } from '../../core/utils/date.utils';
 import { EchartComponent } from '../../shared/components/echart.component';
 import { ProgressBarComponent } from '../../shared/components/progress-bar.component';
@@ -213,6 +214,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
 export class WeeklyReportComponent implements OnInit {
   private readonly reportApi = inject(ReportApiService);
   private readonly themeService = inject(ThemeService);
+  private readonly tabCache = inject(TabCacheStore);
 
   readonly prevIcon = ChevronLeft;
   readonly nextIcon = ChevronRight;
@@ -288,16 +290,27 @@ export class WeeklyReportComponent implements OnInit {
   }
 
   loadReport(): void {
-    this.loading.set(true);
+    const start = this.weekStart();
+    const cacheKey = `report:${start}`;
+    const cached = this.tabCache.get<WeeklyReport>(cacheKey);
+    if (cached) {
+      this.report.set(cached);
+      this.loading.set(false);
+    } else {
+      this.loading.set(true);
+    }
     this.errorMessage.set(null);
-    this.reportApi.getWeeklyReport(this.weekStart()).subscribe({
+    this.reportApi.getWeeklyReport(start).subscribe({
       next: (data) => {
+        this.tabCache.set(cacheKey, data);
         this.report.set(data);
         this.loading.set(false);
       },
       error: () => {
         this.loading.set(false);
-        this.errorMessage.set('Failed to load weekly report.');
+        if (!cached) {
+          this.errorMessage.set('Failed to load weekly report.');
+        }
       }
     });
   }

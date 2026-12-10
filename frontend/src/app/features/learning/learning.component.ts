@@ -8,6 +8,7 @@ import {
   TechnologyLevel
 } from '../../core/models/lifestack.models';
 import { LearningApiService } from '../../core/services/learning-api.service';
+import { TabCacheStore } from '../../core/services/tab-cache.store';
 import { ProgressBarComponent } from '../../shared/components/progress-bar.component';
 
 @Component({
@@ -227,6 +228,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
 export class LearningComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly learningApi = inject(LearningApiService);
+  private readonly tabCache = inject(TabCacheStore);
 
   readonly plusIcon = Plus;
   readonly closeIcon = X;
@@ -269,16 +271,26 @@ export class LearningComponent implements OnInit {
     this.loadOverview();
   }
 
-  loadOverview(): void {
-    this.loading.set(true);
+  loadOverview(showLoader = true): void {
+    const cacheKey = 'learning:overview';
+    const cached = this.tabCache.get<LearningOverview>(cacheKey);
+    if (cached) {
+      this.overview.set(cached);
+      this.loading.set(false);
+    } else if (showLoader) {
+      this.loading.set(true);
+    }
     this.learningApi.getOverview().subscribe({
       next: (data) => {
+        this.tabCache.set(cacheKey, data);
         this.overview.set(data);
         this.loading.set(false);
       },
       error: () => {
         this.loading.set(false);
-        this.errorMessage.set('Failed to load technologies.');
+        if (!cached) {
+          this.errorMessage.set('Failed to load technologies.');
+        }
       }
     });
   }
@@ -319,7 +331,9 @@ export class LearningComponent implements OnInit {
       next: () => {
         this.saving.set(false);
         this.closeForm();
-        this.loadOverview();
+        this.tabCache.deletePrefix('learning:');
+        this.tabCache.deletePrefix('dashboard:');
+        this.loadOverview(false);
       },
       error: (err) => {
         this.saving.set(false);
@@ -330,7 +344,11 @@ export class LearningComponent implements OnInit {
 
   deleteTechnology(tech: TechnologyItem): void {
     this.learningApi.deleteTechnology(tech.id).subscribe({
-      next: () => this.loadOverview(),
+      next: () => {
+        this.tabCache.deletePrefix('learning:');
+        this.tabCache.deletePrefix('dashboard:');
+        this.loadOverview(false);
+      },
       error: () => this.errorMessage.set('Could not delete technology.')
     });
   }

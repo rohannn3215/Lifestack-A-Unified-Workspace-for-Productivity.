@@ -14,6 +14,7 @@ import {
 } from 'lucide-angular';
 import { GoalItem, MilestoneItem } from '../../core/models/lifestack.models';
 import { GoalApiService } from '../../core/services/goal-api.service';
+import { TabCacheStore } from '../../core/services/tab-cache.store';
 import { ProgressBarComponent } from '../../shared/components/progress-bar.component';
 
 @Component({
@@ -215,6 +216,7 @@ export class GoalDetailsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder);
   private readonly goalApi = inject(GoalApiService);
+  private readonly tabCache = inject(TabCacheStore);
 
   readonly backIcon = ArrowLeft;
   readonly calendarIcon = Calendar;
@@ -243,17 +245,25 @@ export class GoalDetailsComponent implements OnInit {
   }
 
   loadGoal(id: string, showLoader = true): void {
-    if (showLoader) {
+    const cacheKey = `goals:detail:${id}`;
+    const cached = this.tabCache.get<GoalItem>(cacheKey);
+    if (cached) {
+      this.goal.set(cached);
+      this.loading.set(false);
+    } else if (showLoader) {
       this.loading.set(true);
     }
     this.goalApi.getGoalById(id).subscribe({
       next: (data) => {
+        this.tabCache.set(cacheKey, data);
         this.goal.set(data);
         this.loading.set(false);
       },
       error: () => {
         this.loading.set(false);
-        this.errorMessage.set('Goal not found.');
+        if (!cached) {
+          this.errorMessage.set('Goal not found.');
+        }
       }
     });
   }
@@ -318,7 +328,14 @@ export class GoalDetailsComponent implements OnInit {
             const merged = latest.milestones.map((m) =>
               m.id === updatedMilestone.id ? updatedMilestone : m
             );
-            this.goal.set(this.rebuildGoal(latest, merged));
+            const rebuilt = this.rebuildGoal(latest, merged);
+            this.goal.set(rebuilt);
+            this.tabCache.set(`goals:detail:${latest.id}`, rebuilt);
+            this.tabCache.deletePrefix('goals:ALL');
+            this.tabCache.deletePrefix('goals:ACTIVE');
+            this.tabCache.deletePrefix('goals:COMPLETED');
+            this.tabCache.deletePrefix('goals:ARCHIVED');
+            this.tabCache.deletePrefix('dashboard:');
           }
         },
         error: () => {

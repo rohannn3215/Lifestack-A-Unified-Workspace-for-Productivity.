@@ -13,6 +13,7 @@ import {
 } from 'lucide-angular';
 import { GoalItem, GoalStatus } from '../../core/models/lifestack.models';
 import { GoalApiService } from '../../core/services/goal-api.service';
+import { TabCacheStore } from '../../core/services/tab-cache.store';
 import { ProgressBarComponent } from '../../shared/components/progress-bar.component';
 
 @Component({
@@ -241,6 +242,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
 export class GoalsComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly goalApi = inject(GoalApiService);
+  private readonly tabCache = inject(TabCacheStore);
 
   readonly plusIcon = Plus;
   readonly closeIcon = X;
@@ -280,16 +282,27 @@ export class GoalsComponent implements OnInit {
     this.loadGoals();
   }
 
-  loadGoals(): void {
-    this.loading.set(true);
-    this.goalApi.getGoals(this.activeStatus() ?? undefined).subscribe({
+  loadGoals(showLoader = true): void {
+    const status = this.activeStatus();
+    const cacheKey = `goals:${status ?? 'ALL'}`;
+    const cached = this.tabCache.get<GoalItem[]>(cacheKey);
+    if (cached) {
+      this.goals.set(cached);
+      this.loading.set(false);
+    } else if (showLoader) {
+      this.loading.set(true);
+    }
+    this.goalApi.getGoals(status ?? undefined).subscribe({
       next: (data) => {
+        this.tabCache.set(cacheKey, data);
         this.goals.set(data);
         this.loading.set(false);
       },
       error: () => {
         this.loading.set(false);
-        this.errorMessage.set('Failed to load goals.');
+        if (!cached) {
+          this.errorMessage.set('Failed to load goals.');
+        }
       }
     });
   }
@@ -341,7 +354,9 @@ export class GoalsComponent implements OnInit {
       next: () => {
         this.saving.set(false);
         this.closeForm();
-        this.loadGoals();
+        this.tabCache.deletePrefix('goals:');
+        this.tabCache.deletePrefix('dashboard:');
+        this.loadGoals(false);
       },
       error: () => {
         this.saving.set(false);
@@ -352,7 +367,11 @@ export class GoalsComponent implements OnInit {
 
   deleteGoal(goal: GoalItem): void {
     this.goalApi.deleteGoal(goal.id).subscribe({
-      next: () => this.loadGoals(),
+      next: () => {
+        this.tabCache.deletePrefix('goals:');
+        this.tabCache.deletePrefix('dashboard:');
+        this.loadGoals(false);
+      },
       error: () => this.errorMessage.set('Could not delete goal.')
     });
   }

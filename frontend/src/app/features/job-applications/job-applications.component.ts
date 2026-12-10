@@ -13,8 +13,9 @@ import {
   Trash2,
   X
 } from 'lucide-angular';
-import { JobApplicationItem, JobPlatform } from '../../core/models/lifestack.models';
+import { JobApplicationItem, JobApplicationListResponse, JobPlatform } from '../../core/models/lifestack.models';
 import { JobApplicationApiService } from '../../core/services/job-application-api.service';
+import { TabCacheStore } from '../../core/services/tab-cache.store';
 import { addDays, toLocalIsoDate } from '../../core/utils/date.utils';
 
 type ApplicationDateTab = 'previous' | 'today' | 'all' | 'custom';
@@ -358,6 +359,7 @@ interface PlatformOption {
 export class JobApplicationsComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(JobApplicationApiService);
+  private readonly tabCache = inject(TabCacheStore);
 
   readonly briefcaseIcon = Briefcase;
   readonly plusIcon = Plus;
@@ -521,10 +523,7 @@ export class JobApplicationsComponent implements OnInit {
     this.loadApplications();
   }
 
-  loadApplications(): void {
-    this.loading.set(true);
-    this.errorMessage.set(null);
-
+  loadApplications(showLoader = true): void {
     const view = this.activeView();
     const filters: {
       date?: string;
@@ -548,8 +547,21 @@ export class JobApplicationsComponent implements OnInit {
       filters.platform = platform;
     }
 
+    const cacheKey = `jobs:${view}:${filters.date ?? ''}:${filters.endDate ?? ''}:${platform}`;
+    const cached = this.tabCache.get<JobApplicationListResponse>(cacheKey);
+    if (cached) {
+      this.applications.set(cached.applications);
+      this.totalCount.set(cached.totalCount);
+      this.todayCount.set(cached.todayCount);
+      this.loading.set(false);
+    } else if (showLoader) {
+      this.loading.set(true);
+    }
+    this.errorMessage.set(null);
+
     this.api.list(filters).subscribe({
       next: (res) => {
+        this.tabCache.set(cacheKey, res);
         this.applications.set(res.applications);
         this.totalCount.set(res.totalCount);
         this.todayCount.set(res.todayCount);
@@ -557,7 +569,9 @@ export class JobApplicationsComponent implements OnInit {
       },
       error: () => {
         this.loading.set(false);
-        this.errorMessage.set('Could not load job applications.');
+        if (!cached) {
+          this.errorMessage.set('Could not load job applications.');
+        }
       }
     });
   }
@@ -588,12 +602,13 @@ export class JobApplicationsComponent implements OnInit {
           appliedDate: raw.appliedDate,
           notes: ''
         });
+        this.tabCache.deletePrefix('jobs:');
         // Keep selected view aligned with the date just saved if currently filtering another date
         if (this.activeView() !== 'all' && raw.appliedDate !== this.selectedDate()) {
           this.onDateChange(raw.appliedDate);
           return;
         }
-        this.loadApplications();
+        this.loadApplications(false);
       },
       error: () => {
         this.saving.set(false);
@@ -604,7 +619,10 @@ export class JobApplicationsComponent implements OnInit {
 
   deleteApplication(item: JobApplicationItem): void {
     this.api.delete(item.id).subscribe({
-      next: () => this.loadApplications(),
+      next: () => {
+        this.tabCache.deletePrefix('jobs:');
+        this.loadApplications(false);
+      },
       error: () => this.errorMessage.set('Could not delete job application.')
     });
   }

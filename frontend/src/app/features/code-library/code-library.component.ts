@@ -18,8 +18,9 @@ import {
   X
 } from 'lucide-angular';
 import { catchError, concatMap, from, map, of, toArray } from 'rxjs';
-import { BreadcrumbItem, CodeNode } from '../../core/models/lifestack.models';
+import { BreadcrumbItem, CodeBrowserResponse, CodeNode } from '../../core/models/lifestack.models';
 import { CodeApiService } from '../../core/services/code-api.service';
+import { TabCacheStore } from '../../core/services/tab-cache.store';
 
 export const SUPPORTED_LANGUAGES = [
   'java',
@@ -500,6 +501,7 @@ export class CodeLibraryComponent implements OnInit {
 
   private readonly fb = inject(FormBuilder);
   private readonly codeApi = inject(CodeApiService);
+  private readonly tabCache = inject(TabCacheStore);
 
   readonly searchIcon = Search;
   readonly folderPlusIcon = FolderPlus;
@@ -723,11 +725,23 @@ export class CodeLibraryComponent implements OnInit {
     };
   }
 
-  loadVault(): void {
-    this.loading.set(true);
+  loadVault(showLoader = true): void {
+    const folderId = this.currentFolderId();
+    const search = this.searchQuery();
+    const cacheKey = `code:${folderId ?? 'root'}:${search.trim()}`;
+    const cached = this.tabCache.get<CodeBrowserResponse>(cacheKey);
+    if (cached) {
+      this.breadcrumbs.set(cached.breadcrumbs);
+      this.items.set(cached.items);
+      this.recentFiles.set(cached.recentFiles);
+      this.loading.set(false);
+    } else if (showLoader) {
+      this.loading.set(true);
+    }
     this.errorMessage.set(null);
-    this.codeApi.browse(this.currentFolderId(), this.searchQuery()).subscribe({
+    this.codeApi.browse(folderId, search).subscribe({
       next: (res) => {
+        this.tabCache.set(cacheKey, res);
         this.breadcrumbs.set(res.breadcrumbs);
         this.items.set(res.items);
         this.recentFiles.set(res.recentFiles);
@@ -735,7 +749,9 @@ export class CodeLibraryComponent implements OnInit {
       },
       error: () => {
         this.loading.set(false);
-        this.errorMessage.set('Failed to load code library.');
+        if (!cached) {
+          this.errorMessage.set('Failed to load code library.');
+        }
       }
     });
   }
@@ -763,7 +779,9 @@ export class CodeLibraryComponent implements OnInit {
         next: () => {
           this.saving.set(false);
           this.folderFormOpen.set(false);
-          this.loadVault();
+          this.tabCache.deletePrefix('code:');
+          this.tabCache.deletePrefix('dashboard:');
+          this.loadVault(false);
         },
         error: (err) => {
           this.saving.set(false);
@@ -790,7 +808,9 @@ export class CodeLibraryComponent implements OnInit {
         next: () => {
           this.saving.set(false);
           this.fileFormOpen.set(false);
-          this.loadVault();
+          this.tabCache.deletePrefix('code:');
+          this.tabCache.deletePrefix('dashboard:');
+          this.loadVault(false);
         },
         error: (err) => {
           this.saving.set(false);
@@ -818,7 +838,11 @@ export class CodeLibraryComponent implements OnInit {
 
   deleteNode(item: CodeNode): void {
     this.codeApi.delete(item.id).subscribe({
-      next: () => this.loadVault(),
+      next: () => {
+        this.tabCache.deletePrefix('code:');
+        this.tabCache.deletePrefix('dashboard:');
+        this.loadVault(false);
+      },
       error: () => this.errorMessage.set('Could not delete item.')
     });
   }

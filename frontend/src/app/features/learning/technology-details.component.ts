@@ -5,6 +5,7 @@ import { ArrowLeft, Check, Edit3, LucideAngularModule, Plus, Trash2, X } from 'l
 import { concatMap, from, toArray } from 'rxjs';
 import { TechnologyItem, TopicItem, TopicStatus } from '../../core/models/lifestack.models';
 import { LearningApiService } from '../../core/services/learning-api.service';
+import { TabCacheStore } from '../../core/services/tab-cache.store';
 import { ProgressBarComponent } from '../../shared/components/progress-bar.component';
 
 @Component({
@@ -203,6 +204,7 @@ import { ProgressBarComponent } from '../../shared/components/progress-bar.compo
 export class TechnologyDetailsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly learningApi = inject(LearningApiService);
+  private readonly tabCache = inject(TabCacheStore);
 
   readonly backIcon = ArrowLeft;
   readonly plusIcon = Plus;
@@ -256,17 +258,25 @@ export class TechnologyDetailsComponent implements OnInit {
   }
 
   loadTechnology(id: string, showLoader = true): void {
-    if (showLoader) {
+    const cacheKey = `learning:tech:${id}`;
+    const cached = this.tabCache.get<TechnologyItem>(cacheKey);
+    if (cached) {
+      this.technology.set(cached);
+      this.loading.set(false);
+    } else if (showLoader) {
       this.loading.set(true);
     }
     this.learningApi.getById(id).subscribe({
       next: (data) => {
+        this.tabCache.set(cacheKey, data);
         this.technology.set(data);
         this.loading.set(false);
       },
       error: () => {
         this.loading.set(false);
-        this.errorMessage.set('Technology not found.');
+        if (!cached) {
+          this.errorMessage.set('Technology not found.');
+        }
       }
     });
   }
@@ -323,7 +333,12 @@ export class TechnologyDetailsComponent implements OnInit {
           const mergedTopics = latest.topics.map((item) =>
             item.id === updatedTopic.id ? updatedTopic : item
           );
-          this.technology.set(this.rebuildTechnology(latest, mergedTopics));
+          const rebuilt = this.rebuildTechnology(latest, mergedTopics);
+          this.technology.set(rebuilt);
+          this.tabCache.set(`learning:tech:${latest.id}`, rebuilt);
+          this.tabCache.deletePrefix('learning:overview');
+          this.tabCache.deletePrefix('dashboard:');
+          this.tabCache.deletePrefix('report:');
         }
       },
       error: () => {
@@ -368,7 +383,11 @@ export class TechnologyDetailsComponent implements OnInit {
 
   deleteTopic(techId: string, topicId: string): void {
     this.learningApi.deleteTopic(topicId).subscribe({
-      next: () => this.loadTechnology(techId, false),
+      next: () => {
+        this.tabCache.deletePrefix('learning:overview');
+        this.tabCache.deletePrefix('dashboard:');
+        this.loadTechnology(techId, false);
+      },
       error: () => this.errorMessage.set('Could not delete topic.')
     });
   }

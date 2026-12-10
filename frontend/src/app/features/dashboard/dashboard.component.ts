@@ -16,6 +16,7 @@ import { DashboardOverview } from '../../core/models/lifestack.models';
 import { DashboardApiService } from '../../core/services/dashboard-api.service';
 import { PortalLoaderService } from '../../core/services/portal-loader.service';
 import { ThemeService } from '../../core/services/theme.service';
+import { TabCacheStore } from '../../core/services/tab-cache.store';
 import { toLocalIsoDate } from '../../core/utils/date.utils';
 import { EchartComponent } from '../../shared/components/echart.component';
 import { ProgressBarComponent } from '../../shared/components/progress-bar.component';
@@ -271,6 +272,7 @@ export class DashboardComponent implements OnInit {
   private readonly dashboardApi = inject(DashboardApiService);
   private readonly themeService = inject(ThemeService);
   private readonly portalLoader = inject(PortalLoaderService);
+  private readonly tabCache = inject(TabCacheStore);
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
 
@@ -343,16 +345,28 @@ export class DashboardComponent implements OnInit {
       this.location.replaceState('/dashboard');
     }
 
-    this.loading.set(true);
-    this.dashboardApi.getOverview(toLocalIsoDate(this.today)).subscribe({
+    const dateKey = toLocalIsoDate(this.today);
+    const cacheKey = `dashboard:${dateKey}`;
+    const cached = this.tabCache.get<DashboardOverview>(cacheKey);
+    if (cached) {
+      this.overview.set(cached);
+      this.loading.set(false);
+    } else {
+      this.loading.set(true);
+    }
+
+    this.dashboardApi.getOverview(dateKey).subscribe({
       next: (data) => {
+        this.tabCache.set(cacheKey, data);
         this.overview.set(data);
         this.loading.set(false);
         this.portalLoader.hideAfterMinDelay(2000);
       },
       error: () => {
         this.loading.set(false);
-        this.errorMessage.set('Failed to load dashboard overview.');
+        if (!this.overview()) {
+          this.errorMessage.set('Failed to load dashboard overview.');
+        }
         this.portalLoader.hideAfterMinDelay(0);
       }
     });

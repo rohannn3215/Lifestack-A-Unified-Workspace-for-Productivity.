@@ -27,6 +27,7 @@ import {
   TaskSummary
 } from '../../core/models/lifestack.models';
 import { BadgeApiService } from '../../core/services/badge-api.service';
+import { TabCacheStore } from '../../core/services/tab-cache.store';
 import { TaskApiService } from '../../core/services/task-api.service';
 import { addDays, toLocalIsoDate } from '../../core/utils/date.utils';
 import { BadgeEmblemComponent } from '../../shared/components/badge-emblem.component';
@@ -459,6 +460,7 @@ export class TasksComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly taskApi = inject(TaskApiService);
   private readonly authService = inject(AuthService);
+  private readonly tabCache = inject(TabCacheStore);
   readonly badgeApi = inject(BadgeApiService);
 
   readonly plusIcon = Plus;
@@ -558,11 +560,6 @@ export class TasksComponent implements OnInit {
   }
 
   loadTasks(showLoader = true): void {
-    if (showLoader) {
-      this.loading.set(true);
-    }
-    this.errorMessage.set(null);
-
     const view = this.activeView();
     const filters: {
       date?: string;
@@ -580,15 +577,29 @@ export class TasksComponent implements OnInit {
       filters.endDate = addDays(this.today, -1);
     }
 
+    const cacheKey = `tasks:${view}:${filters.date ?? ''}:${filters.endDate ?? ''}`;
+    const cached = this.tabCache.get<{ tasks: TaskItem[]; summary: TaskSummary }>(cacheKey);
+    if (cached) {
+      this.tasks.set(cached.tasks);
+      this.summary.set(cached.summary);
+      this.loading.set(false);
+    } else if (showLoader) {
+      this.loading.set(true);
+    }
+    this.errorMessage.set(null);
+
     this.taskApi.getTasks(filters).subscribe({
       next: (res) => {
+        this.tabCache.set(cacheKey, { tasks: res.tasks, summary: res.summary });
         this.tasks.set(res.tasks);
         this.summary.set(res.summary);
         this.loading.set(false);
       },
       error: () => {
         this.loading.set(false);
-        this.errorMessage.set('Failed to load tasks.');
+        if (!cached) {
+          this.errorMessage.set('Failed to load tasks.');
+        }
       }
     });
   }
@@ -661,6 +672,9 @@ export class TasksComponent implements OnInit {
       next: () => {
         this.saving.set(false);
         this.closeForm();
+        this.tabCache.deletePrefix('tasks:');
+        this.tabCache.deletePrefix('dashboard:');
+        this.tabCache.deletePrefix('report:');
         this.loadTasks(false);
         this.badgeApi.refresh(this.today);
       },
@@ -697,8 +711,12 @@ export class TasksComponent implements OnInit {
         const merged = this.tasks().map((item) =>
           item.id === updated.id ? { ...item, ...updated } : item
         );
+        const nextSummary = this.computeSummary(merged);
         this.tasks.set(merged);
-        this.summary.set(this.computeSummary(merged));
+        this.summary.set(nextSummary);
+        this.tabCache.deletePrefix('tasks:');
+        this.tabCache.deletePrefix('dashboard:');
+        this.tabCache.deletePrefix('report:');
         this.badgeApi.refresh(this.today);
         const c = updated.celebration;
         if (c && (c.newlyEarnedBadges.length > 0 || c.dayCompleted)) {
@@ -752,6 +770,9 @@ export class TasksComponent implements OnInit {
     this.taskApi.reschedule(task.id, nextDate).subscribe({
       next: () => {
         this.reschedulingId.set(null);
+        this.tabCache.deletePrefix('tasks:');
+        this.tabCache.deletePrefix('dashboard:');
+        this.tabCache.deletePrefix('report:');
         this.loadTasks(false);
         this.badgeApi.refresh(this.today);
       },
@@ -762,6 +783,9 @@ export class TasksComponent implements OnInit {
   deleteTask(task: TaskItem): void {
     this.taskApi.delete(task.id).subscribe({
       next: () => {
+        this.tabCache.deletePrefix('tasks:');
+        this.tabCache.deletePrefix('dashboard:');
+        this.tabCache.deletePrefix('report:');
         this.loadTasks(false);
         this.badgeApi.refresh(this.today);
       },

@@ -4,6 +4,7 @@ import { Database, LogOut, LucideAngularModule, RefreshCw, User } from 'lucide-a
 import { AuthService } from '../../core/auth/auth.service';
 import { BackupStatus } from '../../core/models/lifestack.models';
 import { SystemApiService } from '../../core/services/system-api.service';
+import { TabCacheStore } from '../../core/services/tab-cache.store';
 
 @Component({
   selector: 'app-settings',
@@ -86,6 +87,7 @@ import { SystemApiService } from '../../core/services/system-api.service';
 export class SettingsComponent implements OnInit {
   readonly authService = inject(AuthService);
   private readonly systemApi = inject(SystemApiService);
+  private readonly tabCache = inject(TabCacheStore);
 
   readonly userIcon = User;
   readonly logoutIcon = LogOut;
@@ -96,9 +98,20 @@ export class SettingsComponent implements OnInit {
   readonly syncing = signal(false);
 
   ngOnInit(): void {
+    const cached = this.tabCache.get<BackupStatus>('system:backup-status');
+    if (cached) {
+      this.backupStatus.set(cached);
+    }
     this.systemApi.getBackupStatus().subscribe({
-      next: (status) => this.backupStatus.set(status),
-      error: () => this.backupStatus.set(null)
+      next: (status) => {
+        this.tabCache.set('system:backup-status', status);
+        this.backupStatus.set(status);
+      },
+      error: () => {
+        if (!cached) {
+          this.backupStatus.set(null);
+        }
+      }
     });
   }
 
@@ -107,6 +120,7 @@ export class SettingsComponent implements OnInit {
     this.syncing.set(true);
     this.systemApi.triggerBackupSync().subscribe({
       next: (status) => {
+        this.tabCache.set('system:backup-status', status);
         this.backupStatus.set(status);
         this.syncing.set(false);
       },
