@@ -1,6 +1,7 @@
 package com.lifestack.auth.service;
 
 import com.lifestack.auth.entity.UserEntity;
+import com.lifestack.auth.entity.UserRole;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -13,12 +14,14 @@ public class LifeStackUserDetails implements UserDetails, LifeStackPrincipal {
     private final UUID id;
     private final String email;
     private final String displayName;
+    private final UserRole role;
     private final String passwordHash;
 
     public LifeStackUserDetails(UserEntity user) {
         this.id = user.getId();
         this.email = user.getEmail();
         this.displayName = resolveDisplayName(user.getDisplayName(), user.getEmail());
+        this.role = user.getRole() != null ? user.getRole() : UserRole.USER;
         this.passwordHash = user.getPasswordHash();
     }
 
@@ -38,8 +41,13 @@ public class LifeStackUserDetails implements UserDetails, LifeStackPrincipal {
     }
 
     @Override
+    public UserRole getRole() {
+        return role;
+    }
+
+    @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority("ROLE_OWNER"));
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
 
     @Override

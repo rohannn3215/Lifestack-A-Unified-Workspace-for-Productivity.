@@ -1,5 +1,6 @@
 package com.lifestack.auth.service;
 
+import com.lifestack.auth.entity.UserRole;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -16,12 +17,14 @@ public class LifeStackOidcUser implements OidcUser, LifeStackPrincipal {
     private final UUID userId;
     private final String email;
     private final String displayName;
+    private final UserRole role;
 
-    public LifeStackOidcUser(OidcUser delegate, UUID userId, String email, String displayName) {
+    public LifeStackOidcUser(OidcUser delegate, UUID userId, String email, String displayName, UserRole role) {
         this.delegate = delegate;
         this.userId = userId;
         this.email = email;
         this.displayName = displayName;
+        this.role = role != null ? role : UserRole.USER;
     }
 
     @Override
@@ -37,6 +40,11 @@ public class LifeStackOidcUser implements OidcUser, LifeStackPrincipal {
     @Override
     public String getDisplayName() {
         return displayName;
+    }
+
+    @Override
+    public UserRole getRole() {
+        return role;
     }
 
     @Override
@@ -61,7 +69,7 @@ public class LifeStackOidcUser implements OidcUser, LifeStackPrincipal {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new SimpleGrantedAuthority("ROLE_OWNER"));
+        return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
 
     @Override

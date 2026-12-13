@@ -72,7 +72,8 @@ $tables = @(
     @{ Name = 'technology_topics'; Query = 'SELECT * FROM technology_topics ORDER BY created_at ASC' },
     @{ Name = 'code_files'; Query = 'WITH RECURSIVE tree AS (SELECT id, user_id, parent_id, name, type, language, content, github_url, created_at, updated_at, 0 AS lvl FROM code_files WHERE parent_id IS NULL UNION ALL SELECT c.id, c.user_id, c.parent_id, c.name, c.type, c.language, c.content, c.github_url, c.created_at, c.updated_at, t.lvl + 1 FROM code_files c JOIN tree t ON c.parent_id = t.id) SELECT id, user_id, parent_id, name, type, language, content, github_url, created_at, updated_at FROM tree ORDER BY lvl ASC, created_at ASC' },
     @{ Name = 'earned_badges'; Query = 'SELECT * FROM earned_badges ORDER BY earned_at ASC' },
-    @{ Name = 'job_applications'; Query = 'SELECT * FROM job_applications ORDER BY created_at ASC' }
+    @{ Name = 'job_applications'; Query = 'SELECT * FROM job_applications ORDER BY created_at ASC' },
+    @{ Name = 'user_activity_logs'; Query = 'SELECT * FROM user_activity_logs ORDER BY created_at ASC' }
 )
 
 try {
@@ -85,7 +86,7 @@ try {
 
     Write-Host "Restoring snapshot into local backup '$localDb'..."
     $env:PGPASSWORD = $backupPass
-    $sqlLines = @("BEGIN;", "TRUNCATE TABLE job_applications, earned_badges, code_files, technology_topics, technologies, milestones, goals, tasks, users RESTART IDENTITY CASCADE;")
+    $sqlLines = @("BEGIN;", "TRUNCATE TABLE user_activity_logs, job_applications, earned_badges, code_files, technology_topics, technologies, milestones, goals, tasks, users RESTART IDENTITY CASCADE;")
     foreach ($t in $tables) {
         $csvPath = (Join-Path $tempDir "$($t.Name).csv").Replace('\', '/')
         $sqlLines += "\copy $($t.Name) FROM '$csvPath' WITH (FORMAT csv, HEADER true)"

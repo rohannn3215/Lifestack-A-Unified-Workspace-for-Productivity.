@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { ArrowLeft, Lock, LucideAngularModule } from 'lucide-angular';
+import { ArrowLeft, Lock, LucideAngularModule, UserPlus } from 'lucide-angular';
 import { AuthService } from '../../core/auth/auth.service';
 
 @Component({
@@ -50,7 +50,7 @@ import { AuthService } from '../../core/auth/auth.service';
         </a>
       </header>
 
-      <!-- Login Card -->
+      <!-- Login / Sign Up Card -->
       <main
         class="relative z-10 mx-auto w-full max-w-md overflow-hidden rounded-3xl border border-border bg-surface p-6 shadow-sm dark:shadow-none sm:p-8"
       >
@@ -61,26 +61,77 @@ import { AuthService } from '../../core/auth/auth.service';
           class="pointer-events-none absolute right-0 top-1/2 hidden h-24 w-px bg-gradient-to-b from-transparent via-accent/25 to-transparent ls-edge-beam dark:block"
         ></div>
 
-        <div class="flex items-center gap-2 text-accent-hover">
-          <lucide-icon [img]="lockIcon" class="h-4 w-4" />
-          <span class="text-xs font-medium uppercase tracking-wider">Private Workspace</span>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 text-accent-hover">
+            <lucide-icon [img]="mode() === 'signup' ? signupIcon : lockIcon" class="h-4 w-4" />
+            <span class="text-xs font-medium uppercase tracking-wider">Personal Workspace</span>
+          </div>
+
+          <div class="inline-flex rounded-lg border border-border bg-elevated p-0.5 text-xs">
+            <button
+              type="button"
+              (click)="setMode('signin')"
+              class="rounded-md px-2.5 py-1 font-medium transition-colors"
+              [class]="
+                mode() === 'signin'
+                  ? 'bg-accent-soft text-accent-hover'
+                  : 'text-ink-muted hover:text-ink'
+              "
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              (click)="setMode('signup')"
+              data-testid="auth-signup-tab"
+              class="rounded-md px-2.5 py-1 font-medium transition-colors"
+              [class]="
+                mode() === 'signup'
+                  ? 'bg-accent-soft text-accent-hover'
+                  : 'text-ink-muted hover:text-ink'
+              "
+            >
+              Create Account
+            </button>
+          </div>
         </div>
 
-        <h1 class="mt-3 text-2xl font-semibold tracking-tight text-ink">Sign in to LifeStack</h1>
+        <h1 class="mt-3 text-2xl font-semibold tracking-tight text-ink">
+          {{ mode() === 'signup' ? 'Create your LifeStack account' : 'Sign in to LifeStack' }}
+        </h1>
         <p class="mt-1.5 text-sm text-ink-muted">
-          Enter your authorized account credentials to access your workspace.
+          {{
+            mode() === 'signup'
+              ? 'Start your own private productivity workspace in seconds.'
+              : 'Access your tasks, goals, job tracker, and code vault.'
+          }}
         </p>
 
         @if (errorMessage()) {
           <div
             role="alert"
-            class="mt-4 rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+            class="mt-4 rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-400"
           >
             {{ errorMessage() }}
           </div>
         }
 
         <form [formGroup]="form" (ngSubmit)="submit()" autocomplete="off" class="mt-6 space-y-4">
+          @if (mode() === 'signup') {
+            <div>
+              <label for="displayName" class="block text-xs font-medium text-ink-muted">Full Name</label>
+              <input
+                id="displayName"
+                name="lifestack_name"
+                type="text"
+                formControlName="displayName"
+                autocomplete="off"
+                placeholder="Enter your name"
+                class="mt-1.5 w-full rounded-lg border border-border bg-elevated px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint transition-colors focus:border-accent-border focus:outline-none"
+              />
+            </div>
+          }
+
           <div>
             <label for="email" class="block text-xs font-medium text-ink-muted">Email</label>
             <input
@@ -102,7 +153,7 @@ import { AuthService } from '../../core/auth/auth.service';
               type="password"
               formControlName="password"
               autocomplete="new-password"
-              placeholder="Enter your password"
+              [placeholder]="mode() === 'signup' ? 'Create a password (min 6 characters)' : 'Enter your password'"
               class="mt-1.5 w-full rounded-lg border border-border bg-elevated px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint transition-colors focus:border-accent-border focus:outline-none"
             />
           </div>
@@ -115,7 +166,13 @@ import { AuthService } from '../../core/auth/auth.service';
             <span
               class="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full"
             ></span>
-            <span class="relative">{{ submitting() ? 'Signing in...' : 'Sign In' }}</span>
+            <span class="relative">
+              {{
+                submitting()
+                  ? (mode() === 'signup' ? 'Creating account...' : 'Signing in...')
+                  : (mode() === 'signup' ? 'Create Account' : 'Sign In')
+              }}
+            </span>
           </button>
         </form>
 
@@ -165,27 +222,35 @@ export class LoginComponent implements OnInit {
 
   readonly backIcon = ArrowLeft;
   readonly lockIcon = Lock;
+  readonly signupIcon = UserPlus;
 
   readonly googleLoginUrl = this.authService.getGoogleLoginUrl();
   readonly googleEnabled = signal(false);
+  readonly mode = signal<'signin' | 'signup'>('signin');
   readonly submitting = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
   readonly form = this.fb.nonNullable.group({
+    displayName: ['', [Validators.maxLength(120)]],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required]]
+    password: ['', [Validators.required, Validators.minLength(6)]]
   });
 
   ngOnInit(): void {
     const errorParam = this.route.snapshot.queryParamMap.get('error');
     if (errorParam === 'unauthorized') {
-      this.errorMessage.set('This Google account is not authorized for LifeStack.');
+      this.errorMessage.set('Google sign-in failed. Verify a verified Google email is used.');
     }
 
     this.authService.ensureCsrfToken().subscribe({ error: () => undefined });
     this.authService.getProviders().subscribe((res) => {
       this.googleEnabled.set(res.googleEnabled);
     });
+  }
+
+  setMode(nextMode: 'signin' | 'signup'): void {
+    this.mode.set(nextMode);
+    this.errorMessage.set(null);
   }
 
   submit(): void {
@@ -195,8 +260,13 @@ export class LoginComponent implements OnInit {
     this.submitting.set(true);
     this.errorMessage.set(null);
 
-    const { email, password } = this.form.getRawValue();
-    this.authService.login(email, password).subscribe({
+    const { email, password, displayName } = this.form.getRawValue();
+    const obs =
+      this.mode() === 'signup'
+        ? this.authService.register(email, password, displayName)
+        : this.authService.login(email, password);
+
+    obs.subscribe({
       next: () => {
         this.submitting.set(false);
         void this.router.navigate(['/dashboard']);

@@ -10,8 +10,10 @@ import {
   Flame,
   LucideAngularModule,
   Plus,
+  ShieldCheck,
   Target
 } from 'lucide-angular';
+import { AuthService } from '../../core/auth/auth.service';
 import { DashboardOverview } from '../../core/models/lifestack.models';
 import { DashboardApiService } from '../../core/services/dashboard-api.service';
 import { PortalLoaderService } from '../../core/services/portal-loader.service';
@@ -21,6 +23,7 @@ import { toLocalIsoDate } from '../../core/utils/date.utils';
 import { EchartComponent } from '../../shared/components/echart.component';
 import { ProgressBarComponent } from '../../shared/components/progress-bar.component';
 import { StreakCalendarComponent } from '../../shared/components/streak-calendar.component';
+import { MiniAdminPanelComponent } from './mini-admin-panel.component';
 
 @Component({
   selector: 'app-dashboard',
@@ -31,10 +34,48 @@ import { StreakCalendarComponent } from '../../shared/components/streak-calendar
     LucideAngularModule,
     ProgressBarComponent,
     EchartComponent,
-    StreakCalendarComponent
+    StreakCalendarComponent,
+    MiniAdminPanelComponent
   ],
   template: `
     <div class="space-y-6">
+      @if (authService.isOwner()) {
+        <div class="flex items-center justify-between border-b border-border pb-3">
+          <div class="inline-flex items-center gap-1.5 rounded-lg border border-border bg-elevated p-0.5 text-xs">
+            <button
+              type="button"
+              (click)="activeTab.set('workspace')"
+              class="rounded-md px-3 py-1.5 font-medium transition-colors"
+              [class]="
+                activeTab() === 'workspace'
+                  ? 'bg-accent-soft text-accent-hover'
+                  : 'text-ink-muted hover:text-ink'
+              "
+            >
+              Workspace
+            </button>
+            <button
+              type="button"
+              (click)="activeTab.set('admin')"
+              data-testid="dashboard-admin-tab"
+              class="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-medium transition-colors"
+              [class]="
+                activeTab() === 'admin'
+                  ? 'border border-amber-500/30 bg-amber-500/10 text-amber-500'
+                  : 'text-ink-muted hover:text-ink'
+              "
+            >
+              <lucide-icon [img]="shieldIcon" class="h-3.5 w-3.5" />
+              <span>Mini Admin</span>
+            </button>
+          </div>
+          <span class="hidden text-[11px] font-medium text-amber-500 sm:inline">Owner Access</span>
+        </div>
+      }
+
+      @if (authService.isOwner() && activeTab() === 'admin') {
+        <app-mini-admin-panel />
+      } @else {
       @if (errorMessage()) {
         <div class="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-400">
           {{ errorMessage() }}
@@ -265,6 +306,7 @@ import { StreakCalendarComponent } from '../../shared/components/streak-calendar
         </div>
         }
       }
+      }
     </div>
   `
 })
@@ -273,6 +315,7 @@ export class DashboardComponent implements OnInit {
   private readonly themeService = inject(ThemeService);
   private readonly portalLoader = inject(PortalLoaderService);
   private readonly tabCache = inject(TabCacheStore);
+  readonly authService = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly location = inject(Location);
 
@@ -283,8 +326,10 @@ export class DashboardComponent implements OnInit {
   readonly codeIcon = Code2;
   readonly taskIcon = CheckSquare;
   readonly flameIcon = Flame;
+  readonly shieldIcon = ShieldCheck;
 
   readonly today = new Date();
+  readonly activeTab = signal<'workspace' | 'admin'>('workspace');
   readonly overview = signal<DashboardOverview | null>(null);
   readonly loading = signal(false);
   readonly errorMessage = signal<string | null>(null);

@@ -49,7 +49,8 @@ public class BackupSyncService {
             "technology_topics",
             "code_files",
             "earned_badges",
-            "job_applications"
+            "job_applications",
+            "user_activity_logs"
     );
 
     private final DataSource primaryDataSource;
@@ -177,7 +178,7 @@ public class BackupSyncService {
             try {
                 try (Statement stmt = backupConn.createStatement()) {
                     stmt.execute(
-                            "TRUNCATE TABLE job_applications, earned_badges, code_files, "
+                            "TRUNCATE TABLE user_activity_logs, job_applications, earned_badges, code_files, "
                                     + "technology_topics, technologies, milestones, goals, tasks, users "
                                     + "RESTART IDENTITY CASCADE"
                     );

@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
+import { Injectable, computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, catchError, map, of, switchMap, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -20,6 +20,10 @@ export class AuthService {
   private readonly portalLoader = inject(PortalLoaderService);
 
   readonly currentUser = this.authState.currentUser;
+  readonly isOwner = computed(() => {
+    const user = this.authState.currentUser();
+    return user?.role === 'OWNER' && user?.email?.toLowerCase() === 'rohanjadhav41247@gmail.com';
+  });
 
   getProviders(): Observable<{ googleEnabled: boolean }> {
     return this.http
@@ -81,6 +85,32 @@ export class AuthService {
     );
   }
 
+  register(email: string, password: string, displayName?: string): Observable<AuthUser> {
+    return this.ensureCsrfToken().pipe(
+      switchMap(() =>
+        this.http.post<ApiResponse<AuthUser>>(`${environment.apiUrl}/auth/register`, {
+          email,
+          password,
+          ...(displayName?.trim() ? { displayName: displayName.trim() } : {})
+        })
+      ),
+      map((res) => res.data),
+      tap((user) => {
+        this.authState.currentUser.set({
+          id: user.id,
+          email: user.email,
+          displayName: user.displayName,
+          role: user.role
+        });
+        this.authState.sessionChecked.set(true);
+        if (user.csrfToken) {
+          this.csrfStore.token.set(user.csrfToken);
+        }
+        this.portalLoader.show('Preparing your workspace...');
+      })
+    );
+  }
+
   login(email: string, password: string): Observable<AuthUser> {
     return this.ensureCsrfToken().pipe(
       switchMap(() =>
@@ -94,7 +124,8 @@ export class AuthService {
         this.authState.currentUser.set({
           id: user.id,
           email: user.email,
-          displayName: user.displayName
+          displayName: user.displayName,
+          role: user.role
         });
         this.authState.sessionChecked.set(true);
         if (user.csrfToken) {

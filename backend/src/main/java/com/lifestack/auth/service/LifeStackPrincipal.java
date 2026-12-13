@@ -1,5 +1,6 @@
 package com.lifestack.auth.service;
 
+import com.lifestack.auth.entity.UserRole;
 import java.util.UUID;
 
 public interface LifeStackPrincipal {
@@ -8,4 +9,6 @@ public interface LifeStackPrincipal {
     String getEmail();
 
     String getDisplayName();
+
+    UserRole getRole();
 }

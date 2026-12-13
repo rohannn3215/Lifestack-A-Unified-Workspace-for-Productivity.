@@ -78,11 +78,13 @@ public class SecurityConfig {
                                                                 "/api/v1/auth/csrf",
                                                                 "/api/v1/auth/providers",
                                                                 "/api/v1/auth/login",
+                                                                "/api/v1/auth/register",
                                                                 "/oauth2/**",
                                                                 "/login/oauth2/**",
                                                                 "/actuator/health",
                                                                 "/actuator/info")
                                                 .permitAll()
+                                                .requestMatchers("/api/v1/admin/**").hasRole("OWNER")
                                                 .anyRequest().authenticated())
                                 .exceptionHandling(ex -> ex
                                                 .authenticationEntryPoint(jsonAuthenticationEntryPoint())

@@ -1,8 +1,47 @@
+export type UserRole = 'OWNER' | 'USER';
+export type AuthProvider = 'EMAIL' | 'GOOGLE';
+
 export interface AuthUser {
   id: string;
   email: string;
   displayName?: string;
+  role?: UserRole;
   csrfToken?: string | null;
+}
+
+export interface AdminUserItem {
+  id: string;
+  email: string;
+  displayName: string;
+  role: UserRole;
+  authProvider: AuthProvider;
+  loginCount: number;
+  lastLoginAt: string | null;
+  createdAt: string;
+  taskCount: number;
+  completedTaskCount: number;
+  jobApplicationCount: number;
+  goalCount: number;
+  technologyCount: number;
+  codeFileCount: number;
+}
+
+export interface AdminActivityItem {
+  id: string;
+  userId: string;
+  userEmail: string;
+  userDisplayName: string;
+  actionType: string;
+  description: string;
+  createdAt: string;
+}
+
+export interface AdminOverview {
+  totalUsers: number;
+  activeTodayCount: number;
+  totalLogins: number;
+  users: AdminUserItem[];
+  recentActivities: AdminActivityItem[];
 }
 
 export interface CsrfPayload {

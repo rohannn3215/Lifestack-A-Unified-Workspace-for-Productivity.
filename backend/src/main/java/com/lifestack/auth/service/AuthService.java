@@ -1,8 +1,15 @@
 package com.lifestack.auth.service;
 
+import com.lifestack.admin.service.UserActivityService;
 import com.lifestack.auth.dto.AuthUserResponse;
 import com.lifestack.auth.dto.CsrfResponse;
 import com.lifestack.auth.dto.LoginRequest;
+import com.lifestack.auth.dto.RegisterRequest;
+import com.lifestack.auth.entity.AuthProvider;
+import com.lifestack.auth.entity.UserEntity;
+import com.lifestack.auth.entity.UserRole;
+import com.lifestack.auth.repository.UserRepository;
+import com.lifestack.common.exception.BusinessRuleException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -10,11 +17,13 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.csrf.CsrfTokenRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AuthService {
@@ -22,15 +31,24 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
     private final CsrfTokenRepository csrfTokenRepository;
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final UserActivityService userActivityService;
 
     public AuthService(
             AuthenticationManager authenticationManager,
             SecurityContextRepository securityContextRepository,
-            CsrfTokenRepository csrfTokenRepository
+            CsrfTokenRepository csrfTokenRepository,
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder,
+            UserActivityService userActivityService
     ) {
         this.authenticationManager = authenticationManager;
         this.securityContextRepository = securityContextRepository;
         this.csrfTokenRepository = csrfTokenRepository;
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.userActivityService = userActivityService;
     }
 
     public CsrfResponse getOrCreateCsrfToken(HttpServletRequest request, HttpServletResponse response) {
@@ -42,6 +60,39 @@ public class AuthService {
         return new CsrfResponse(token.getToken(), token.getHeaderName());
     }
 
+    @Transactional
+    public AuthUserResponse register(
+            RegisterRequest registerRequest,
+            HttpServletRequest request,
+            HttpServletResponse response
+    ) {
+        String normalizedEmail = registerRequest.email().trim().toLowerCase();
+        if (userRepository.existsByEmailIgnoreCase(normalizedEmail)) {
+            throw new BusinessRuleException("An account with this email already exists. Please sign in.");
+        }
+
+        UserEntity user = new UserEntity();
+        user.setEmail(normalizedEmail);
+        user.setPasswordHash(passwordEncoder.encode(registerRequest.password()));
+        if (registerRequest.displayName() != null && !registerRequest.displayName().isBlank()) {
+            user.setDisplayName(registerRequest.displayName().trim());
+        }
+        user.setRole(AdminBootstrapRunner.OWNER_EMAIL.equalsIgnoreCase(normalizedEmail)
+                ? UserRole.OWNER
+                : UserRole.USER);
+        user.setAuthProvider(AuthProvider.EMAIL);
+
+        user = userRepository.save(user);
+        userActivityService.recordLogin(user, AuthProvider.EMAIL, true);
+
+        LifeStackUserDetails details = new LifeStackUserDetails(user);
+        Authentication authentication = UsernamePasswordAuthenticationToken.authenticated(
+                details, null, details.getAuthorities()
+        );
+        return establishSession(authentication, details, request, response);
+    }
+
+    @Transactional
     public AuthUserResponse login(
             LoginRequest loginRequest,
             HttpServletRequest request,
@@ -54,6 +105,25 @@ public class AuthService {
                 )
         );
 
+        LifeStackUserDetails details = (LifeStackUserDetails) authentication.getPrincipal();
+        userRepository.findById(details.getId()).ifPresent(user ->
+                userActivityService.recordLogin(user, AuthProvider.EMAIL, false)
+        );
+
+        return establishSession(authentication, details, request, response);
+    }
+
+    public void logout(HttpServletRequest request, HttpServletResponse response) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        new SecurityContextLogoutHandler().logout(request, response, auth);
+    }
+
+    private AuthUserResponse establishSession(
+            Authentication authentication,
+            LifeStackUserDetails details,
+            HttpServletRequest request,
+            HttpServletResponse response
+    ) {
         request.getSession(true);
         request.changeSessionId();
 
@@ -65,12 +135,12 @@ public class AuthService {
         CsrfToken csrfToken = csrfTokenRepository.generateToken(request);
         csrfTokenRepository.saveToken(csrfToken, request, response);
 
-        LifeStackUserDetails details = (LifeStackUserDetails) authentication.getPrincipal();
-        return new AuthUserResponse(details.getId(), details.getEmail(), details.getDisplayName(), csrfToken.getToken());
-    }
-
-    public void logout(HttpServletRequest request, HttpServletResponse response) {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        new SecurityContextLogoutHandler().logout(request, response, auth);
+        return new AuthUserResponse(
+                details.getId(),
+                details.getEmail(),
+                details.getDisplayName(),
+                details.getRole(),
+                csrfToken.getToken()
+        );
     }
 }
