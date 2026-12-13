@@ -7,6 +7,7 @@ import { ApiResponse } from '../models/api-response.model';
 import { AuthUser, CsrfPayload } from '../models/lifestack.models';
 import { PortalLoaderService } from '../services/portal-loader.service';
 import { AuthStateService } from './auth-state.service';
+import { AuthTokenStore } from './auth-token.store';
 import { CsrfTokenStore } from './csrf-token.store';
 
 @Injectable({
@@ -17,6 +18,7 @@ export class AuthService {
   private readonly router = inject(Router);
   private readonly authState = inject(AuthStateService);
   private readonly csrfStore = inject(CsrfTokenStore);
+  private readonly tokenStore = inject(AuthTokenStore);
   private readonly portalLoader = inject(PortalLoaderService);
 
   readonly currentUser = this.authState.currentUser;
@@ -57,7 +59,9 @@ export class AuthService {
   }
 
   ensureSessionLoaded(): Observable<AuthUser | null> {
-    if (this.authState.sessionChecked()) {
+    const capturedFromHash = this.tokenStore.captureFromUrlHash();
+
+    if (!capturedFromHash && this.authState.sessionChecked()) {
       return of(this.authState.currentUser());
     }
 
@@ -70,11 +74,11 @@ export class AuthService {
     return this.http.get<ApiResponse<AuthUser>>(`${environment.apiUrl}/auth/me`).pipe(
       map((res) => res.data),
       switchMap((user) => this.ensureCsrfToken().pipe(map(() => user))),
-      tap((user) => {
-        this.authState.currentUser.set(user);
-        this.authState.sessionChecked.set(true);
-      }),
-      catchError(() => {
+      tap((user) => this.applyAuthenticatedUser(user, false)),
+      catchError((err) => {
+        if (err?.status === 401 || err?.status === 403) {
+          this.tokenStore.clear();
+        }
         this.authState.currentUser.set(null);
         this.authState.sessionChecked.set(true);
         if (fromGooglePortalInit) {
@@ -95,19 +99,7 @@ export class AuthService {
         })
       ),
       map((res) => res.data),
-      tap((user) => {
-        this.authState.currentUser.set({
-          id: user.id,
-          email: user.email,
-          displayName: user.displayName,
-          role: user.role
-        });
-        this.authState.sessionChecked.set(true);
-        if (user.csrfToken) {
-          this.csrfStore.token.set(user.csrfToken);
-        }
-        this.portalLoader.show('Preparing your workspace...');
-      })
+      tap((user) => this.applyAuthenticatedUser(user, true))
     );
   }
 
@@ -120,23 +112,12 @@ export class AuthService {
         })
       ),
       map((res) => res.data),
-      tap((user) => {
-        this.authState.currentUser.set({
-          id: user.id,
-          email: user.email,
-          displayName: user.displayName,
-          role: user.role
-        });
-        this.authState.sessionChecked.set(true);
-        if (user.csrfToken) {
-          this.csrfStore.token.set(user.csrfToken);
-        }
-        this.portalLoader.show('Preparing your workspace...');
-      })
+      tap((user) => this.applyAuthenticatedUser(user, true))
     );
   }
 
   logout(): void {
+    this.tokenStore.clear();
     this.ensureCsrfToken()
       .pipe(
         switchMap(() =>
@@ -150,5 +131,24 @@ export class AuthService {
         this.csrfStore.token.set(null);
         void this.router.navigate(['/login']);
       });
+  }
+
+  private applyAuthenticatedUser(user: AuthUser, showWorkspaceLoader: boolean): void {
+    this.authState.currentUser.set({
+      id: user.id,
+      email: user.email,
+      displayName: user.displayName,
+      role: user.role
+    });
+    this.authState.sessionChecked.set(true);
+    if (user.csrfToken) {
+      this.csrfStore.token.set(user.csrfToken);
+    }
+    if (user.accessToken) {
+      this.tokenStore.saveToken(user.accessToken, user.expiresAt);
+    }
+    if (showWorkspaceLoader) {
+      this.portalLoader.show('Preparing your workspace...');
+    }
   }
 }

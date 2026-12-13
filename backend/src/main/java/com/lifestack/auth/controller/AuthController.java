@@ -76,8 +76,6 @@ public class AuthController {
 
     @GetMapping("/me")
     public ApiResponse<AuthUserResponse> me(@AuthenticationPrincipal LifeStackPrincipal principal) {
-        return ApiResponse.ok(
-                AuthUserResponse.of(principal.getId(), principal.getEmail(), principal.getDisplayName(), principal.getRole())
-        );
+        return ApiResponse.ok(authService.currentUserResponse(principal));
     }
 }

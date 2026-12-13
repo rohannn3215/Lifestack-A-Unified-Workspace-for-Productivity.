@@ -34,6 +34,7 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final UserActivityService userActivityService;
+    private final TokenService tokenService;
 
     public AuthService(
             AuthenticationManager authenticationManager,
@@ -41,7 +42,8 @@ public class AuthService {
             CsrfTokenRepository csrfTokenRepository,
             UserRepository userRepository,
             PasswordEncoder passwordEncoder,
-            UserActivityService userActivityService
+            UserActivityService userActivityService,
+            TokenService tokenService
     ) {
         this.authenticationManager = authenticationManager;
         this.securityContextRepository = securityContextRepository;
@@ -49,6 +51,7 @@ public class AuthService {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.userActivityService = userActivityService;
+        this.tokenService = tokenService;
     }
 
     public CsrfResponse getOrCreateCsrfToken(HttpServletRequest request, HttpServletResponse response) {
@@ -118,6 +121,18 @@ public class AuthService {
         new SecurityContextLogoutHandler().logout(request, response, auth);
     }
 
+    public AuthUserResponse currentUserResponse(LifeStackPrincipal principal) {
+        TokenService.IssuedToken issued = tokenService.issueToken(principal.getId());
+        return AuthUserResponse.of(
+                principal.getId(),
+                principal.getEmail(),
+                principal.getDisplayName(),
+                principal.getRole(),
+                issued.token(),
+                issued.expiresAt()
+        );
+    }
+
     private AuthUserResponse establishSession(
             Authentication authentication,
             LifeStackUserDetails details,
@@ -135,12 +150,16 @@ public class AuthService {
         CsrfToken csrfToken = csrfTokenRepository.generateToken(request);
         csrfTokenRepository.saveToken(csrfToken, request, response);
 
+        TokenService.IssuedToken issued = tokenService.issueToken(details.getId());
+
         return new AuthUserResponse(
                 details.getId(),
                 details.getEmail(),
                 details.getDisplayName(),
                 details.getRole(),
-                csrfToken.getToken()
+                csrfToken.getToken(),
+                issued.token(),
+                issued.expiresAt()
         );
     }
 }

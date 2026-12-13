@@ -7,6 +7,8 @@ export interface AuthUser {
   displayName?: string;
   role?: UserRole;
   csrfToken?: string | null;
+  accessToken?: string | null;
+  expiresAt?: string | null;
 }
 
 export interface AdminUserItem {

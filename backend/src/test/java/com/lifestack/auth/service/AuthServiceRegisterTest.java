@@ -17,6 +17,7 @@ import com.lifestack.auth.repository.UserRepository;
 import com.lifestack.common.exception.BusinessRuleException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.time.Instant;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -44,6 +45,8 @@ class AuthServiceRegisterTest {
     private PasswordEncoder passwordEncoder;
     @Mock
     private UserActivityService userActivityService;
+    @Mock
+    private TokenService tokenService;
 
     @InjectMocks
     private AuthService authService;
@@ -59,6 +62,8 @@ class AuthServiceRegisterTest {
         });
         when(csrfTokenRepository.generateToken(any()))
                 .thenReturn(new DefaultCsrfToken("X-CSRF-TOKEN", "_csrf", "csrf-123"));
+        when(tokenService.issueToken(any(UUID.class)))
+                .thenReturn(new TokenService.IssuedToken("tok.sig", Instant.now().plusSeconds(1800)));
 
         HttpServletRequest req = mock(HttpServletRequest.class);
         HttpServletResponse res = mock(HttpServletResponse.class);
@@ -73,6 +78,7 @@ class AuthServiceRegisterTest {
         assertThat(created.displayName()).isEqualTo("Alex Rivera");
         assertThat(created.role()).isEqualTo(UserRole.USER);
         assertThat(created.csrfToken()).isEqualTo("csrf-123");
+        assertThat(created.accessToken()).isEqualTo("tok.sig");
         verify(userActivityService).recordLogin(any(UserEntity.class), any(AuthProvider.class), org.mockito.ArgumentMatchers.eq(true));
     }
 
