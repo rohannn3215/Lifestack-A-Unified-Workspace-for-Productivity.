@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { Check, LucideAngularModule, Server } from 'lucide-angular';
 import { ServerWakeupService } from '../../core/services/server-wakeup.service';
 
@@ -17,12 +17,10 @@ import { ServerWakeupService } from '../../core/services/server-wakeup.service';
       >
         <!-- Subtle Matte Depth (Dark Mode) -->
         <div
-          class="pointer-events-none absolute hidden h-96 w-96 rounded-full bg-accent/10 blur-[150px] dark:block"
+          class="pointer-events-none absolute hidden h-80 w-80 rounded-full bg-accent/5 blur-[140px] dark:block"
         ></div>
 
-        <div
-          class="relative flex w-full max-w-md flex-col items-center rounded-3xl border border-border bg-surface px-7 py-9 text-center shadow-sm dark:shadow-none sm:px-9"
-        >
+        <div class="relative flex flex-col items-center text-center">
           <!-- Adaptive Project Logo -->
           <img
             src="/images/lifestack-logo.png"
@@ -88,57 +86,10 @@ import { ServerWakeupService } from '../../core/services/server-wakeup.service';
             }
           </div>
 
-          <!-- Headline & Dynamic Status -->
+          <!-- Clean Headline Only -->
           <h2 class="mt-6 text-xl font-semibold tracking-tight text-ink sm:text-2xl">
             {{ wakeup.headline() }}
           </h2>
-          <p class="mt-2 min-h-[2.5rem] text-sm leading-relaxed text-ink-muted">
-            {{ wakeup.subtitle() }}
-          </p>
-
-          <!-- Smooth Progress Bar -->
-          <div class="mt-6 h-1.5 w-full overflow-hidden rounded-full bg-elevated">
-            <div
-              class="h-full rounded-full transition-all duration-700 ease-out"
-              [class]="
-                wakeup.phase() === 'ready'
-                  ? 'bg-emerald-500'
-                  : 'bg-gradient-to-r from-accent to-accent-hover'
-              "
-              [style.width.%]="progressPercent()"
-            ></div>
-          </div>
-
-          <!-- Live Status Pill -->
-          <div
-            class="mt-5 inline-flex items-center gap-2 rounded-full border border-border bg-elevated px-3.5 py-1.5 text-[11px] font-medium text-ink-muted"
-          >
-            <span
-              class="h-2 w-2 rounded-full"
-              [class]="
-                wakeup.phase() === 'ready'
-                  ? 'bg-emerald-500'
-                  : 'animate-pulse bg-amber-400'
-              "
-            ></span>
-            @if (wakeup.phase() === 'ready') {
-              <span>Backend connected</span>
-            } @else {
-              <span>
-                Elapsed {{ wakeup.elapsedSeconds() }}s · Check #{{ wakeup.attempt() }}
-              </span>
-            }
-          </div>
-
-          @if (wakeup.canCancel() && wakeup.phase() === 'waking') {
-            <button
-              type="button"
-              (click)="wakeup.cancel()"
-              class="mt-5 text-xs font-medium text-ink-faint transition-colors hover:text-ink"
-            >
-              Cancel and return
-            </button>
-          }
         </div>
       </div>
     }
@@ -149,13 +100,4 @@ export class ServerWakeupComponent {
 
   readonly serverIcon = Server;
   readonly checkIcon = Check;
-
-  readonly progressPercent = computed(() => {
-    if (this.wakeup.phase() === 'ready') {
-      return 100;
-    }
-    // Smooth asymptotic progress up to 92% over ~50s while Render boots
-    const sec = this.wakeup.elapsedSeconds();
-    return Math.min(92, Math.max(12, Math.round(12 + 80 * (1 - Math.exp(-sec / 22)))));
-  });
 }
