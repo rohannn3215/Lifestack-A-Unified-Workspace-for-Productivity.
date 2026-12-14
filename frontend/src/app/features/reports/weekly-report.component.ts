@@ -1,7 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import * as echarts from 'echarts';
 import {
   Award,
   BookOpen,
@@ -15,7 +14,7 @@ import { ReportApiService } from '../../core/services/report-api.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { TabCacheStore } from '../../core/services/tab-cache.store';
 import { addDays, getMondayOfWeek, toLocalIsoDate } from '../../core/utils/date.utils';
-import { EchartComponent } from '../../shared/components/echart.component';
+import { EchartComponent, LifeStackChartOption } from '../../shared/components/echart.component';
 import { ProgressBarComponent } from '../../shared/components/progress-bar.component';
 
 @Component({
@@ -227,7 +226,7 @@ export class WeeklyReportComponent implements OnInit {
   readonly loading = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
-  readonly chartOption = computed<echarts.EChartsOption>(() => {
+  readonly chartOption = computed<LifeStackChartOption>(() => {
     const days = this.report()?.dailyBreakdown ?? [];
     const dark = this.themeService.isDark();
     const textColor = dark ? '#94a3b8' : '#475569';

@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ArrowLeft, Lock, LucideAngularModule, UserPlus } from 'lucide-angular';
 import { AuthService } from '../../core/auth/auth.service';
+import { ServerWakeupService } from '../../core/services/server-wakeup.service';
 
 @Component({
   selector: 'app-login',
@@ -217,6 +218,7 @@ import { AuthService } from '../../core/auth/auth.service';
 export class LoginComponent implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly authService = inject(AuthService);
+  private readonly serverWakeup = inject(ServerWakeupService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
 
@@ -242,6 +244,20 @@ export class LoginComponent implements OnInit {
       this.errorMessage.set('Google sign-in failed. Verify a verified Google email is used.');
     }
 
+    void this.initAfterWakeup();
+  }
+
+  private async initAfterWakeup(): Promise<void> {
+    await this.serverWakeup.ensureServerAwake({
+      allowCancel: false,
+      readyMessage: 'Server is up! Opening Sign In...'
+    });
+
+    this.authService.ensureSessionLoaded().subscribe((user) => {
+      if (user) {
+        void this.router.navigate(['/dashboard']);
+      }
+    });
     this.authService.ensureCsrfToken().subscribe({ error: () => undefined });
     this.authService.getProviders().subscribe((res) => {
       this.googleEnabled.set(res.googleEnabled);

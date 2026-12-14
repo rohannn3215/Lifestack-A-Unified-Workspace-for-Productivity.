@@ -1,7 +1,6 @@
 import { DatePipe, Location } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import * as echarts from 'echarts';
 import {
   ArrowUpRight,
   BookOpen,
@@ -20,7 +19,7 @@ import { PortalLoaderService } from '../../core/services/portal-loader.service';
 import { ThemeService } from '../../core/services/theme.service';
 import { TabCacheStore } from '../../core/services/tab-cache.store';
 import { toLocalIsoDate } from '../../core/utils/date.utils';
-import { EchartComponent } from '../../shared/components/echart.component';
+import { EchartComponent, LifeStackChartOption } from '../../shared/components/echart.component';
 import { ProgressBarComponent } from '../../shared/components/progress-bar.component';
 import { StreakCalendarComponent } from '../../shared/components/streak-calendar.component';
 import { MiniAdminPanelComponent } from './mini-admin-panel.component';
@@ -341,7 +340,7 @@ export class DashboardComponent implements OnInit {
     { label: 'New Code File', route: '/code-library' }
   ];
 
-  readonly weeklyChartOption = computed<echarts.EChartsOption>(() => {
+  readonly weeklyChartOption = computed<LifeStackChartOption>(() => {
     const data = this.overview()?.weeklySummary.dailyBreakdown ?? [];
     const dark = this.themeService.isDark();
     const textColor = dark ? '#94a3b8' : '#475569';

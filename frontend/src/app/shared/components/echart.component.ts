@@ -7,7 +7,23 @@ import {
   input,
   viewChild
 } from '@angular/core';
-import * as echarts from 'echarts';
+import { BarChart, BarSeriesOption } from 'echarts/charts';
+import {
+  GridComponent,
+  GridComponentOption,
+  LegendComponent,
+  LegendComponentOption,
+  TooltipComponent,
+  TooltipComponentOption
+} from 'echarts/components';
+import * as echarts from 'echarts/core';
+import { CanvasRenderer } from 'echarts/renderers';
+
+echarts.use([BarChart, GridComponent, LegendComponent, TooltipComponent, CanvasRenderer]);
+
+export type LifeStackChartOption = echarts.ComposeOption<
+  BarSeriesOption | GridComponentOption | LegendComponentOption | TooltipComponentOption
+>;
 
 @Component({
   selector: 'app-echart',
@@ -16,7 +32,7 @@ import * as echarts from 'echarts';
 })
 export class EchartComponent implements AfterViewInit, OnDestroy {
   readonly chartEl = viewChild.required<ElementRef<HTMLDivElement>>('chartEl');
-  readonly option = input.required<echarts.EChartsOption>();
+  readonly option = input.required<LifeStackChartOption>();
   readonly height = input<number>(260);
 
   private chart: echarts.ECharts | null = null;

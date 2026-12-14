@@ -1,6 +1,10 @@
 spring:
   application:
     name: lifestack-backend
+  jmx:
+    enabled: false
+  main:
+    banner-mode: off
   config:
     import:
       - optional:file:.env[.properties]

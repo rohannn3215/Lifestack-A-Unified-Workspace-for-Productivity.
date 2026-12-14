@@ -2,12 +2,14 @@ import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { ThemeService } from './core/services/theme.service';
 import { PortalLoaderComponent } from './shared/components/portal-loader.component';
+import { ServerWakeupComponent } from './shared/components/server-wakeup.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, PortalLoaderComponent],
+  imports: [RouterOutlet, PortalLoaderComponent, ServerWakeupComponent],
   template: `
+    <app-server-wakeup />
     <app-portal-loader />
     <router-outlet />
   `

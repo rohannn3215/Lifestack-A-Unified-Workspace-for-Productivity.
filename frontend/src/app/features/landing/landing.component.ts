@@ -1,6 +1,8 @@
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ArrowUpRight, ChevronRight, LucideAngularModule, Moon, Sun } from 'lucide-angular';
+import { HealthService } from '../../core/services/health.service';
+import { ServerWakeupService } from '../../core/services/server-wakeup.service';
 import { ThemeService } from '../../core/services/theme.service';
 
 type IntroStage = 'mark' | 'brand' | 'closing' | 'done';
@@ -112,7 +114,8 @@ type IntroStage = 'mark' | 'brand' | 'closing' | 'done';
               </button>
 
               <a
-                routerLink="/login"
+                href="/login"
+                (click)="enterPortal($event)"
                 class="group relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-accent-border bg-elevated px-5 py-2 text-xs font-medium tracking-wide text-ink transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:border-accent-hover hover:bg-accent-soft sm:text-sm"
               >
                 <span
@@ -154,7 +157,8 @@ type IntroStage = 'mark' | 'brand' | 'closing' | 'done';
 
             <div class="mt-10 flex justify-center">
               <a
-                routerLink="/login"
+                href="/login"
+                (click)="enterPortal($event)"
                 class="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-xl border border-accent-border bg-accent-soft px-7 py-3.5 text-sm font-medium text-ink transition-all duration-300 hover:-translate-y-0.5 hover:scale-[1.02] hover:border-accent-hover hover:bg-accent/25 hover:shadow-[0_0_24px_rgba(61,125,143,0.22)] sm:text-base"
               >
                 <span
@@ -187,6 +191,9 @@ export class LandingComponent implements OnInit, OnDestroy {
   private static introPlayed = false;
 
   readonly themeService = inject(ThemeService);
+  private readonly healthService = inject(HealthService);
+  private readonly serverWakeup = inject(ServerWakeupService);
+  private readonly router = inject(Router);
 
   readonly arrowIcon = ArrowUpRight;
   readonly chevronIcon = ChevronRight;
@@ -197,6 +204,9 @@ export class LandingComponent implements OnInit, OnDestroy {
   private timers: ReturnType<typeof setTimeout>[] = [];
 
   ngOnInit(): void {
+    // Begin waking a sleeping backend right away in the background
+    this.healthService.preWarm();
+
     if (LandingComponent.introPlayed) {
       return;
     }
@@ -207,6 +217,17 @@ export class LandingComponent implements OnInit, OnDestroy {
       setTimeout(() => this.introStage.set('closing'), 2750),
       setTimeout(() => this.introStage.set('done'), 3300)
     );
+  }
+
+  async enterPortal(event?: Event): Promise<void> {
+    event?.preventDefault();
+    const awake = await this.serverWakeup.ensureServerAwake({
+      allowCancel: true,
+      readyMessage: 'Server is up! Opening Sign In...'
+    });
+    if (awake) {
+      void this.router.navigate(['/login']);
+    }
   }
 
   ngOnDestroy(): void {

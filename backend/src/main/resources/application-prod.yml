@@ -1,4 +1,6 @@
 spring:
+  main:
+    lazy-initialization: true
   datasource:
     url: ${DATABASE_URL}
     username: ${DATABASE_USERNAME}
@@ -9,12 +11,17 @@ spring:
       minimum-idle: 1
       idle-timeout: 300000
       max-lifetime: 600000
-      connection-timeout: 20000
+      connection-timeout: 15000
       data-source-properties:
         ssl: true
         sslmode: require
   jpa:
     show-sql: false
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    properties:
+      hibernate:
+        temp:
+          use_jdbc_metadata_defaults: false
 
 server:
   forward-headers-strategy: framework
